@@ -12,8 +12,10 @@ name: Windows Standalone Installer
 # firewall, launched and uninstalled, to prove it works offline.
 #
 # GPU llama.cpp engines (CUDA, ROCm, Vulkan: about 800 MB compressed) stay out
-# and download on first use of a local GPU model. Pull requests build the app
-# with and without Chromium so both sizes are measured; a manual run builds one.
+# and download on first use of a local GPU model. Chromium and the browser tool
+# also download on the first browser call (a manual run can bundle them).
+# The spare copy of the Python wheels (uv-cache, about 1 GB) stays out: the app's
+# venv already holds every extra, so only a later plugin or venv repair downloads.
 
 on:
   workflow_dispatch:
@@ -22,7 +24,7 @@ on:
         description: 'Bundle Chromium for the browser tool (false: it downloads on first use)'
         required: false
         type: boolean
-        default: true
+        default: false
   pull_request:
     paths:
       - 'scripts/bundles/**'
@@ -56,8 +58,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        chromium: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('[{0}]', inputs.chromium)) || fromJSON('[true, false]') }}
+        chromium: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('[{0}]', inputs.chromium)) || fromJSON('[false]') }}
     env:
+      OLYQA_BUNDLE_NO_UV_CACHE: '1'
       OLYQA_BUNDLE_SKIP: ${{ matrix.chromium && 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan' || 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,chromium' }}
     steps:
       - name: Keep Defender off the build folders
@@ -186,9 +189,31 @@ jobs:
             throw 'the app tried to run the online bootstrap installer'
           }
           Stop-Process -Name $exe.BaseName -Force -ErrorAction SilentlyContinue
+          # The browser tool: offered offline, and fetched on its first call once online.
+          $py = Get-Item "$dir\resources\agent-payload\venv\Scripts\python.exe"
+          $env:PYTHONUTF8 = '1'
+          @'
+          import sys
+          from tools.browser_use_cli import browser_exec, is_browser_use_cli_mode
+          from tools.browser_tool_install import check_browser_requirements
+          from tools.browser_tool import browser_navigate
+          # browser_exec is the default browser tool; browser_* replace it when browser.backend is off.
+          print("browser offered:", is_browser_use_cli_mode() or check_browser_requirements())
+          print(browser_exec(code="print(1)") if sys.argv[1:] == ["offline"] else browser_navigate("https://example.com"))
+          '@ -replace '(?m)^ +', '' | Set-Content "$env:RUNNER_TEMP\browser-first-use.py"
+          $offline = & $py.FullName "$env:RUNNER_TEMP\browser-first-use.py" offline 2>&1 | Out-String
+          Write-Host "== browser, first call offline`n$offline"
+          if ($env:OLYQA_BUNDLE_SKIP -like '*chromium*') {
+            if ($offline -notmatch 'browser offered: True') { throw 'the browser tool is not offered without Chromium' }
+            Remove-NetFirewallRule -DisplayName "olyqa-offline-test"
+            $online = & $py.FullName "$env:RUNNER_TEMP\browser-first-use.py" 2>&1 | Out-String
+            Write-Host "== browser, first call online`n$online"
+            Get-Process agent-browser, chrome -ErrorAction SilentlyContinue | Stop-Process -Force
+            if ($online -notmatch 'Example Domain') { throw 'the browser did not install and open a page on first use' }
+          }
           Start-Sleep -Seconds 3
           Start-Process $uninstaller -ArgumentList '/S' -Wait
-          Remove-NetFirewallRule -DisplayName "olyqa-offline-test"
+          Remove-NetFirewallRule -DisplayName "olyqa-offline-test" -ErrorAction SilentlyContinue
           foreach ($attempt in 1..30) {
             if (-not (Find-Entry) -and -not (Test-Path $exe.FullName)) { Write-Host 'Uninstalled'; exit 0 }
             Start-Sleep -Seconds 2

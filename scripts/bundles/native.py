@@ -252,7 +252,12 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
     if payload_cache.exists():
         shutil.rmtree(payload_cache, ignore_errors=True)
     src_cache = cache
-    if src_cache.is_dir():
+    if os.environ.get("OLYQA_BUNDLE_NO_UV_CACHE") == "1":
+        # Smaller standalone build: the venv already holds every extra, so only a later
+        # plugin, feature change or venv repair needs wheels, and those then download.
+        payload_cache.mkdir()
+        print("✓ uv-cache left out (OLYQA_BUNDLE_NO_UV_CACHE=1: later venv rebuilds download wheels)", flush=True)
+    elif src_cache.is_dir():
         print(f"  uv-cache: copying {src_cache} → payload...", flush=True)
         stage_uv_cache(src_cache, payload_cache)
         pruned = prune_uv_cache_to_lock(payload_cache, repo_dir)

@@ -353,3 +353,17 @@ def test_browser_readiness_ignores_ambient_chromium(browser_store, monkeypatch, 
     assert install.check_browser_requirements() is (backend != "local")
     publish("chromium")
     assert install.check_browser_requirements()
+
+def test_sealed_payload_without_browser_offers_it_for_first_use(browser_store, monkeypatch):
+    home, store, _ = browser_store
+    monkeypatch.setattr(bt, "_is_browser_use_cli_mode", lambda: False)
+    monkeypatch.setattr(bt, "_is_camofox_mode", lambda: False)
+    monkeypatch.setattr(install, "_running_in_docker", lambda: False)
+    monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "0")
+    assert install.check_browser_requirements() is False  # a normal install never advertises a missing browser
+    store.mkdir(parents=True, exist_ok=True)
+    (store.parent / "manifest.json").write_text("{}")
+    assert pm.install.sealed()
+    assert install.check_browser_requirements() is True
+    monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
+    assert install.check_browser_requirements() is False

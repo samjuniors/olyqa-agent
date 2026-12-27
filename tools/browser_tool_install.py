@@ -159,7 +159,8 @@ def check_browser_requirements() -> bool:
     try:
         _find_agent_browser(validate=False)
     except FileNotFoundError:
-        return False
+        # A standalone build that left the browser out fetches it on the first call.
+        return _fetched_on_first_use()
 
     # Cloud mode also requires provider credentials; no local Chromium needed.
     provider = _cloud._get_cloud_provider()
@@ -169,7 +170,15 @@ def check_browser_requirements() -> bool:
     if _lp._using_lightpanda_engine():
         return True
     # Local Chrome mode needs Chromium on disk or the CLI hangs until the command timeout.
-    return _chromium_installed()
+    return _chromium_installed() or _fetched_on_first_use()
+
+
+def _fetched_on_first_use() -> bool:
+    """A sealed payload shipped without the browser: the first call installs it (lazy-install policy)."""
+    from pm.install import lazy_installs_allowed, sealed
+
+    return (sealed() and lazy_installs_allowed() and _cloud._is_local_mode()
+            and not _running_in_docker() and not os.environ.get("AGENT_BROWSER_EXECUTABLE_PATH"))
 
 
 def check_browser_vision_requirements() -> bool:
