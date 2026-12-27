@@ -1061,7 +1061,13 @@ def _spawn_gateway_restart_watcher(old_pid: int, run_argv: list[str], *, host: b
     (the watcher would die with the CLI console), so ``windows_detach_popen_kwargs()`` supplies flags."""
     if old_pid <= 0 or not run_argv:
         return False
-    from aro_cli._subprocess_compat import windows_detach_flags_without_breakaway, windows_detach_popen_kwargs
+    from aro_cli._subprocess_compat import (
+        pid_exists_stdlib, windows_detach_flags_without_breakaway, windows_detach_popen_kwargs,
+    )
+
+    # Decide before the watcher exists: Windows can hand a dead gateway's PID to a new process (the
+    # watcher included), which would then be waited on for the whole timeout.
+    wait_s = GATEWAY_RESTART_WATCHER_TIMEOUT_S if pid_exists_stdlib(old_pid) else 0
 
     # Windows: ``run_argv`` leads with the venv's console ``python.exe`` — the interpreter we want:
     # the watcher respawns it under CREATE_NO_WINDOW detach flags so the gateway owns one hidden
@@ -1160,7 +1166,7 @@ def _spawn_gateway_restart_watcher(old_pid: int, run_argv: list[str], *, host: b
                     pass
         """
     ).strip().format(respawn_cwd_literal=json.dumps(respawn_cwd), respawn_env_literal=json.dumps(respawn_env_overlay),
-                     watcher_timeout_literal=json.dumps(GATEWAY_RESTART_WATCHER_TIMEOUT_S),
+                     watcher_timeout_literal=json.dumps(wait_s),
                      project_root_literal=json.dumps(str(PROJECT_ROOT)))
 
     watcher_argv = [sys.executable, "-c", watcher, str(old_pid), *run_argv]

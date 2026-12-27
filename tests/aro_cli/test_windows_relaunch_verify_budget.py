@@ -11,15 +11,19 @@ Two invariants, both host-independent (the platform enters as DATA, never by fak
 
 from __future__ import annotations
 
+import os
+import sys
+import time
+
 import pytest
 
 from gateway.status import (
     _gateway_command_subcommand, looks_like_gateway_command_line, looks_like_gateway_runtime_command_line,
 )
-from hermes_cli import gateway as gateway_mod
+from hermes_cli import _subprocess_compat, gateway as gateway_mod
 from hermes_cli.gateway import GATEWAY_RESTART_WATCHER_TIMEOUT_S
 from hermes_cli.update_cmd_windows import (
-    _hermes_holder_subcommand, _pending_relaunch_pids, _relaunch_verify_timeout_s,
+    _hermes_holder_subcommand, _pending_relaunch_pids, _relaunch_paused_gateways, _relaunch_verify_timeout_s,
 )
 
 
@@ -35,7 +39,7 @@ def _spawned_watcher_cmdline(monkeypatch) -> str:
     assert gateway_mod.launch_detached_gateway_restart_by_cmdline(
         14980, ["python", "-m", "hermes_cli.main", "gateway", "run"]
     )
-    return " ".join(captured[0])
+    return " ".join(captured[-1])  # the POSIX liveness check may run ``ps`` first
 
 
 def test_spawned_restart_watcher_is_not_identified_as_a_gateway(monkeypatch):
@@ -73,3 +77,32 @@ def test_verify_budget_covers_the_watchers_own_wait_when_the_old_pid_is_still_al
     # reports "no stable gateway process appeared" before the relaunch could have happened.
     assert pending > GATEWAY_RESTART_WATCHER_TIMEOUT_S
     assert settled < pending
+
+
+def test_watcher_does_not_wait_on_a_reused_pid(tmp_path, monkeypatch):
+    """The old gateway is gone when the watcher is launched, then its PID belongs to a live process
+    (here: this one). The relaunch must not sit out the watcher timeout waiting for that process."""
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setattr(_subprocess_compat, "pid_exists_stdlib", lambda _pid: False)
+    marker = tmp_path / "respawned"
+    assert gateway_mod._spawn_gateway_restart_watcher(
+        os.getpid(), [sys.executable, "-c", f"open({str(marker)!r}, 'w').close()"], host=False)
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline and not marker.exists():
+        time.sleep(0.1)
+    assert marker.exists()
+
+
+@pytest.mark.parametrize("live_pid, relaunches", [(6096, []), (14980, ["default"]), (None, ["default"])])
+def test_recovery_keeps_a_gateway_that_came_up_late(monkeypatch, live_pid, relaunches):
+    """A second pass over the same token relaunches (``--replace``) only what is still down."""
+    launched = []
+    rows = [] if live_pid is None else [
+        gateway_mod.ProfileGatewayProcess(profile="default", path=None, pid=live_pid, create_time=0.0)]
+    monkeypatch.setattr(gateway_mod, "find_profile_gateway_processes", lambda: rows)
+    monkeypatch.setattr(gateway_mod, "launch_detached_profile_gateway_restart",
+                        lambda profile, _old: launched.append(profile) or True)
+    token = {"relaunched_profiles": ["default"]}
+    assert _relaunch_paused_gateways(token, {"default": 14980}, []) == (["default"], 0)
+    assert launched == relaunches
+    assert token["relaunched_profiles"] == ["default"]

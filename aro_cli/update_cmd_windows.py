@@ -1201,14 +1201,22 @@ def _relaunch_paused_gateways(token: dict, profiles: dict, unmapped: list) -> tu
     Failed relaunches stay on the token (and off ``relaunched_profiles``) so plan-vs-execution
     reconciliation still surfaces them — Windows has no watcher to recover them."""
     with _abort_on_error("Could not load Windows gateway restart helper"):
-        from aro_cli.gateway import launch_detached_gateway_restart_by_cmdline, launch_detached_profile_gateway_restart
+        from aro_cli.gateway import (
+            find_profile_gateway_processes, launch_detached_gateway_restart_by_cmdline, launch_detached_profile_gateway_restart,
+        )
 
     # An exception from a launch (incl. bad pid/argv coercion) logs at debug and reads as a failed relaunch.
     relaunched = []
     failed_profiles = {}
+    # Recovery pass after an unverified relaunch: a gateway that came up late is the one we launched,
+    # and relaunching (``--replace``) would kill it.
+    retried = set(token.get("relaunched_profiles") or [])
+    live = {proc.profile: proc.pid for proc in find_profile_gateway_processes()} if retried else {}
     for profile, old_pid in sorted(profiles.items()):
-        if _try_call(lambda p=profile, o=old_pid: launch_detached_profile_gateway_restart(str(p), int(o)),
-                     "Could not restart Windows gateway profile %s after update: %s", profile):
+        if profile in retried and live.get(profile) not in (None, int(old_pid)):
+            relaunched.append(str(profile))
+        elif _try_call(lambda p=profile, o=old_pid: launch_detached_profile_gateway_restart(str(p), int(o)),
+                       "Could not restart Windows gateway profile %s after update: %s", profile):
             relaunched.append(str(profile))
         else:
             failed_profiles[str(profile)] = int(old_pid)
