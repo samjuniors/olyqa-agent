@@ -972,6 +972,11 @@ def check_computer_use_requirements() -> bool:
     from tools.computer_use.cua_backend_driver import cua_driver_binary_available
     if cua_driver_binary_available():
         return True
+    # A sealed payload shipped without the driver: the backend's start() installs it on the first call.
+    import pm
+    from pm.install import sealed
+    if sealed() and pm.lazy_installs_allowed() and pm.get_package("cua-driver").missing_reason(pm.current_target()) is None:
+        return True
     # No host driver: the tool is still real when the desktop is placed inside a terminal backend whose image
     # carries cua-driver (nousresearch/hermes-sandbox:desktop). Placement is config; the binary is probed lazily
     # at first use, so this stays a cheap check_fn.

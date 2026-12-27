@@ -560,6 +560,12 @@ export const deOverrides = {
       transcriptionFailed: 'Sprachtranskription fehlgeschlagen',
       transcriptionUnavailable: 'Sprachtranskription ist noch nicht verfügbar.',
       tryRecordingAgain: 'Versuchen Sie die Aufnahme erneut.',
+      installTitle: 'Spracheingabe benötigt einen zusätzlichen Download',
+      installBody: mb =>
+        `Die Spracherkennung${mb ? ` (etwa ${mb} MB)` : ''} und ein Sprachmodell werden einmalig auf dem Computer installiert, auf dem OLYQA läuft. Alles andere funktioniert auch ohne sie.`,
+      install: 'Installieren',
+      installing: 'Wird installiert…',
+      notNow: 'Nicht jetzt',
       unavailable: 'Sprache nicht verfügbar',
       liveEnded: 'Live-Sprach-Session beendet',
       liveEndedConnectionLost: 'Die Live-Sprach-Session hat die Verbindung verloren.',

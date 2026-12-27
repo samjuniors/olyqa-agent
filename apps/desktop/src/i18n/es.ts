@@ -560,6 +560,12 @@ export const esOverrides = {
       transcriptionFailed: 'Falló la transcripción de voz',
       transcriptionUnavailable: 'La transcripción de voz aún no está disponible.',
       tryRecordingAgain: 'Prueba a grabar de nuevo.',
+      installTitle: 'La entrada de voz necesita una descarga adicional',
+      installBody: mb =>
+        `El motor de voz${mb ? ` (unos ${mb} MB)` : ''} y un modelo de voz se instalan una sola vez en el equipo donde se ejecuta OLYQA. Todo lo demás sigue funcionando sin ellos.`,
+      install: 'Instalar',
+      installing: 'Instalando…',
+      notNow: 'Ahora no',
       unavailable: 'Voz no disponible',
       liveEnded: 'Sesión de voz en vivo finalizada',
       liveEndedConnectionLost: 'La sesión de voz en vivo perdió la conexión.',

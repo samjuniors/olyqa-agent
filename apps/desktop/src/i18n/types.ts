@@ -583,6 +583,11 @@ export interface Translations {
       transcriptionFailed: string
       transcriptionUnavailable: string
       tryRecordingAgain: string
+      installTitle: string
+      installBody: (megabytes: null | number) => string
+      install: string
+      installing: string
+      notNow: string
       unavailable: string
       liveEnded: string
       liveEndedConnectionLost: string

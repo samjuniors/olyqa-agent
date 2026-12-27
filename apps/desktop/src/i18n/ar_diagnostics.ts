@@ -84,6 +84,12 @@ export const arDiagnostics = {
       transcriptionFailed: 'فشل التفريغ النصي',
       transcriptionUnavailable: 'التفريغ النصي غير متاح.',
       tryRecordingAgain: 'حاول التسجيل مرة أخرى.',
+      installTitle: 'يحتاج الإدخال الصوتي إلى تنزيل إضافي',
+      installBody: mb =>
+        `يُثبَّت محرك الكلام${mb ? ` (حوالي ${mb} ميغابايت)` : ''} ونموذج الكلام مرة واحدة على الكمبيوتر الذي يشغّل OLYQA. ويستمر كل شيء آخر في العمل بدونهما.`,
+      install: 'تثبيت',
+      installing: 'جارٍ التثبيت…',
+      notNow: 'ليس الآن',
       unavailable: 'الصوت غير متاح'
     },
     native: {

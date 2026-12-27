@@ -3726,7 +3726,7 @@ class DiscordAdapter(DiscordMediaMixin, BasePlatformAdapter):
                 if lead_ms > 0:
                     ffmpeg_opts["options"] = f"-af adelay={lead_ms}:all=1"
                 source = discord.FFmpegPCMAudio(
-                    audio_path, executable=resolve_ffmpeg_executable(), **ffmpeg_opts,
+                    audio_path, executable=await asyncio.to_thread(resolve_ffmpeg_executable), **ffmpeg_opts,
                 )
                 source = discord.PCMVolumeTransformer(source, volume=1.0)
                 vc.play(source, after=_after)

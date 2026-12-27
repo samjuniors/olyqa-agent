@@ -45,7 +45,7 @@ The rest of this page is the manual reference.
 1. **A Meta Business account**.  Create one at [business.facebook.com](https://business.facebook.com/).
 2. **A Meta app with WhatsApp enabled**.  See "Creating the Meta app" below.
 3. **A way to expose a local port to the public internet** with HTTPS.  Cloudflare Tunnel (`cloudflared`) is recommended — free, no port forwarding, no domain required.  ngrok, your own domain with a reverse proxy + TLS, or a VPS with the gateway directly bound to a public IP all work too.
-4. **Optional but recommended**: ffmpeg on `PATH` so outbound voice messages render as native WhatsApp voice-note bubbles (green waveform) instead of MP3 audio attachments. OLYQA degrades gracefully if absent.
+4. **Optional but recommended**: ffmpeg (yours on `PATH`, or the copy OLYQA downloads at the first voice message) so outbound voice messages render as native WhatsApp voice-note bubbles (green waveform) instead of MP3 audio attachments. OLYQA degrades gracefully if absent.
 
 ---
 

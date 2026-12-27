@@ -58,8 +58,8 @@ def transcode_to_ogg_opus(path: str, *, bitrate: str = "32k", timeout: int = 60,
     ``.ogg`` path (a NEW temp file unless ``output_path`` is given; caller cleans up), or None when
     ffmpeg is missing/fails. ``output_path`` may equal ``path`` (in-place container repair) — the
     encode goes through a sidecar so a failed run never truncates the source. Blocking (to_thread)."""
-    import shutil as _shutil
-    ffmpeg = _shutil.which("ffmpeg")
+    import pm
+    ffmpeg = pm.find_tool("ffmpeg")
     if not ffmpeg:
         return None
     if output_path is None:

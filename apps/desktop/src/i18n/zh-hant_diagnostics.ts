@@ -64,6 +64,12 @@ export const zhHantDiagnostics = {
       transcriptionFailed: '語音轉寫失敗',
       transcriptionUnavailable: '語音轉寫暫不可用。',
       tryRecordingAgain: '請再錄製一次。',
+      installTitle: '語音輸入需要額外下載',
+      installBody: mb =>
+        `語音引擎${mb ? `（約 ${mb} MB）` : ''}和語音模型只需在執行 OLYQA 的電腦上安裝一次。不安裝也不影響其他功能。`,
+      install: '安裝',
+      installing: '正在安裝…',
+      notNow: '暫不',
       unavailable: '語音不可用'
     },
     native: {

@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { computed } from 'nanostores'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
+import { resolveOwnerNow } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { chatMessageText, collectUnspokenTurnSpeech } from '@/lib/chat-messages'
 import { triggerHaptic } from '@/lib/haptics'
@@ -12,6 +13,7 @@ import {
   resolveSpokenReply
 } from '@/lib/spoken-reply'
 import { CONVERSATION_LEASE, READ_ALOUD_LEASE, syncTtsLease } from '@/lib/tts-lease'
+import { ensureVoiceInput } from '@/lib/voice-install'
 import { toLiveHistory } from '@/lib/voice-live'
 import { clearWakeIndicator, syncWakeIndicatorWithVoice } from '@/lib/wake-indicator'
 import { $voiceConversationStartRequest, takeVoiceConversationStart } from '@/store/composer'
@@ -73,7 +75,7 @@ export function useComposerVoice({
 }: UseComposerVoiceArgs) {
   const { t } = useI18n()
   // A tile's composer speaks ITS transcript, not the primary chat's.
-  const { $messages } = useComposerScope()
+  const { $messages, connectionId, profile } = useComposerScope()
 
   // Wake the voice loop once when a pending reply first becomes speakable,
   // without re-rendering the composer for every streamed token. The live
@@ -101,6 +103,7 @@ export function useComposerVoice({
   const busyRef = useRef(busy)
   busyRef.current = busy
   const ownsWakeIndicatorRef = useRef(false)
+  const activatingRef = useRef(false)
   const previousSessionIdRef = useRef(sessionId)
   const voiceStartRequest = useStore($voiceConversationStartRequest)
 
@@ -257,7 +260,7 @@ export function useComposerVoice({
    *  decided in the same state batch so the other engine never sees a frame of
    *  `enabled`. gpt-live selected but not startable (no OpenAI key on the
    *  gateway) falls back to chained with a notice rather than a dead button. */
-  const activateConversation = useCallback(() => {
+  const activateConversation = useCallback(async () => {
     const status = $voiceLiveStatus.get()
     let live = false
 
@@ -273,10 +276,27 @@ export function useComposerVoice({
       }
     }
 
+    // GPT-Live hears through its own service; only the chained engine needs the local one.
+    if (!live) {
+      if (activatingRef.current) {
+        return
+      }
+
+      activatingRef.current = true
+      const allowed = await ensureVoiceInput(resolveOwnerNow({ connectionId, profile }), t.notifications.voice)
+      // Cleared on unmount too: a download that outlives this composer must not open the mic.
+      const wanted = activatingRef.current
+      activatingRef.current = false
+
+      if (!allowed || !wanted) {
+        return
+      }
+    }
+
     setLiveEngineActive(live)
     setVoiceConversationActive(true)
     recordFeatureUse('voice_conversation')
-  }, [t])
+  }, [connectionId, profile, t])
 
   useEffect(() => {
     if (!voiceConversationActive) {
@@ -317,7 +337,7 @@ export function useComposerVoice({
       setVoiceConversationActive(false)
       void conversation.end()
     } else {
-      activateConversation()
+      void activateConversation()
     }
   }, [activateConversation, conversation, disabled, voiceConversationActive])
 
@@ -336,7 +356,7 @@ export function useComposerVoice({
 
   useEffect(() => {
     if (target === 'main' && !disabled && takeVoiceConversationStart(voiceStartRequest) && !voiceConversationActive) {
-      activateConversation()
+      void activateConversation()
     }
   }, [activateConversation, disabled, target, voiceConversationActive, voiceStartRequest])
 
@@ -410,7 +430,13 @@ export function useComposerVoice({
     void syncTtsLease(CONVERSATION_LEASE, voiceConversationActive && !liveEngineActive)
   }, [liveEngineActive, voiceConversationActive])
 
-  useEffect(() => () => void syncTtsLease(CONVERSATION_LEASE, false), [])
+  useEffect(
+    () => () => {
+      activatingRef.current = false
+      void syncTtsLease(CONVERSATION_LEASE, false)
+    },
+    []
+  )
 
   // "Read replies aloud" is the same signal, held for as long as the toggle is
   // on (it mirrors voice.auto_tts, so this also warms at startup when the

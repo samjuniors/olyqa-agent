@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import shutil
 import tempfile
 import uuid
 from dataclasses import dataclass
@@ -14,6 +13,7 @@ from typing import Any, Awaitable, Callable, Optional
 
 import httpx
 
+import pm
 from agent.auxiliary_client import async_call_llm, extract_content_or_reasoning
 from agent.secret_scope import get_secret
 from hermes_constants import get_hermes_home
@@ -333,7 +333,7 @@ class TeamsMeetingPipeline:
     async def _prepare_audio_path(self, recording_path: Path) -> Path:
         if recording_path.suffix.lower() in _AUDIO_SUFFIXES or not self.config.ffmpeg_extract_audio:
             return recording_path
-        ffmpeg = shutil.which("ffmpeg")
+        ffmpeg = await asyncio.to_thread(pm.find_tool, "ffmpeg")
         if not ffmpeg:
             raise TeamsPipelineRetryableError("Recording fallback requires ffmpeg for audio extraction, but ffmpeg was not found.")
         audio_path = recording_path.with_suffix(".wav")

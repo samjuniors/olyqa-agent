@@ -116,12 +116,15 @@ def _maybe_autoinstall_chromium() -> bool:
     _bt._chromium_autoinstall_attempted = True
     if _running_in_docker() or _is_termux_environment() or os.environ.get("AGENT_BROWSER_EXECUTABLE_PATH"):
         return False
-    from pm import InstallError, ensure, lazy_installs_allowed
+    from pm import Declined, InstallError, ensure, lazy_installs_allowed
     if not lazy_installs_allowed():
         return False
     _bt.logger.info("browser: installing PM's pinned Chromium")
     try:
         ensure("chromium")
+    except Declined:
+        _bt._chromium_autoinstall_attempted = False  # "not now" is not "never"
+        return False
     except (InstallError, OSError) as exc:
         _bt.logger.warning("browser: Chromium auto-install failed: %s", exc)
         return False

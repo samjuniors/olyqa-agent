@@ -998,7 +998,10 @@ def stop_playback() -> None:
 def _wsl_powershell_tts_available() -> bool:
     """WSL2 PowerShell TTS fallback usable. OUTPUT only (Media.SoundPlayer on the host) —
     recording still needs a PulseAudio bridge, so callers keep surfacing that guidance."""
-    return bool(is_wsl() and shutil.which("powershell.exe") and shutil.which("ffmpeg"))
+    if not (is_wsl() and shutil.which("powershell.exe")):
+        return False
+    import pm
+    return bool(shutil.which("ffmpeg")) or pm.lazy_installs_allowed()  # playback fetches ffmpeg
 
 
 def play_audio_file(file_path: str) -> bool:
@@ -1047,7 +1050,10 @@ def _wsl_powershell_player_cmd(file_path: str) -> Optional[List[str]]:
     ffplay/aplay have no device, but Media.SoundPlayer on the host does: convert to a
     uniquely-named WAV in Windows %TEMP% (concurrent TTS must not collide), play, always
     delete, and re-raise the ORIGINAL exit status past the cleanup (rm -f exits 0)."""
-    if not (shutil.which("powershell.exe") and shutil.which("ffmpeg") and is_wsl()):
+    if not (shutil.which("powershell.exe") and is_wsl()):
+        return None
+    import pm
+    if not pm.find_tool("ffmpeg"):
         return None
     try:
         import uuid

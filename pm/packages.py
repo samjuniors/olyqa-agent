@@ -730,10 +730,9 @@ class Gh(BinaryPackage):
 @register
 class Ffmpeg(_BionicDebArm, BinaryPackage, DebPackage):
     """FFmpeg builds for supported targets; BtbN Linux archives require glibc.
-    optional=False: ffmpeg is a required runtime tool where supported. Sealed bundles ship
-    it baked into the payload; every `olyqa update` and `olyqa pm install`
-    re-ensures it from the new lockfile before the venv sync
-    (pm.client.ensure_tools_for_sync), so a pin bump lands. Windows + Linux:
+    optional=True: only audio and video conversion needs it, and it is the largest
+    download (169 MB on Windows). Those call sites reach it through pm.find_tool,
+    which installs it on the first miss. Windows + Linux:
     BtbN/FFmpeg-Builds (month-end autobuild tag, kept two years; ships ffprobe too).
     macOS: ffmpeg.martin-riedl.de (uniform ZIP, published sha256;
     single-binary — no ffprobe).
@@ -744,7 +743,7 @@ class Ffmpeg(_BionicDebArm, BinaryPackage, DebPackage):
 
     name = "ffmpeg"
     deb_package = "ffmpeg"
-    optional = False
+    optional = True
     gaps = {target: "BtbN Linux builds link glibc dynamically" for target in MUSL_TARGETS}
 
     def main_rel(self, target: str) -> str:

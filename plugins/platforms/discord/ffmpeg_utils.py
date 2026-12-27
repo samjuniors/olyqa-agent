@@ -29,4 +29,8 @@ def resolve_ffmpeg_executable() -> str:
         candidates = sorted((Path(local_appdata) / "Microsoft" / "WinGet" / "Packages").glob("Gyan.FFmpeg_*/*/bin/ffmpeg.exe"))
         if candidates:
             return str(candidates[-1])
-    return "ffmpeg"
+    try:
+        import pm
+    except ImportError:  # standalone plugin import (tests / sandboxes)
+        return "ffmpeg"
+    return pm.find_tool("ffmpeg") or "ffmpeg"

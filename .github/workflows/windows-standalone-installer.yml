@@ -1,7 +1,7 @@
 name: Windows Standalone Installer
 
 # Builds the standalone (offline) OLYQA Windows app: one installer that already
-# holds Python, the backend, Node, Git, ffmpeg, ripgrep and the other tools, so
+# holds Python, the backend, Node, Git, ripgrep and the everyday Python packages, so
 # nothing downloads at install or first launch. It produces two files from one
 # staged payload and never publishes anything:
 #
@@ -13,9 +13,12 @@ name: Windows Standalone Installer
 #
 # GPU llama.cpp engines (CUDA, ROCm, Vulkan: about 800 MB compressed) stay out
 # and download on first use of a local GPU model. Chromium and the browser tool
-# also download on the first browser call (a manual run can bundle them).
-# The spare copy of the Python wheels (uv-cache, about 1 GB) stays out: the app's
-# venv already holds every extra, so only a later plugin or venv repair downloads.
+# also download on the first browser call (a manual run can bundle them), and so do
+# ffmpeg, the computer-use driver, gh and the large optional Python packages (voice,
+# wake word, Google Meet, ...) when a feature first needs them.
+# The spare copy of the Python wheels (uv-cache, about 1 GB) stays out: only a first
+# large extra, a plugin or a venv repair needs wheels, and those then download. The few
+# packages with no ready-made Windows wheel ship already built: a user has no compiler.
 
 on:
   workflow_dispatch:
@@ -61,7 +64,8 @@ jobs:
         chromium: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('[{0}]', inputs.chromium)) || fromJSON('[false]') }}
     env:
       OLYQA_BUNDLE_NO_UV_CACHE: '1'
-      OLYQA_BUNDLE_SKIP: ${{ matrix.chromium && 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan' || 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,chromium' }}
+      OLYQA_BUNDLE_SKIP: ${{ matrix.chromium && 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,ffmpeg,cua-driver,gh' || 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,chromium,ffmpeg,cua-driver,gh' }}
+      OLYQA_BUNDLE_SKIP_EXTRAS: 'voice,stt-whisper,audio-io,piper,wake,wake-openwakeword,wake-sherpa,wake-porcupine,google-meet,mem0,bedrock,feishu,google-chat,trace-upload'
     steps:
       - name: Keep Defender off the build folders
         shell: powershell
@@ -133,6 +137,8 @@ jobs:
             for d in "$payload"/tools/*/; do echo "| tool: $(basename "$d") | $(mb "$d") |"; done
             echo
             echo "Skipped from the payload (download on first use): \`$OLYQA_BUNDLE_SKIP\`"
+            echo
+            echo "Python extras skipped the same way: \`$OLYQA_BUNDLE_SKIP_EXTRAS\`"
           } > dist/sizes.md
           cat dist/sizes.md | tee -a "$GITHUB_STEP_SUMMARY"
           cd dist && sha256sum *.exe *.msix | tee SHA256SUMS.txt
@@ -151,6 +157,8 @@ jobs:
           if ($install.ExitCode -ne 0) { throw "installer exited $($install.ExitCode)" }
           $entry = Find-Entry
           if (-not $entry) { throw 'no OLYQA entry in Add/Remove Programs' }
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'OLYQA Agent.lnk'
+          if (-not (Test-Path -LiteralPath $shortcut)) { throw 'the installer made no desktop shortcut' }
           $uninstaller = [regex]::Match($entry.UninstallString, '^"?(.+?\.exe)').Groups[1].Value
           $dir = Split-Path $uninstaller
           # Block every program the app ships from reaching the network.
@@ -211,11 +219,46 @@ jobs:
             Get-Process agent-browser, chrome -ErrorAction SilentlyContinue | Stop-Process -Force
             if ($online -notmatch 'Example Domain') { throw 'the browser did not install and open a page on first use' }
           }
+          Remove-NetFirewallRule -DisplayName "olyqa-offline-test" -ErrorAction SilentlyContinue
+          # What the lean payload left out arrives on first use: a tool, then a Python extra.
+          # A new Python set may need a new process, so the import is checked in a second one.
+          @'
+          import sys
+          import pm
+          from pm.environments import activate_dependencies
+          from pm.paths import repo_root
+          activate_dependencies(repo_root())  # what the app does at startup, before other imports
+          from tools.computer_use.tool import check_computer_use_requirements
+          if sys.argv[1:] == ["check"]:
+              print("voice importable:", pm.available("stt-whisper"))
+              print("telegram still there:", pm.available("telegram"))
+              raise SystemExit
+          from pm.consent import extra_megabytes
+          print("computer use offered:", check_computer_use_requirements())
+          print("ffmpeg:", pm.find_tool("ffmpeg"))
+          print("voice megabytes:", extra_megabytes("stt-whisper"))
+          try:
+              pm.ensure_import("stt-whisper")
+          except pm.InstallError as exc:
+              print("voice install said:", exc)
+          '@ | Set-Content "$env:RUNNER_TEMP\first-use.py"
+          $first = & $py.FullName "$env:RUNNER_TEMP\first-use.py" 2>&1 | Out-String
+          Write-Host "== first use of what was left out`n$first"
+          if ($first -notmatch 'computer use offered: True') { throw 'computer use is not offered without its driver' }
+          if ($first -notmatch 'ffmpeg: .*ffmpeg\.exe') { throw 'ffmpeg did not install on first use' }
+          # This runner has Visual Studio and Rust; a user's PC does not.
+          if ($first -cmatch '(?m)^\s+Building (?!hermes-agent\b)(\S+)') { throw "first use compiled $($Matches[1]), which needs a compiler" }
+          $check = & $py.FullName "$env:RUNNER_TEMP\first-use.py" check 2>&1 | Out-String
+          Write-Host $check
+          if ($check -notmatch 'voice importable: True') { throw 'voice did not install on first use' }
+          if ($check -notmatch 'telegram still there: True') { throw 'adding voice dropped a bundled extra' }
           Start-Sleep -Seconds 3
           Start-Process $uninstaller -ArgumentList '/S' -Wait
           Remove-NetFirewallRule -DisplayName "olyqa-offline-test" -ErrorAction SilentlyContinue
           foreach ($attempt in 1..30) {
-            if (-not (Find-Entry) -and -not (Test-Path $exe.FullName)) { Write-Host 'Uninstalled'; exit 0 }
+            if (-not (Find-Entry) -and -not (Test-Path $exe.FullName) -and -not (Test-Path -LiteralPath $shortcut)) {
+              Write-Host 'Uninstalled'; exit 0
+            }
             Start-Sleep -Seconds 2
           }
           throw 'uninstall left the app behind'

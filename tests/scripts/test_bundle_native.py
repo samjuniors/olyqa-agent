@@ -538,6 +538,19 @@ def test_staged_cache_ships_full_wheel_set_and_rebuilds_offline(tmp_path):
         )
         assert result.returncode == 0, result.stderr
         assert "Building" not in result.stderr and "Built" not in result.stdout, result.stderr + result.stdout
+
+        # The smaller build ships only the source-built wheel: the other one downloads, nothing compiles.
+        small = tmp_path / "payload/small-uv-cache"
+        native.stage_uv_cache(shipped, small, built_only=True)
+        assert not any(small.rglob("wheel_proof*")), "downloadable wheels stay out of the smaller build"
+        shutil.rmtree(project / ".venv")
+        result = subprocess.run(
+            [uv, "sync", "--python", sys.executable, "--frozen", "--index-url", index_url],
+            env={**env, "UV_CACHE_DIR": str(small)}, cwd=project,
+            capture_output=True, text=True, timeout=60,
+        )
+        assert result.returncode == 0, result.stderr
+        assert "Building" not in result.stderr, result.stderr
     finally:
         server.shutdown()
         server.server_close()
@@ -646,3 +659,16 @@ def test_bundle_skip_refuses_the_runtime(monkeypatch):
     monkeypatch.setenv("OLYQA_BUNDLE_SKIP", "python")
     with pytest.raises(ValueError, match="cannot drop python"):
         native._bundle_package_names()
+
+
+def test_bundle_skip_extras_keeps_the_rest_and_refuses_typos(monkeypatch, tmp_path):
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname="probe"\nversion="1"\n[project.optional-dependencies]\nsmall=[]\nvoice=[]\nhuge=[]\n'
+        '[tool.hermes]\nopt-in-extras=["huge"]\n', encoding="utf-8")
+    monkeypatch.delenv("OLYQA_BUNDLE_SKIP_EXTRAS", raising=False)
+    assert native._bundle_extras(tmp_path) is None
+    monkeypatch.setenv("OLYQA_BUNDLE_SKIP_EXTRAS", "voice")
+    assert native._bundle_extras(tmp_path) == ["small"]
+    monkeypatch.setenv("OLYQA_BUNDLE_SKIP_EXTRAS", "voise")
+    with pytest.raises(ValueError, match="voise"):
+        native._bundle_extras(tmp_path)

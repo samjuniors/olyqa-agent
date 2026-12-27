@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { type ResolvedOwner, resolveOwnerNow } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { syncSttLease, VOICE_INPUT_LEASE } from '@/lib/stt-lease'
+import { ensureVoiceInput } from '@/lib/voice-install'
 import { recordFeatureUse } from '@/store/desktop-metrics'
 import { notify, notifyError } from '@/store/notifications'
 
@@ -54,6 +55,7 @@ export function useVoiceRecorder({
   // unmount clears it, so a warm-up or transcript settling afterwards cannot
   // transcribe, insert text or move focus.
   const dictationRef = useRef<Dictation | null>(null)
+  const startingRef = useRef(false)
 
   const clearTimers = () => {
     if (intervalRef.current) {
@@ -70,6 +72,7 @@ export function useVoiceRecorder({
   useEffect(
     () => () => {
       clearTimers()
+      startingRef.current = false
       const dictation = dictationRef.current
       dictationRef.current = null
 
@@ -150,13 +153,28 @@ export function useVoiceRecorder({
     }
 
     try {
+      const owner = resolveOwnerNow(ownerRef.current)
+
+      if (startingRef.current) {
+        return
+      }
+
+      startingRef.current = true
+      const allowed = await ensureVoiceInput(owner, voiceCopy)
+      // Cleared on unmount too: a download that outlives this composer must not open the mic.
+      const wanted = startingRef.current
+      startingRef.current = false
+
+      if (!allowed || !wanted) {
+        return
+      }
+
       await handle.start({ onError: error => notifyError(error, voiceCopy.recordingFailed) })
       // The mic is open, so a transcript is coming: warm the backend's STT
       // engine now so a cold local model loads while the user is still
       // speaking instead of inside the transcription timeout (#105955).
       // Fire-and-forget for the MIC UX — but keep the promise: stop() awaits
       // it as the readiness barrier before transcription (see above).
-      const owner = resolveOwnerNow(ownerRef.current)
       dictationRef.current = { owner, warmup: syncSttLease(VOICE_INPUT_LEASE, true, owner) }
       startedAtRef.current = Date.now()
       setElapsedSeconds(0)

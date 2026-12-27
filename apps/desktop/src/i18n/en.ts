@@ -556,6 +556,12 @@ export const en: Translations = {
       transcriptionFailed: 'Voice transcription failed',
       transcriptionUnavailable: 'Voice transcription is not available yet.',
       tryRecordingAgain: 'Try recording again.',
+      installTitle: 'Voice input needs an extra download',
+      installBody: mb =>
+        `The speech engine${mb ? ` (about ${mb} MB)` : ''} and a speech model are installed once, on the computer running OLYQA. Everything else keeps working without them.`,
+      install: 'Install',
+      installing: 'Installing…',
+      notNow: 'Not now',
       unavailable: 'Voice unavailable',
       liveEnded: 'Live voice session ended',
       liveEndedConnectionLost: 'The live voice session lost its connection.',

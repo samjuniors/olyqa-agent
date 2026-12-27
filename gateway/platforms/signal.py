@@ -23,6 +23,7 @@ from urllib.parse import quote, unquote
 
 import httpx
 
+import pm
 from gateway.config import Platform, PlatformConfig
 from agent.i18n import t
 from gateway.platforms.base import (
@@ -102,7 +103,7 @@ def _remux_aac_to_m4a(aac_data: bytes) -> Optional[Tuple[bytes, str]]:
     # Fall back to common Homebrew/local prefixes on macOS dev hosts.
     ffmpeg = shutil.which("ffmpeg") or next(
         (p for p in ("/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg")
-         if os.path.isfile(p) and os.access(p, os.X_OK)), None)
+         if os.path.isfile(p) and os.access(p, os.X_OK)), None) or pm.find_tool("ffmpeg")
     if not ffmpeg:
         logger.debug("Signal: ffmpeg not found, skipping AAC→M4A remux")
         return None

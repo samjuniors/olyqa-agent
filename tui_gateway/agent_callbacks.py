@@ -215,6 +215,38 @@ def _apply_project_workspace(task_id: str, path: str, _name: str = "") -> None:
         logger.debug("failed to emit session.info after project workspace move", exc_info=True)
 
 
+def _install_prompt(label: str, megabytes: int | None) -> bool | None:
+    """``pm.set_install_prompt`` callback: ask in the chat that owns this turn, as a clarify card.
+
+    None (no owner, or no client to show it) leaves the download to the lazy-install policy."""
+    from gateway.session_context import get_session_env
+    from tools.clarify_tool import clarify_tool
+    from tui_gateway import server_requests
+
+    # Process-global callback, so the owner comes from the turn's ContextVar, as in secret_cb.
+    sid = get_session_env("HERMES_UI_SESSION_ID")
+    session = _sessions.get(sid) if sid else None
+    if session is None:
+        return None
+    # A chat whose window is gone keeps working; its download must not wait for a reconnect.
+    transport = session.get("transport")
+    if transport is _detached_ws_transport or (transport is not None and _transport_is_dead(transport)):
+        return None
+    if server_requests._unanswerable("clarify", sid):
+        return None
+    size = f" (about {megabytes} MB)" if megabytes else ""
+    # shortcut: English only, like every backend-authored clarify; localize if one ever is.
+    args = {"questions": [{"question": f"{label} needs an extra download{size}. Install it now?",
+                           "choices": ["Install", "Not now"]}]}
+    # The card is a tool row in the transcript; without the pair it would stay pending after the answer.
+    tool_id = f"install-{uuid.uuid4().hex}"
+    _on_tool_start(sid, tool_id, "clarify", args)
+    result = clarify_tool(args["questions"], lambda questions: _clarify_block(sid, questions))
+    _on_tool_complete(sid, tool_id, "clarify", args, result)
+    # Stop, a timeout and a skipped card all mean nobody said yes.
+    return any(r["user_response"] == "Install" for r in json.loads(result).get("responses", []))
+
+
 def _wire_callbacks(sid: str):
     from tools.terminal_tool import set_sudo_password_callback
     from tools.terminal_tool_sudo import get_sudo_prompt_command
@@ -251,6 +283,8 @@ def _wire_callbacks(sid: str):
         "sudo", sid, {"command": _redact_approval_command(get_sudo_prompt_command())}, timeout=120))
     set_project_workspace_callback(_apply_project_workspace)
     set_secret_capture_callback(secret_cb)
+    from pm import set_install_prompt
+    set_install_prompt(_install_prompt)
     # External password-manager unlock: the renderer shows a masked master-password card; the
     # answer is consumed by the manager CLI on stdin and only a session token stays in memory.
     from agent.vault_backends.unlock import (set_code_prompt_callback, set_current_session_id,

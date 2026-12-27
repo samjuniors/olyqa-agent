@@ -84,7 +84,7 @@ sudo apt install espeak-ng   # for NeuTTS
 | Dependency | Purpose | Required For |
 |-----------|---------|-------------|
 | **PortAudio** | Microphone input and audio playback | CLI voice mode |
-| **ffmpeg** | Audio format conversion (MP3 → Opus, PCM → WAV) | All platforms |
+| **ffmpeg** | Audio format conversion (MP3 → Opus, PCM → WAV). Downloaded on first use if you have none | All platforms |
 | **Opus** | Discord voice codec | Discord voice channels |
 | **espeak-ng** | Phonemizer backend | Local NeuTTS provider |
 

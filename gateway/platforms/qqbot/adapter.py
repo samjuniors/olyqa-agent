@@ -10,6 +10,7 @@ tries QQ's free ``asr_refer_text`` first, then the configured STT provider.
 
 from __future__ import annotations
 
+import pm
 from pm import install_hint
 import asyncio
 import contextlib
@@ -1179,7 +1180,7 @@ class QQAdapter(OwnAccessPolicyMixin, BasePlatformAdapter):
     async def _convert_ffmpeg_to_wav(self, src_path: str, wav_path: str) -> Optional[str]:
         try:
             proc = await asyncio.create_subprocess_exec(
-                "ffmpeg", "-y", "-i", src_path, "-ar", "16000", "-ac", "1", wav_path,
+                await asyncio.to_thread(pm.find_tool, "ffmpeg") or "ffmpeg", "-y", "-i", src_path, "-ar", "16000", "-ac", "1", wav_path,
                 stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.PIPE)
             await asyncio.wait_for(proc.wait(), timeout=30)
             if proc.returncode != 0:

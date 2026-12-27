@@ -200,6 +200,8 @@ Only positive integers are honored. Zero, negative, non-numeric, or boolean valu
 
 ### Telegram Voice Bubbles & ffmpeg
 
+OLYQA uses the ffmpeg on your `PATH`, or downloads its own copy the first time audio needs converting. With `security.allow_lazy_installs: false`, or on Alpine/musl Linux, install it yourself as shown below.
+
 Telegram voice bubbles require Opus/OGG audio format:
 
 - **OpenAI, ElevenLabs, and Mistral** produce Opus natively — no extra setup

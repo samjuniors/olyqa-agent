@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import pm
 from aro_cli._subprocess_compat import windows_hide_flags
 from tools.tts_command_provider import (
     BUILTIN_TTS_PROVIDERS, DEFAULT_COMMAND_TTS_MAX_TEXT_LENGTH, _get_named_provider_config,
@@ -234,7 +235,7 @@ def _finalize_wav_output(wav_path: str, output_path: str) -> str:
     available, else rename so the tool stays usable (misleading extension, audio plays)."""
     if wav_path == output_path:
         return output_path
-    ffmpeg = shutil.which("ffmpeg")
+    ffmpeg = pm.find_tool("ffmpeg")
     if not ffmpeg:
         os.rename(wav_path, output_path)
         return output_path
@@ -270,7 +271,7 @@ def _write_wav_bytes_as(wav_bytes: bytes, output_path: str) -> str:
         tmp.write(wav_bytes)
         wav_path = tmp.name
     try:
-        ffmpeg = shutil.which("ffmpeg")
+        ffmpeg = pm.find_tool("ffmpeg")
         if ffmpeg:
             opus = _OPUS_VOICE_ARGS if output_path.lower().endswith(".ogg") else []
             result = _ffmpeg_run(
@@ -339,7 +340,7 @@ def _concat_audio_files(audio_paths: List[str], output_path: str, *, voice_compa
         if os.path.abspath(audio_paths[0]) != os.path.abspath(output_path):
             shutil.copyfile(audio_paths[0], output_path)
         return output_path
-    ffmpeg = shutil.which("ffmpeg")
+    ffmpeg = pm.find_tool("ffmpeg")
     if not ffmpeg:
         return None
     destination = Path(output_path)

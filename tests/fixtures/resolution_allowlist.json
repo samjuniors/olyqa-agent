@@ -90,11 +90,6 @@
     "kind": "bare_which"
   },
   {
-    "path": "gateway/platforms/base.py",
-    "symbol": "transcode_to_ogg_opus",
-    "kind": "bare_which"
-  },
-  {
     "path": "gateway/platforms/signal.py",
     "symbol": "_remux_aac_to_m4a",
     "kind": "bare_which"
@@ -430,6 +425,11 @@
     "kind": "bare_which"
   },
   {
+    "path": "pm/client.py",
+    "symbol": "find_tool",
+    "kind": "bare_which"
+  },
+  {
     "path": "pm/host_tools.py",
     "symbol": "_which",
     "kind": "bare_which"
@@ -597,21 +597,6 @@
   {
     "path": "tools/transcription_audio.py",
     "symbol": "_find_binary",
-    "kind": "bare_which"
-  },
-  {
-    "path": "tools/tts_tool_delivery.py",
-    "symbol": "_concat_audio_files",
-    "kind": "bare_which"
-  },
-  {
-    "path": "tools/tts_tool_delivery.py",
-    "symbol": "_finalize_wav_output",
-    "kind": "bare_which"
-  },
-  {
-    "path": "tools/tts_tool_delivery.py",
-    "symbol": "_write_wav_bytes_as",
     "kind": "bare_which"
   },
   {

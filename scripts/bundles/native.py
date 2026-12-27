@@ -32,6 +32,20 @@ def _bundle_package_names() -> list[str]:
     return names
 
 
+def _bundle_extras(repo: Path) -> list[str] | None:
+    """The extras to stage, or None for all of them. OLYQA_BUNDLE_SKIP_EXTRAS leaves the named ones
+    out; PM installs them on first use (pm.extras.ensure_import)."""
+    from pm.features import declared_extras, opt_in_extras
+
+    skip = {n.strip() for n in os.environ.get("OLYQA_BUNDLE_SKIP_EXTRAS", "").split(",") if n.strip()}
+    if not skip:
+        return None
+    declared = declared_extras(repo)
+    if unknown := sorted(skip - set(declared)):
+        raise ValueError(f"OLYQA_BUNDLE_SKIP_EXTRAS names undeclared extras: {unknown}")
+    return [n for n in declared if n not in skip and n not in opt_in_extras(repo)]
+
+
 def _arch_guard(store_dir: Path) -> list[str]:
     """Every staged binary must be built for this machine's target — a
     payload staged with a mismatched interpreter or PATH tool ships an
@@ -63,8 +77,11 @@ from pm.uv_cache_prune import lock_package_names, prune_uv_cache_to_lock
 __all__ = ["prune_uv_cache_to_lock", "lock_package_names", "stage_uv_cache"]
 
 
-def stage_uv_cache(source: Path, destination: Path) -> None:
+def stage_uv_cache(source: Path, destination: Path, *, built_only: bool = False) -> None:
     """Ship everything a per-install venv rebuild resolves from offline.
+
+    ``built_only`` ships just the wheels built from source: the rest can download
+    later, but a user's PC has no compiler to build these again.
 
     sdist source trees (including Rust target/ outputs) are build-only bulk —
     offline rebuilds install the built wheel entries, never recompile from
@@ -75,6 +92,8 @@ def stage_uv_cache(source: Path, destination: Path) -> None:
     def ignore(directory: str, names: list[str]) -> set[str]:
         path = Path(directory)
         parts = path.relative_to(source).parts
+        if built_only and not parts:
+            return {name for name in names if not name.startswith("sdists-v")}
         if not parts or not parts[0].startswith("sdists-v"):
             return set()
         # Source trees live under a revision selected by a sibling pointer.
@@ -232,10 +251,11 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
     from pm import build_environment
 
     # Cold native wheels need a larger budget than interactive installs.
+    extras = _bundle_extras(repo_dir)
     build_environment(source=repo_dir, python=python_bin, out=venv_dir,
-                      env=env, cache=cache, all_extras=True, sealed=True, explicit=True,
-                      timeout=2 * 60 * 60)
-    print("✓ venv (all extras, on the staged interpreter)")
+                      env=env, cache=cache, all_extras=extras is None, extras=extras or (),
+                      sealed=True, explicit=True, timeout=2 * 60 * 60)
+    print(f"✓ venv ({'all' if extras is None else len(extras)} extras, on the staged interpreter)")
 
     # Inventory the staged interpreter before publishing the bundle contract.
     from pm.features import installed_extras, write_features
@@ -252,16 +272,16 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
     if payload_cache.exists():
         shutil.rmtree(payload_cache, ignore_errors=True)
     src_cache = cache
-    if os.environ.get("OLYQA_BUNDLE_NO_UV_CACHE") == "1":
-        # Smaller standalone build: the venv already holds every extra, so only a later
-        # plugin, feature change or venv repair needs wheels, and those then download.
-        payload_cache.mkdir()
-        print("✓ uv-cache left out (OLYQA_BUNDLE_NO_UV_CACHE=1: later venv rebuilds download wheels)", flush=True)
-    elif src_cache.is_dir():
+    # Smaller standalone build: only a first left-out extra, a plugin or a venv repair
+    # needs the downloadable wheels, and those then download.
+    built_only = os.environ.get("OLYQA_BUNDLE_NO_UV_CACHE") == "1"
+    if src_cache.is_dir():
         print(f"  uv-cache: copying {src_cache} → payload...", flush=True)
-        stage_uv_cache(src_cache, payload_cache)
+        stage_uv_cache(src_cache, payload_cache, built_only=built_only)
         pruned = prune_uv_cache_to_lock(payload_cache, repo_dir)
-        print(f"✓ uv-cache (lock-scoped: pruned {pruned} stale entries; offline rebuilds resolve from shipped wheels)", flush=True)
+        kept = ("only wheels built from source; later venv rebuilds download the rest" if built_only
+                else "offline rebuilds resolve from shipped wheels")
+        print(f"✓ uv-cache (lock-scoped: pruned {pruned} stale entries; {kept})", flush=True)
     else:
         raise InstallError("uv-cache", "runtime dependency cache is missing")
 

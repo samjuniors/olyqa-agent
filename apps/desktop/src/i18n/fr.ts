@@ -559,6 +559,12 @@ export const frOverrides = {
       transcriptionFailed: 'Échec de la transcription vocale',
       transcriptionUnavailable: "La transcription vocale n'est pas encore disponible.",
       tryRecordingAgain: 'Essayez de réenregistrer.',
+      installTitle: 'La saisie vocale nécessite un téléchargement supplémentaire',
+      installBody: mb =>
+        `Le moteur vocal${mb ? ` (environ ${mb} Mo)` : ''} et un modèle vocal sont installés une seule fois sur l’ordinateur qui exécute OLYQA. Tout le reste fonctionne sans eux.`,
+      install: 'Installer',
+      installing: 'Installation…',
+      notNow: 'Pas maintenant',
       unavailable: 'Voix indisponible',
       liveEnded: 'Session vocale en direct terminée',
       liveEndedConnectionLost: 'La session vocale en direct a perdu sa connexion.',

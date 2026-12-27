@@ -216,7 +216,11 @@ def ensure_import(extra: str) -> None:
         if answer and answer not in {"y", "yes"}:
             raise InstallError("venv", f"installation of extra {extra!r} declined")
     from pm.client import sync_venv
+    from pm.consent import confirm, extra_megabytes
+    from pm.install import lazy_installs_allowed
 
+    if lazy_installs_allowed():  # otherwise sync_venv refuses below; nothing to ask about
+        confirm(extra, lambda: extra_megabytes(extra))
     sync_venv([extra])
     # The sync published a new generation. Swap this process onto it when nothing
     # already imported would change underneath it (adopt_selected); otherwise only

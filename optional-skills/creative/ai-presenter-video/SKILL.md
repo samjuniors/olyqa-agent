@@ -1,5 +1,6 @@
 ---
 name: ai-presenter-video
+deps: [ffmpeg]
 description: "Make a verified AI presenter video from script + image."
 version: 1.0.0
 author: cclank (https://github.com/cclank/lanshu-create-ai-presenter-video), ported by OLYQA

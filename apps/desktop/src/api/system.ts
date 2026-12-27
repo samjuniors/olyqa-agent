@@ -260,6 +260,16 @@ export function setSttLease(lease: string, active: boolean, owner: ResolvedOwner
   })
 }
 
+/** Whether voice input needs a download before it can work, and roughly how big. */
+export function getSttInstall(owner: ResolvedOwner): Promise<{ megabytes: null | number; needed: boolean }> {
+  return hermesApiAs(owner, { path: '/api/audio/stt-install' })
+}
+
+export function installStt(owner: ResolvedOwner): Promise<{ ok: boolean }> {
+  // Resolves, downloads and builds a dependency set; a slow line needs minutes.
+  return hermesApiAs(owner, { path: '/api/audio/stt-install', method: 'POST', timeoutMs: 1_800_000 })
+}
+
 export function getElevenLabsVoices(profile?: null | string): Promise<ElevenLabsVoicesResponse> {
   return hermesApi<ElevenLabsVoicesResponse>({
     path: '/api/audio/elevenlabs/voices',

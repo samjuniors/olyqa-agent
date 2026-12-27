@@ -259,7 +259,7 @@ module.exports = {
     oneClick: false,
     perMachine: false,
     allowElevation: false,
-    createDesktopShortcut: false,
+    createDesktopShortcut: true,
     createStartMenuShortcut: true,
     shortcutName: displayName,
     include: 'packaging/nsis/installer.nsh',

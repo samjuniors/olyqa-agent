@@ -235,6 +235,12 @@ export const ja = defineLocale({
       transcriptionFailed: '音声文字起こしに失敗しました',
       transcriptionUnavailable: '音声文字起こしはまだ利用できません。',
       tryRecordingAgain: 'もう一度録音してください。',
+      installTitle: '音声入力には追加のダウンロードが必要です',
+      installBody: mb =>
+        `音声エンジン${mb ? `（約 ${mb} MB）` : ''}と音声モデルを、OLYQA を実行しているコンピューターに一度だけインストールします。インストールしなくても他の機能は使えます。`,
+      install: 'インストール',
+      installing: 'インストール中…',
+      notNow: '今はしない',
       unavailable: '音声は利用できません'
     },
     native: {

@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 import signal
 import subprocess
 import sys
@@ -22,6 +21,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Optional
 
+import pm
 from hermes_cli.browser_runtime import chromium_executable
 from utils import atomic_json_write
 
@@ -232,7 +232,7 @@ def _start_pcm_pump(rt: dict, bridge_info: dict, pcm_path: Path, state: "_BotSta
         missing = "paplay not found — install pulseaudio-utils for realtime on Linux"
     elif platform_tag == "darwin":
         # User must have BlackHole as default input; ffmpeg targets it by audiotoolbox index.
-        if not shutil.which("ffmpeg"):
+        if not pm.find_tool("ffmpeg"):
             state.set(error=_FFMPEG_MISSING)
             return
         cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error",

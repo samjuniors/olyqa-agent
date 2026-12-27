@@ -261,6 +261,12 @@ export const zh = defineLocale({
       transcriptionFailed: '语音转写失败',
       transcriptionUnavailable: '语音转写暂不可用。',
       tryRecordingAgain: '请再录一次。',
+      installTitle: '语音输入需要额外下载',
+      installBody: mb =>
+        `语音引擎${mb ? `（约 ${mb} MB）` : ''}和语音模型只需在运行 OLYQA 的电脑上安装一次。不安装也不影响其他功能。`,
+      install: '安装',
+      installing: '正在安装…',
+      notNow: '暂不',
       unavailable: '语音不可用',
       liveEnded: '实时语音会话已结束',
       liveEndedConnectionLost: '实时语音会话连接已断开。',

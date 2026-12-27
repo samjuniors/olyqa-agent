@@ -236,6 +236,12 @@ export const ru = defineLocale({
       transcriptionFailed: 'Не удалось расшифровать речь',
       transcriptionUnavailable: 'Расшифровка речи пока недоступна.',
       tryRecordingAgain: 'Попробуйте записать ещё раз.',
+      installTitle: 'Для голосового ввода нужна дополнительная загрузка',
+      installBody: mb =>
+        `Речевой движок${mb ? ` (около ${mb} МБ)` : ''} и речевая модель устанавливаются один раз на компьютер, где работает OLYQA. Всё остальное работает и без них.`,
+      install: 'Установить',
+      installing: 'Установка…',
+      notNow: 'Не сейчас',
       unavailable: 'Голос недоступен'
     },
     native: {

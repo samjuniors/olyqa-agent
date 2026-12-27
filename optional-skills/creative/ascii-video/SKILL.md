@@ -1,5 +1,6 @@
 ---
 name: ascii-video
+deps: [ffmpeg]
 description: "ASCII video: convert video/audio to colored ASCII MP4/GIF."
 version: 1.0.0
 author: SHL0MS, OLYQA

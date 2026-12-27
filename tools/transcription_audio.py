@@ -38,6 +38,14 @@ def _find_binary(binary_name: str) -> Optional[str]:
 
 _find_ffmpeg_binary = partial(_find_binary, "ffmpeg")
 _find_ffprobe_binary = partial(_find_binary, "ffprobe")
+
+
+def _get_ffmpeg() -> Optional[str]:
+    """ffmpeg for a conversion that needs it, installed on first use (``_find_*`` only look)."""
+    import pm
+    return _find_ffmpeg_binary() or pm.find_tool("ffmpeg")
+
+
 _find_whisper_binary = partial(_find_binary, "whisper")
 
 
@@ -65,7 +73,7 @@ def _transcode_audio_for_stt(file_path: str, work_dir: str) -> tuple[Optional[st
     """Transcode to a compact 16 kHz mono AAC/m4a for STT upload; ``(converted_path, None)`` or ``(None, error)``.
     Newer OpenAI models reject containers ``whisper-1`` accepted (notably Ogg/Opus voice notes) and
     gateway downloads may carry a misleading extension."""
-    ffmpeg = _find_ffmpeg_binary()
+    ffmpeg = _get_ffmpeg()
     if not ffmpeg:
         return None, "audio needs transcoding for the STT API, but ffmpeg was not found"
     converted_path = os.path.join(work_dir, f"{Path(file_path).stem or 'audio'}-stt.m4a")
@@ -145,7 +153,7 @@ def _prepare_local_audio(file_path: str, work_dir: str) -> tuple[Optional[str], 
     audio_path = Path(file_path)
     if audio_path.suffix.lower() in LOCAL_NATIVE_AUDIO_FORMATS:
         return file_path, None
-    ffmpeg = _find_ffmpeg_binary()
+    ffmpeg = _get_ffmpeg()
     if not ffmpeg:
         return None, "Local STT fallback requires ffmpeg for non-WAV inputs, but ffmpeg was not found"
     converted_path = os.path.join(work_dir, f"{audio_path.stem}.wav")
@@ -165,8 +173,8 @@ def _convert_caf_to_wav(file_path: str, work_dir: str) -> Optional[str]:
     """Convert CAF to WAV in a caller-owned directory using ffmpeg or afconvert."""
     audio_path = Path(file_path)
     wav_path = os.path.join(work_dir, f"{audio_path.stem}.wav")
-    ffmpeg = _find_ffmpeg_binary()
     afconvert = shutil.which("afconvert")
+    ffmpeg = _find_ffmpeg_binary() if afconvert else _get_ffmpeg()
     candidates = (
         ("ffmpeg", [ffmpeg, "-y", "-i", file_path, wav_path] if ffmpeg else None),
         ("afconvert", [afconvert, file_path, wav_path, "-d", "LEI16", "-f", "WAVE"] if afconvert else None),

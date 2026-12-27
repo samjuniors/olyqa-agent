@@ -459,6 +459,15 @@ def _wav_s16le_mono(path: str) -> tuple:
         return b"", 0
 
 
+def _av_s16le_mono(path: str) -> tuple:
+    import av
+
+    resampler = av.AudioResampler(format="s16", layout="mono", rate=24000)
+    with av.open(path) as container:
+        frames = [out for frame in (*container.decode(audio=0), None) for out in resampler.resample(frame)]
+    return b"".join(bytes(frame.planes[0])[:frame.samples * 2] for frame in frames), 24000
+
+
 def _ffmpeg_s16le_mono(path: str) -> tuple:
     import shutil
 
@@ -466,7 +475,12 @@ def _ffmpeg_s16le_mono(path: str) -> tuple:
 
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg:
-        raise RuntimeError("ffmpeg is required to decode TTS audio for speak-stream")
+        # Never download ffmpeg just to talk: local voice input brings PyAV, and without either
+        # the client plays the finished file through /api/audio/speak.
+        try:
+            return _av_s16le_mono(path)
+        except ImportError:
+            raise RuntimeError("ffmpeg is required to decode TTS audio for speak-stream") from None
     result = _ffmpeg_run(
         ffmpeg,
         ["-i", path, "-f", "s16le", "-ac", "1", "-ar", "24000", "-loglevel", "error", "pipe:1"],
@@ -510,6 +524,38 @@ async def stt_lease(payload: STTLeaseRequest, profile: Optional[str] = None):
         _log.warning("STT lease %s (%s) failed: %s", lease, payload.active, exc)
         result = {"leases": None, "action": "error", "error": str(exc)}
     return {"ok": True, "lease": lease, "active": payload.active, **result}
+
+
+@router.get("/api/audio/stt-install")
+async def get_stt_install(profile: Optional[str] = None):
+    """Does voice input need a download first? Read before the mic opens, so the desktop can ask."""
+    def _check():
+        import pm
+        from pm.consent import extra_megabytes
+        from tools.transcription_tools import local_stt_missing
+        if not local_stt_missing() or not pm.lazy_installs_allowed():
+            return {"needed": False, "megabytes": None}
+        return {"needed": True, "megabytes": extra_megabytes("stt-whisper")}
+
+    with http_failure("Voice input check failed", 500, "Voice input check failed"):
+        return await _run_config_scoped(profile, _check)
+
+
+@router.post("/api/audio/stt-install")
+async def install_stt(profile: Optional[str] = None):
+    """The user said yes. Still subject to ``security.allow_lazy_installs`` inside pm."""
+    def _install():
+        import pm
+        from tools import transcription_tools
+        try:
+            pm.ensure_import("stt-whisper")
+        except (pm.InstallError, OSError) as exc:
+            raise HTTPException(status_code=409, detail=str(exc))
+        transcription_tools._HAS_FASTER_WHISPER = True
+        return {"ok": True}
+
+    with http_failure("Voice input install failed", 500, "Voice input install failed"):
+        return await _run_config_scoped(profile, _install)
 
 
 @router.websocket("/api/audio/speak-stream")

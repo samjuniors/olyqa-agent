@@ -77,7 +77,7 @@ _import_openai_client = _sdk_importer("openai", "OpenAI")
 _import_mistral_client = _sdk_importer("mistralai.client", "Mistral", feature="tts.mistral")
 _import_sounddevice = _sdk_importer("sounddevice")
 _import_kittentts = _sdk_importer("kittentts", "KittenTTS")
-_import_piper = _sdk_importer("piper", "PiperVoice")  # piper-tts wheels embed espeak-ng
+_import_piper = _sdk_importer("piper", "PiperVoice", feature="piper")  # piper-tts wheels embed espeak-ng
 
 
 def _importable(importer: Callable[[], Any]) -> bool:

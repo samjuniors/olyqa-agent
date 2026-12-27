@@ -1,5 +1,6 @@
 ---
 name: hyperframes
+deps: [ffmpeg]
 description: Render MP4/WebM videos from HTML compositions.
 version: 1.0.0
 author: heygen-com

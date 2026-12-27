@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -187,8 +188,11 @@ def ensure(name, *, base_env=None, explicit=False, progress=None, pause_event=No
         return direct(name, base_env=base_env, explicit=explicit, progress=progress,
                       pause_event=pause_event, download_progress=download_progress)
     if not explicit and not isinstance(get_package(name), StatePackage):
-        if not _missing_or_refuse(name):
+        missing = _missing_or_refuse(name)
+        if not missing:
             return Runner(name, env_for(name, base_env=base_env))
+        from pm.consent import confirm, tool_megabytes
+        confirm(name, lambda: tool_megabytes(missing))
     if pause_event is not None and pause_event.is_set():
         from pm.downloader import DownloadPaused
         raise DownloadPaused("install paused")
@@ -200,6 +204,39 @@ def ensure(name, *, base_env=None, explicit=False, progress=None, pause_event=No
             done, total, {key: [tuple(row) for row in rows] for key, rows in ranges.items()})
     _request("ensure", {"name": name, "explicit": explicit}, callbacks=callbacks, pause_event=pause_event)
     return Runner(name, env_for(name, base_env=base_env))
+
+
+_find_failed: dict[str, float] = {}
+_FIND_RETRY_SECONDS = 600
+
+
+def find_tool(name: str, command: str | None = None) -> str | None:
+    """``shutil.which`` that installs PM's pinned ``name`` on a miss. None when it cannot be had.
+
+    For code about to RUN the tool. Status and readiness probes must keep plain ``which``: this may
+    download, and may ask the user. Callers keep their own without-the-tool fallback."""
+    import shutil
+    import time
+
+    from pm.consent import Declined
+    from pm.install import store_first_path
+
+    found = shutil.which(command or name)
+    # A failed download is not repeated for every voice note of a busy chat.
+    if found or time.monotonic() - _find_failed.get(name, -_FIND_RETRY_SECONDS) < _FIND_RETRY_SECONDS:
+        return found
+    try:
+        ensure(name)
+    except Declined:
+        return None
+    except Exception as exc:
+        import logging
+
+        logging.getLogger(__name__).warning("%s is not available: %s", name, exc)
+        _find_failed[name] = time.monotonic()
+        return None
+    os.environ["PATH"] = store_first_path(os.environ.get("PATH", ""))
+    return shutil.which(command or name)
 
 
 def sync_venv(extras=None, *, explicit=False, plugins: PluginInput | None = None, repair=False,

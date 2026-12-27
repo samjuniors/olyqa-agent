@@ -262,9 +262,10 @@ def _probe_video_geometry(path: str) -> Dict[str, int]:
     carry the real geometry or clients draw a square tile for any aspect ratio.
     """
     try:
-        import shutil
         import subprocess
-        if not shutil.which("ffprobe"):
+
+        import pm
+        if not pm.find_tool("ffmpeg", "ffprobe"):
             return {}
         proc = subprocess.run(
             ["ffprobe", "-v", "error", "-select_streams", "v:0",
@@ -295,10 +296,11 @@ def _video_thumbnail_jpeg(path: str, duration: Optional[int]) -> Optional[str]:
     """
     out = None
     try:
-        import shutil
         import subprocess
         import tempfile
-        if not shutil.which("ffmpeg"):
+
+        import pm
+        if not pm.find_tool("ffmpeg"):
             return None
         seek = max(1, int((duration or 3) * 0.25))
         fd, out = tempfile.mkstemp(suffix=".jpg", prefix="hermes-tg-thumb-")

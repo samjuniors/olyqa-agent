@@ -174,6 +174,16 @@ def _detect_local_backend() -> Optional[str]:
     return "local_command" if _has_local_command() else None
 
 
+def local_stt_missing(stt_config: Optional[Dict[str, Any]] = None) -> bool:
+    """True when transcription is meant to run locally, or has no provider at all, and the local
+    engine is not installed: the first transcription installs it."""
+    cfg = _load_stt_config() if stt_config is None else stt_config
+    if not is_stt_enabled(cfg) or str(cfg.get("provider") or DEFAULT_PROVIDER) != "local":
+        return False
+    import pm.extras
+    return _get_provider(cfg) == "none" and pm.extras.extra_supported("stt-whisper")
+
+
 def _resolve_explicit_local() -> str:
     backend = _detect_local_backend()
     if not backend:
@@ -435,6 +445,10 @@ def _transcribe_prepared_audio(
     if not is_stt_enabled(stt_config):
         return _error_result("STT is disabled in config.yaml (stt.enabled: false).")
     provider = _get_provider(stt_config)
+    if provider == "none" and local_stt_missing(stt_config) and _try_lazy_install_stt():
+        global _HAS_FASTER_WHISPER
+        _HAS_FASTER_WHISPER = True
+        provider = _get_provider(stt_config)
     with ExitStack() as cleanup:
         if not _is_local_stt_provider(provider, stt_config):
             error = _validate_audio_file_size(Path(file_path))

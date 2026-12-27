@@ -39,6 +39,7 @@ except ImportError:
     HTTPX_AVAILABLE = False
     httpx = None  # type: ignore[assignment]
 
+import pm
 from gateway.config import Platform, PlatformConfig
 from agent.i18n import t
 from gateway.platforms.base import BasePlatformAdapter, ExecApprovalPrompt, SendResult, transcode_to_ogg_opus
@@ -631,7 +632,7 @@ class WhatsAppCloudAdapter(WhatsAppBehaviorMixin, BasePlatformAdapter):
     async def _convert_to_opus(self, mp3_path: str) -> Optional[str]:
         """MP3 → ``audio/ogg; codecs=opus`` sibling file; None if ffmpeg is missing or fails. The
         missing-ffmpeg warning fires once per adapter: it is an install hint, not a per-message error."""
-        if not _FFMPEG_PATH:
+        if not _FFMPEG_PATH and not await asyncio.to_thread(pm.find_tool, "ffmpeg"):
             if not self._warned_no_ffmpeg:
                 self._warned_no_ffmpeg = True
                 logger.warning(
