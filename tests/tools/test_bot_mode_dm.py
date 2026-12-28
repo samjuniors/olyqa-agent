@@ -625,8 +625,10 @@ def test_live_dm_runner_retry_never_reexecutes_failed_claim(tmp_path, monkeypatc
     argv = ["hermes", "-p", "researcher"]
 
     def fail_later():
-        time.sleep(0.05)
-        claimed = live.claim_pending_delivery(target, owner)
+        # Admission runs on the main thread; a fixed sleep can claim too early and strand the waiter.
+        deadline = time.monotonic() + 10
+        while (claimed := live.claim_pending_delivery(target, owner)) is None and time.monotonic() < deadline:
+            time.sleep(0.01)
         assert claimed is not None
         live.complete_delivery(target, claimed["delivery_id"], status="failed", error="HTTP 429 rate limit")
 
