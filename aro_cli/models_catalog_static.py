@@ -375,6 +375,14 @@ CANONICAL_PROVIDERS: list[ProviderEntry] = [ProviderEntry(*row) for row in (
 _canonical_slugs = {p.slug for p in CANONICAL_PROVIDERS}
 
 
+def picker_excluded_providers(config: dict, current_provider: str | None) -> list:
+    """``model_catalog.excluded_providers`` plus OLYQA Cloud, which has no public service yet: pickers
+    offer it only when the profile already uses it."""
+    configured = (config.get("model_catalog") or {}).get("excluded_providers")
+    excluded = list(configured) if isinstance(configured, list) else []
+    return excluded if str(current_provider or "").lower() == "aro-cloud" else [*excluded, "aro-cloud"]
+
+
 def _plugin_provider_enters_picker(pp) -> bool:
     """Picker admission for a plugin model-provider profile: any slug without a built-in row."""
     return pp.name not in _canonical_slugs

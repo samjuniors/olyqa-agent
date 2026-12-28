@@ -94,6 +94,11 @@ function buildProviderKeyGroups(vars: Record<string, EnvVarInfo>): ProviderKeyGr
     for (const scopedInfo of scopedInfos) {
       // Prefer the backend-supplied provider label/id so the Keys tab groups by
       // the same identity the CLI picker uses; fall back to the prefix guess.
+      // OLYQA Cloud has no public service yet, so it is no place to paste a key.
+      if (scopedInfo.provider === 'aro-cloud') {
+        continue
+      }
+
       const name = scopedInfo.provider_label?.trim() || scopedInfo.provider?.trim() || providerGroup(key)
 
       if (name === 'Other') {

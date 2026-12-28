@@ -157,7 +157,7 @@ def _tui_node_bin(bin: str) -> str:
         print(
             f"Node.js is required for the TUI but `{bin}` was not found. Install it from "
             "https://nodejs.org (run `olyqa doctor` for the install hint for your OS), then "
-            "retry `olyqa --tui`. To keep working now, run `hermes --cli`."
+            "retry `olyqa --tui`. To keep working now, run `olyqa --cli`."
         )
         sys.exit(1)
     return path

@@ -159,7 +159,7 @@ def snapshot_skills(reason: str = "manual", *, protect_ids: Optional[Set[str]] =
         return None
     skills, backups = _skills_dir(), _backups_dir()
     if not skills.exists():
-        logger.debug("No ~/.hermes/skills/ directory — nothing to back up")
+        logger.debug("No ~/.olyqa/skills/ directory — nothing to back up")
         return None
     if not _mkdir(backups, "backups dir", exist_ok=True):
         return None

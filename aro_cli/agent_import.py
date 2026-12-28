@@ -559,12 +559,12 @@ def _run_import_agent_command(args, hermes_home: Path) -> None:
         if not detected:
             print()
             print_error("No supported agent setup found (~/.claude or ~/.codex).")
-            print_info("Specify one explicitly: hermes import-agent claude-code --source /path")
+            print_info("Specify one explicitly: olyqa import-agent claude-code --source /path")
             return
         if len(detected) > 1 and explicit_source is None:
             print()
             print_info("Multiple agent setups detected: " + ", ".join(detected))
-            print_info("Pick one: hermes import-agent claude-code   or   hermes import-agent codex")
+            print_info("Pick one: olyqa import-agent claude-code   or   olyqa import-agent codex")
             return
         agent = detected[0]
     source_dir = Path(explicit_source or Path.home() / _AGENT_DEFAULT_DIRS[agent])
@@ -576,7 +576,7 @@ def _run_import_agent_command(args, hermes_home: Path) -> None:
     if not source_dir.is_dir():
         print()
         print_error(f"Agent directory not found: {source_dir}")
-        print_info(f"Specify a custom path: hermes import-agent {agent} --source /path/to/{_AGENT_DEFAULT_DIRS[agent]}")
+        print_info(f"Specify a custom path: olyqa import-agent {agent} --source /path/to/{_AGENT_DEFAULT_DIRS[agent]}")
         return
     print()
     print_header("Import Settings")
@@ -622,7 +622,7 @@ def _run_import_agent_command(args, hermes_home: Path) -> None:
     if not args.yes:
         if not sys.stdin.isatty():
             print_info("Non-interactive session — preview only.")
-            print_info(f"To execute, re-run with: hermes import-agent {agent} --yes")
+            print_info(f"To execute, re-run with: olyqa import-agent {agent} --yes")
             return
         if not prompt_yes_no("Proceed with import?", default=True):
             print_info("Import cancelled.")
@@ -641,7 +641,7 @@ def _run_import_agent_command(args, hermes_home: Path) -> None:
     print()
     print_success("Import complete.")
     print_info("API keys and credentials were NOT imported — run 'olyqa setup' "
-               "to configure providers, or add them to ~/.hermes/.env.")
+               "to configure providers, or add them to ~/.olyqa/.env.")
 
 
 def print_import_report(report: Dict[str, Any], dry_run: bool) -> None:
@@ -675,7 +675,7 @@ def print_import_report(report: Dict[str, Any], dry_run: bool) -> None:
         print(color("  ⚷ Secrets stripped (never imported):", Colors.YELLOW))
         for name in stripped:
             print(f"      {name}")
-        print_info("Re-add credentials deliberately via 'olyqa setup' or ~/.hermes/.env.")
+        print_info("Re-add credentials deliberately via 'olyqa setup' or ~/.olyqa/.env.")
         print()
     summary = report.get("summary", {})
     parts = [f"{summary[k]} {label}" for k, _, _, label in groups if summary.get(k)]

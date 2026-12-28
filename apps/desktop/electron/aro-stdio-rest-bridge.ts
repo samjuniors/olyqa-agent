@@ -166,13 +166,17 @@ export async function handleAroStdioApiRequest(
   if (pathname === '/api/status' || pathname === '/api/system') {
     if (method !== 'GET') {throw new AroStdioUnsupportedRouteError(method, rawPath)}
     const diag = supervisor.getDiagnostics(profile)
+    // Version, gateway state and session counts live in the worker. Never start it for a status poll.
+    const live = diag.state === 'ready'
+      ? await viaDashboardRest(request, method, '/api/status', profile, supervisor).catch(() => null)
+      : null
     return {
+      ...(live as Record<string, unknown> | null),
       status: diag.state === 'ready' ? 'ok' : 'degraded',
       mode: 'direct-stdio',
       transport: 'aro-direct-stdio',
       profile,
       ready: diag.state === 'ready',
-      version: '1.0.0-beta.2',
       diagnostics: diag
     }
   }

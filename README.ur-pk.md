@@ -4,7 +4,7 @@
 
 OLYQA سافٹ ویئر ڈیولپمنٹ کے لیے ایک لوکل-فرسٹ AI کوڈنگ ایجنٹ ہے جسے [samjuniors](https://github.com/samjuniors) برقرار رکھتا ہے۔
 
-**موجودہ حالت: OLYQA کی اگلی ریلیز تیار ہو رہی ہے۔** Windows ڈیسک ٹاپ ایپ [Releases](https://github.com/samjuniors/OLYQA/releases) پر دوبارہ دستیاب ہوگی؛ CLI اور ٹرمینل UI اسی repository سے انسٹال ہوتے ہیں۔
+**موجودہ حالت:** Windows ڈیسک ٹاپ ایپ اور Linux پیش منظر ورژن [Releases](https://github.com/samjuniors/OLYQA/releases) پر دستیاب ہیں؛ CLI اور ٹرمینل UI اسی repository سے انسٹال ہوتے ہیں۔
 
 - [بنیادی README اور ریلیز کی حالت](README.md)
 - [انسٹالیشن](INSTALL.md)

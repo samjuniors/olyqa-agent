@@ -457,6 +457,17 @@ describe('MessagingView restart banner', () => {
 })
 
 describe('MessagingView Telegram quick setup', () => {
+  it('is not offered when the backend has no QR setup service', async () => {
+    getMessagingPlatforms.mockResolvedValue({
+      platforms: [platform({ id: 'telegram', name: 'Telegram', quick_setup: false, state: 'not_configured' })]
+    })
+
+    await renderMessaging()
+
+    expect((await screen.findAllByText('Telegram')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: /Create with QR/ })).toBeNull()
+  })
+
   it('runs the QR pairing to apply on the page scope and watches the backend restart', async () => {
     // Every call of one pairing must hit the SAME backend (the pairing lives in
     // that process's memory), so start/status/apply all carry the page's scope
@@ -464,7 +475,7 @@ describe('MessagingView Telegram quick setup', () => {
     const { $settingsScopeOverride } = await import('@/store/settings-scope')
     $settingsScopeOverride.set('worker')
     getMessagingPlatforms.mockResolvedValue({
-      platforms: [platform({ id: 'telegram', name: 'Telegram', state: 'not_configured' })]
+      platforms: [platform({ id: 'telegram', name: 'Telegram', quick_setup: true, state: 'not_configured' })]
     })
     startTelegramOnboarding.mockResolvedValue({
       deep_link: 'https://t.me/BotFather?start=abc',

@@ -566,13 +566,13 @@ if not _pm_repair:
             os.execv(str(_launch_python), _command)
     except Exception as exc:
         if isinstance(exc, PermissionError) and (message := install_state_permission_message(_root, exc)):
-            print(f"hermes: {message}", file=sys.stderr)
+            print(f"olyqa: {message}", file=sys.stderr)
             raise SystemExit(1) from None
         # Degrade, never brick the CLI: the previous dependency generation is still selected
         # (a failed sync commits nothing), so an offline or half-finished update leaves a
         # usable Hermes plus a warning. Activation below is the real gate — a tree whose
         # dependencies cannot load still exits with the repair remedy.
-        print(f"hermes: source-update completion failed: {exc}; "
+        print(f"olyqa: source-update completion failed: {exc}; "
               "running with the previous dependencies — run `olyqa update` to finish it",
               file=sys.stderr)
     try:
@@ -580,10 +580,10 @@ if not _pm_repair:
         activate_dependencies(_root)
     except (RuntimeError, OSError) as exc:
         if isinstance(exc, PermissionError) and (message := install_state_permission_message(_root, exc)):
-            print(f"hermes: {message}", file=sys.stderr)
+            print(f"olyqa: {message}", file=sys.stderr)
             raise SystemExit(1) from None
         if command_argv(sys.argv[1:])[:1] != ["pm"]:
-            print(f"hermes: {exc}; run `olyqa pm repair`", file=sys.stderr)
+            print(f"olyqa: {exc}; run `olyqa pm repair`", file=sys.stderr)
             raise SystemExit(1) from None
 install_happy_eyeballs_socket_connect()
 register_sec01_bootstrap_protocol()

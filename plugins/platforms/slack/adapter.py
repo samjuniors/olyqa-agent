@@ -1847,13 +1847,13 @@ class SlackAdapter(BasePlatformAdapter):
     def _fatal_missing_env(self, env_name: str) -> None:
         """Log + record the permanent config error for a missing SLACK_* token."""
         logger.error(
-            "[Slack] %s not set — this is a permanent config error; set %s via `hermes "
-            "gateway setup` or in the active profile's ~/.hermes/.env file, then restart the "
+            "[Slack] %s not set — this is a permanent config error; set %s via `olyqa "
+            "gateway setup` or in the active profile's ~/.olyqa/.env file, then restart the "
             "gateway.", env_name, env_name)
         self._set_fatal_error(
             f"missing_{env_name.lower()}",
             f"{env_name} not configured. Use `olyqa gateway setup` "
-            "or add it to your active profile's ~/.hermes/.env file, then restart the gateway.",
+            "or add it to your active profile's ~/.olyqa/.env file, then restart the gateway.",
             retryable=False)
 
     def _hint_allow_bots(self) -> None:

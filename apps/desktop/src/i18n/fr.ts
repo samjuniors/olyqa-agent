@@ -4343,15 +4343,6 @@ export const frOverrides = {
     transcript: 'Transcription de la session',
     working: 'OLYQA travaille — les événements d’outils arrivent au fil de l’exécution'
   },
-  aroIde: {
-    selectIde: 'Sélectionner l’IDE préféré',
-    handoff: 'Transfert vers l’éditeur actif',
-    targetPath: 'Chemin du fichier cible',
-    pathPh: 'Chemin du fichier',
-    targetLine: 'Numéro de ligne cible',
-    linePh: 'Ligne',
-    launch: 'Lancer l’IDE'
-  },
   aroCompanion: {
     preferences: 'Préférences du compagnon OLYQA',
     title: 'Compagnon OLYQA',
@@ -4396,15 +4387,13 @@ export const frOverrides = {
   aroAppearance: {
     layoutDensityHint: 'Ajuste la hauteur des lignes (28 ou 34 px) et l’espacement de la barre latérale et de la conversation.',
     animationMotionHint: 'Suit les préférences d’accessibilité du système ou supprime les animations superflues.',
-    ambientLayerHint: 'Étoiles en mouvement derrière les écrans inactifs. En pause sur batterie, GPU faible ou animations réduites.',
     comfortable: 'Confortable',
     compact: 'Compacte',
     system: 'Système',
     reduced: 'Réduites',
     moreThemes: 'Plus de thèmes et importations',
     layoutDensity: 'Densité de la mise en page',
-    animationMotion: 'Mouvement des animations',
-    ambientLayer: 'Couche spatiale d’ambiance'
+    animationMotion: 'Mouvement des animations'
   },
   aroProject: {
     accentColor: 'Couleur d’accent du projet',
@@ -4437,8 +4426,6 @@ export const frOverrides = {
     loadingMemoryProvider: 'Chargement des réglages du fournisseur de mémoire…',
     toggleThinking: 'Activer ou désactiver la réflexion',
     directResponseModel: 'Modèle à réponse directe',
-    switchExternalIde: 'Changer d\'IDE externe',
-    copyProjectPath: 'Copier le chemin du projet',
     moaPresets: 'Préréglages MoA',
     timelineScrubber: 'Curseur de la chronologie',
     agentsBuiltInTitle: 'Les entrées du catalogue intégré',
@@ -4452,8 +4439,6 @@ export const frOverrides = {
     bridgeDemoMiddle: '(réponses préenregistrées). Passez à',
     bridgeDemoSuffix: 'ci-dessus pour utiliser un vrai moteur de modèle.',
     prBranchFilters: 'Filtres PR et branches',
-    gitMergeStrategy: 'Stratégie de fusion Git préférée',
-    gitMergeStrategyHint: 'Préférence d’intégration des branches. Enregistrée sur cet ordinateur, pas dans le projet.',
     aroProfile: 'Profil OLYQA',
     requestChanges: 'Demander des modifications',
     noRejectedHunks: 'Aucun bloc rejeté',
@@ -4526,7 +4511,7 @@ export const frOverrides = {
     stepOf: (n: number, total: number) => `Étape ${n} sur ${total}`
   },
   aroPrivacy: {
-    uploadsClosed: 'Le partage d’usage et l’envoi de diagnostics sont désactivés dans cette version. Rien ne quitte votre machine ; les journaux restent locaux et peuvent toujours être copiés ou ouverts.'
+    uploadsClosed: 'Le partage d’usage et l’envoi de diagnostics sont désactivés dans cette version. OLYQA n’envoie de lui-même aucune donnée d’usage ni aucun journal. Vos messages sont toujours transmis au fournisseur de modèles que vous choisissez.'
   },
   aroTour: {
     composerTitle: 'Demandez ce que vous voulez',

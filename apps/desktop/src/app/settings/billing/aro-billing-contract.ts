@@ -116,7 +116,7 @@ export interface AroBillingProviderAdapter {
 
 export const DEFAULT_ARO_FREE_BETA_ENTITLEMENT: AroEntitlement = Object.freeze<AroEntitlement>({
   tier: 'free_beta',
-  label: 'OLYQA Free Beta',
+  label: 'OLYQA',
   status: 'active',
   chargingParty: 'none',
   entitlementVersion: 1,
@@ -146,21 +146,21 @@ export function createFreeBetaBillingAdapter(): AroBillingProviderAdapter {
       return {
         ok: false,
         code: 'ARO_PAYMENTS_DISABLED',
-        message: 'OLYQA Free Beta does not collect payments or activate subscriptions yet.'
+        message: 'OLYQA does not collect payments or sell subscriptions.'
       }
     },
     async cancelSubscription() {
       return {
         ok: false,
         code: 'ARO_PAYMENTS_DISABLED',
-        message: 'No active OLYQA subscription exists during Free Beta.'
+        message: 'There is no OLYQA subscription.'
       }
     },
     async getManagedCreditsBalance() {
       return {
         ok: true,
         code: 'OK',
-        message: 'Managed OLYQA credits are not enabled during Free Beta.',
+        message: 'OLYQA has no managed credits.',
         data: { balanceUsd: null }
       }
     }

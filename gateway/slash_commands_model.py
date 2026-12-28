@@ -109,9 +109,8 @@ class _ModelSwitchContext:
                 self.custom_provs = get_compatible_custom_providers(cfg)
             except Exception:
                 self.custom_provs = cfg.get("custom_providers")
-            excl = cfg.get("model_catalog", {}).get("excluded_providers")
-            if isinstance(excl, list):
-                self.excluded_provs = excl
+            from aro_cli.models_catalog_static import picker_excluded_providers
+            self.excluded_provs = picker_excluded_providers(cfg, self.current_provider)
         except Exception:
             pass
 

@@ -5119,7 +5119,7 @@ def _cmd_setup(args):
 _WSL_FOREGROUND_HINT = (
     "", "  olyqa gateway run                              # direct foreground",
     "  tmux new -s hermes 'olyqa gateway run'         # persistent via tmux",
-    "  nohup olyqa gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # background",
+    "  nohup olyqa gateway run > ~/.olyqa/logs/gateway.log 2>&1 &  # background",
 )
 # ``(exit_code, *lines)`` when a subcommand has no service backend, keyed by (subcommand, reason).
 # Reasons in check order: "termux", "wsl" (no operational systemd), "s6" / "container", "unsupported".
@@ -5394,8 +5394,8 @@ def _cmd_stop(args):
         print("  Stop or restart the host gateway instead:")
         print()
         owner_flag = f"-p {owner.profile_label} " if owner is not None else ""
-        print(f"    hermes {owner_flag}gateway stop      # takes every served profile offline")
-        print(f"    hermes {owner_flag}gateway restart")
+        print(f"    olyqa {owner_flag}gateway stop      # takes every served profile offline")
+        print(f"    olyqa {owner_flag}gateway restart")
         sys.exit(GATEWAY_FATAL_CONFIG_EXIT_CODE)
     # Under s6 a bare pkill is seen as a crash and restarted; go through the supervisor.
     if stop_all and _dispatch_all_via_service_manager_if_s6("stop"):
@@ -5639,11 +5639,11 @@ _STATUS_RUNNING_HINTS = {
 }
 _STATUS_STOPPED_HINTS = {
     "termux": (
-        "  nohup olyqa gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # Best-effort background start",
+        "  nohup olyqa gateway run > ~/.olyqa/logs/gateway.log 2>&1 &  # Best-effort background start",
     ),
     "wsl": (
         "  tmux new -s hermes 'olyqa gateway run'         # persistent via tmux",
-        "  nohup olyqa gateway run > ~/.hermes/logs/gateway.log 2>&1 &  # background",
+        "  nohup olyqa gateway run > ~/.olyqa/logs/gateway.log 2>&1 &  # background",
     ),
     "windows": ("  olyqa gateway install  # Install as Windows Scheduled Task (auto-start on login)",),
     "other": (

@@ -16,14 +16,13 @@ describe('OLYQA Feature Flags (flags.ts)', () => {
     resetAroFeatures()
   })
 
-  it('exposes expected defaults for all 5 Phase 13 vertical slices', () => {
+  it('exposes expected defaults for all 4 Phase 13 vertical slices', () => {
     const flags = $aroFeatures.get()
     expect(flags).toEqual(DEFAULT_ARO_FLAGS)
     expect(flags.reviewHunks).toBe(true)
     expect(flags.ambientCostHud).toBe(true)
     expect(flags.parallelTasksBoard).toBe(true)
     expect(flags.inAppBrowserPreview).toBe(true)
-    expect(flags.editorDeepLink).toBe(true)
   })
 
   it('provides feature metadata with slice markers', () => {
@@ -31,7 +30,6 @@ describe('OLYQA Feature Flags (flags.ts)', () => {
     expect(ARO_FEATURE_METADATA.ambientCostHud.slice).toBe('13.S2')
     expect(ARO_FEATURE_METADATA.parallelTasksBoard.slice).toBe('13.S3')
     expect(ARO_FEATURE_METADATA.inAppBrowserPreview.slice).toBe('13.S4')
-    expect(ARO_FEATURE_METADATA.editorDeepLink.slice).toBe('13.S5')
   })
 
   it('toggles a feature flag and persists to localStorage', () => {

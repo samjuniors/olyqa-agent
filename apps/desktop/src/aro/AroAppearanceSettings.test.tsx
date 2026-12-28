@@ -3,7 +3,7 @@
 import './register'
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { APPEARANCE_AREAS } from '@/app/settings/appearance-contrib'
 import { registry } from '@/contrib/registry'
@@ -82,25 +82,6 @@ describe('AroAppearanceSettings', () => {
 
     expect(window.localStorage.getItem(DESIGN_AXIS_KEYS.motion)).toBe('reduced')
     expect(document.documentElement.dataset.motion).toBe('reduced')
-  })
-
-  it('toggles ambient space layer setting and persists conductor.ambient.stars', () => {
-    const starsListener = vi.fn()
-    window.addEventListener('conductor:ambient:stars', starsListener)
-
-    render(<AroAppearanceSettings />)
-
-    const toggle = screen.getByRole('switch', { name: 'Ambient Space Layer' })
-    expect(toggle.getAttribute('aria-checked')).toBe('true')
-
-    act(() => {
-      fireEvent.click(toggle)
-    })
-
-    expect(window.localStorage.getItem('conductor.ambient.stars')).toBe('false')
-    expect(starsListener).toHaveBeenCalled()
-
-    window.removeEventListener('conductor:ambient:stars', starsListener)
   })
 
   it('does not duplicate the canonical Theme page or overwrite the chosen theme', () => {

@@ -387,7 +387,7 @@ def prepare_launch(project_root: Path, argv: list[str]) -> Path | None:
         # does more harm than good (#122206: "every launch burns ~4 minutes").
         # Leave the marker for an explicit `olyqa update`; say so once.
         print(
-            f"hermes: a source update could not be finished automatically "
+            f"olyqa: a source update could not be finished automatically "
             f"({_attempts} attempts); run `olyqa update` from a shell to finish it",
             file=sys.stderr, flush=True,
         )
@@ -431,7 +431,7 @@ def prepare_launch(project_root: Path, argv: list[str]) -> Path | None:
     if owed_to_cli:
         # Left owed, not dropped: say so (once, in the process that boots) where an
         # operator of the unit will read it.
-        print("hermes: a source update is unfinished; run `olyqa update` from a shell to finish it",
+        print("olyqa: a source update is unfinished; run `olyqa update` from a shell to finish it",
               file=sys.stderr, flush=True)
     return None
 
@@ -448,7 +448,7 @@ def _finish_source_update(root: Path, *, current: bool, pending: Path) -> None:
         legacy_markers = (root / ".update-incomplete", root / ".lazy-refresh-incomplete")
         if any(_marker_owner_is_live(marker) for marker in legacy_markers):
             raise RuntimeError("an update is still running; wait for it to exit, then relaunch OLYQA")
-        print("hermes: completing source-update dependencies...", file=sys.stderr, flush=True)
+        print("olyqa: completing source-update dependencies...", file=sys.stderr, flush=True)
         completed = _tree_matches_completed_stamp(root)
         # ponytail: commit-only match; a product dir deleted by hand is rebuilt on demand
         # by its own entry point (the TUI/web freshness gates), not here.
@@ -463,7 +463,7 @@ def _finish_source_update(root: Path, *, current: bool, pending: Path) -> None:
         clear_completion(root)
         return
     else:
-        print("hermes: finishing an interrupted source update...", file=sys.stderr, flush=True)
+        print("olyqa: finishing an interrupted source update...", file=sys.stderr, flush=True)
     # Sync commits the dependency generation, but a source update also owes
     # the product builds and the post-build maintenance -- the tail every
     # install and finished update shares (hermes_cli/source_completion.py).
@@ -500,7 +500,7 @@ def _sync_source_dependencies(root: Path, *, arm: bool) -> None:
     from pm.extras import legacy_selection
 
     if not arm:
-        print("hermes: preparing dependencies for this update...", file=sys.stderr, flush=True)
+        print("olyqa: preparing dependencies for this update...", file=sys.stderr, flush=True)
     refuse_foreign_owned_venv(root)
     if arm:
         # Owed from before the sync commits: a crash between the commit and the

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { AroDeveloperSettings } from '@/aro/AroDeveloperSettings'
-import { AroWorkspaceGitSettings } from '@/aro/AroWorkspaceGitSettings'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { getElevenLabsVoices, getHermesConfigSchema, saveHermesConfig } from '@/hermes'
@@ -375,7 +374,6 @@ function ConfigSettingsInner({
     activeSectionId === 'model' && (subpage === undefined || ['main', 'auxiliary', 'moa'].includes(subpage))
 
   const showDesktopSettings = activeSectionId === 'advanced' && (subpage === undefined || subpage === 'desktop')
-  const showWorkspaceGit = activeSectionId === 'workspace' && (subpage === undefined || subpage === 'projects')
   const showAttachments = activeSectionId === 'chat' && (subpage === undefined || subpage === 'attachments')
   const showSharedMetrics = activeSectionId === 'safety' && subpage === 'privacy'
   const showSavedSafety = activeSectionId === 'safety' && (subpage === undefined || subpage === 'approvals')
@@ -509,17 +507,15 @@ function ConfigSettingsInner({
         </div>
       )
 
-      // Git preference and OLYQA developer flags are device-local settings,
-      // independent of the remote config/schema RPC. Keep them editable on
-      // connection failure, alongside the honest retry state, rather than
+      // OLYQA developer flags are device-local settings, independent of
+      // the remote config/schema RPC. Keep them editable on connection failure, alongside the honest retry state, rather than
       // hiding everything behind a broken backend request.
-      return showWorkspaceGit || showDesktopSettings ? (
+      return showDesktopSettings ? (
         <SettingsContent>
           <p className="mb-3 text-xs text-muted-foreground">
             Device-local preferences remain available while OLYQA configuration is disconnected.
           </p>
-          {showWorkspaceGit ? <AroWorkspaceGitSettings /> : null}
-          {showDesktopSettings ? <AroDeveloperSettings /> : null}
+          <AroDeveloperSettings />
           {errorPanel}
         </SettingsContent>
       ) : (
@@ -561,7 +557,7 @@ function ConfigSettingsInner({
     visibleFields.length === 0 &&
     (subpage === undefined
       ? activeSectionId !== 'chat'
-      : !showModelSettings && !showDesktopSettings && !showWorkspaceGit && !showAttachments && !showSharedMetrics && !showSavedSafety)
+      : !showModelSettings && !showDesktopSettings && !showAttachments && !showSharedMetrics && !showSavedSafety)
 
   return renderPage(
     <>
@@ -610,10 +606,9 @@ function ConfigSettingsInner({
       )}
       {/* A read-only summary of saved preferences, not enforced policy. */}
       {showSavedSafety ? <AroSavedSafetyOverview config={config} /> : null}
-      {/* OLYQA-only developer and workspace preferences are not duplicated in
+      {/* OLYQA-only developer preferences are not duplicated in
           Appearance and do not mutate the backend config schema. */}
       {showDesktopSettings ? <AroDeveloperSettings /> : null}
-      {showWorkspaceGit ? <AroWorkspaceGitSettings /> : null}
       {/* Device-local attach/preview byte cap (main-process IPC guard). Chat is
           where image-attachment behavior already lives, so this sits above the
           schema fields for that section. */}

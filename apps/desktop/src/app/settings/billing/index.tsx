@@ -656,7 +656,7 @@ function BillingSettingsContent({
               </div>
               <p className="mt-0.5 text-aro-xs text-(--ui-text-tertiary)">
                 You selected Nous as your inference provider. Manage your Nous Research credits or subscription
-                separately from your OLYQA Free Beta plan.
+                separately from OLYQA.
               </p>
             </div>
             <Button onClick={() => setSubView('nous-provider')} size="sm" type="button" variant="outline">

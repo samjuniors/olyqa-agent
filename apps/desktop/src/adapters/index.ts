@@ -34,12 +34,9 @@
  * backend seam.
  */
 
-import { $customAgents, localAgentsAdapter } from './agents'
 import { $previewTabs, $previewViewport, localBrowserPreviewAdapter } from './browser-preview'
 import { localCodeSearchAdapter } from './code-search'
 import { localDoctorAdapter } from './doctor'
-import { $preferredIde, EDITOR_CATALOG, localEditorsAdapter } from './editors'
-import { $rules, localRulesAdapter } from './rules'
 import { $aroRuntimeStatus, AroRuntimeUnavailableError, hermesServeRuntimeAdapter } from './runtime'
 import { $userTasks, localTasksAdapter } from './tasks'
 
@@ -48,12 +45,6 @@ export const adapters = {
   runtime: hermesServeRuntimeAdapter,
   /** local — BACKEND-TODO(tasks): [D-10, research/11 §6] `tasks.list/create/update` per project. */
   tasks: localTasksAdapter,
-  /** local — BACKEND-TODO(rules): [D-10, research/11 §4] `rules.list/add/remove`. */
-  rules: localRulesAdapter,
-  /** local — BACKEND-TODO(agents): [D-10, research/11 §5] `agents.list/register`. */
-  agents: localAgentsAdapter,
-  /** local — BACKEND-TODO(editors): [D-10, research/11 §1] `editors.list/detect`; open = OS protocol launch. */
-  editors: localEditorsAdapter,
   /** local — BACKEND-TODO(code-search): [D-10, research/11 §2] future `search` RPC. */
   codeSearch: localCodeSearchAdapter,
   /** local — BACKEND-TODO(browser-preview): [D-10, research/11 §3] future `preview.*` events. */
@@ -64,12 +55,9 @@ export const adapters = {
 
 export type Adapters = typeof adapters
 
-export type { AgentAdapterEntry, AgentKind, AgentModelRef, AgentsAdapter, AgentStatus } from './agents'
 export type { BrowserPreviewAdapter, BrowserTab, ViewportId } from './browser-preview'
 export type { CodeSearchAdapter, CodeSearchQuery, CodeSearchResult, SearchHit } from './code-search'
 export type { DoctorAdapter, DoctorCheck, DoctorCheckState } from './doctor'
-export type { EditorInstall, ExternalEditorsAdapter, SupportedIde } from './editors'
-export type { RulesAdapter } from './rules'
 export type {
   AroRuntimeAdapter,
   AroRuntimeCapabilities,
@@ -80,12 +68,8 @@ export type {
 export type { NewTaskInput, TasksAdapter, WorkspaceTask, WorkspaceTaskStatus } from './tasks'
 export {
   $aroRuntimeStatus,
-  $customAgents,
-  $preferredIde,
   $previewTabs,
   $previewViewport,
-  $rules,
   $userTasks,
-  AroRuntimeUnavailableError,
-  EDITOR_CATALOG
+  AroRuntimeUnavailableError
 }

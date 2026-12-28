@@ -37,8 +37,8 @@ def build_claw_parser(subparsers, *, cmd_claw: Callable) -> None:
         "Required even under --preset full.")
     claw_migrate.add_argument(
         "--no-backup", action="store_true",
-        help="Skip the pre-migration zip snapshot of ~/.hermes/ (by default a "
-        "single restore-point archive is written to ~/.hermes/backups/ "
+        help="Skip the pre-migration zip snapshot of ~/.olyqa/ (by default a "
+        "single restore-point archive is written to ~/.olyqa/backups/ "
         "before apply; restorable with 'olyqa import').")
     claw_migrate.add_argument(
         "--workspace-target", help="Absolute path to copy workspace instructions into")

@@ -6,7 +6,6 @@
  *  - ambientCostHud: Ambient Cost HUD & Token Burn Forensics (13.S2)
  *  - parallelTasksBoard: Parallel Subagent Work-Graph & Tasks Board (13.S3)
  *  - inAppBrowserPreview: Live In-App Browser Preview (13.S4)
- *  - editorDeepLink: Bi-directional IDE Deep-Link (13.S5)
  *
  * Defaults to true in development/beta. Persisted in localStorage.
  */
@@ -18,7 +17,6 @@ export interface AroFeatureFlags {
   ambientCostHud: boolean
   parallelTasksBoard: boolean
   inAppBrowserPreview: boolean
-  editorDeepLink: boolean
 }
 
 export const DEFAULT_ARO_FLAGS: Readonly<AroFeatureFlags> = Object.freeze({
@@ -26,7 +24,6 @@ export const DEFAULT_ARO_FLAGS: Readonly<AroFeatureFlags> = Object.freeze({
   ambientCostHud: true,
   parallelTasksBoard: true,
   inAppBrowserPreview: true,
-  editorDeepLink: true,
 })
 
 export const ARO_FEATURE_METADATA: Record<keyof AroFeatureFlags, { title: string; description: string; slice: string }> = {
@@ -50,11 +47,6 @@ export const ARO_FEATURE_METADATA: Record<keyof AroFeatureFlags, { title: string
     description: 'Interactive embedded web preview for agent-driven web applications and artifacts.',
     slice: '13.S4',
   },
-  editorDeepLink: {
-    title: 'IDE Deep-Linking',
-    description: 'One-click hunk jump to VS Code, Cursor, Zed, or JetBrains at exact file and line coordinates.',
-    slice: '13.S5',
-  },
 }
 
 export const ARO_FLAGS_STORAGE_KEY = 'aro.features'
@@ -75,7 +67,6 @@ function getInitialFlags(): AroFeatureFlags {
         ambientCostHud: typeof parsed.ambientCostHud === 'boolean' ? parsed.ambientCostHud : DEFAULT_ARO_FLAGS.ambientCostHud,
         parallelTasksBoard: typeof parsed.parallelTasksBoard === 'boolean' ? parsed.parallelTasksBoard : DEFAULT_ARO_FLAGS.parallelTasksBoard,
         inAppBrowserPreview: typeof parsed.inAppBrowserPreview === 'boolean' ? parsed.inAppBrowserPreview : DEFAULT_ARO_FLAGS.inAppBrowserPreview,
-        editorDeepLink: typeof parsed.editorDeepLink === 'boolean' ? parsed.editorDeepLink : DEFAULT_ARO_FLAGS.editorDeepLink,
       }
     }
   } catch {

@@ -44,10 +44,6 @@ export function writeLocalRecord(key: string, value: unknown): void {
 export const WORKSPACE_KEY = {
   /** User tasks per project — prototype `lib/workspace.tsx` key, adopted. */
   tasks: 'conductor.workspace.v3.tasks',
-  /** Global instruction rules — prototype `lib/workspace.tsx` key, adopted. */
-  rules: 'conductor.workspace.v3.rules',
-  /** User-registered agent adapters (prototype kept a static catalog only). */
-  agents: 'conductor.workspace.v3.agents',
   /** Browser-preview tab strip (prototype kept tabs in React state; the
    * skill's local-adapter rules require restart survival). */
   browserTabs: 'conductor.workspace.v3.browser.tabs',

@@ -638,16 +638,16 @@ def recover_if_needed(project_root: Path | None = None, argv: list[str] | None =
         if any(_marker_owner_is_live(marker) for marker in markers):
             return False
         if not explicit and any(_read_marker_attempts(marker) >= _EARLY_CORE_INSTALL_MAX_ATTEMPTS for marker in markers):
-            print("hermes: automatic dependency repair retry limit reached; run `olyqa pm repair`", file=sys.stderr)
+            print("olyqa: automatic dependency repair retry limit reached; run `olyqa pm repair`", file=sys.stderr)
             return False
         from pm.recovery import repair_dependencies
 
-        print("hermes: repairing the recorded dependency environment...", file=sys.stderr)
+        print("olyqa: repairing the recorded dependency environment...", file=sys.stderr)
         repair_dependencies(root)
         for marker in markers:
             marker.unlink(missing_ok=True)
         _UPDATE_RETRY_RECOVERED = args[:1] == ["update"]
-        print("hermes: dependency environment repaired", file=sys.stderr)
+        print("olyqa: dependency environment repaired", file=sys.stderr)
         return True
     except Exception as exc:
         from pm.environments import install_state_permission_message
@@ -656,7 +656,7 @@ def recover_if_needed(project_root: Path | None = None, argv: list[str] | None =
             raise  # The bootstrap or PM CLI reports the access error once.
         for marker in markers:
             _count_failed_attempt(marker)
-        print(f"hermes: dependency repair failed: {exc}; run `olyqa pm repair`", file=sys.stderr)
+        print(f"olyqa: dependency repair failed: {exc}; run `olyqa pm repair`", file=sys.stderr)
         return False
     finally:
         os.close(lock)

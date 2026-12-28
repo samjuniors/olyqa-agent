@@ -59,6 +59,16 @@ describe('OLYQA Stdio REST Bridge', () => {
     })
   })
 
+  it('reports the worker version, gateway state and session count in /api/status', async () => {
+    const live = { version: '9.8.7', gateway_running: true, active_sessions: 2 }
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue(restOk(live)) })
+
+    await expect(handleAroStdioApiRequest({ path: '/api/status' }, supervisor)).resolves.toMatchObject({
+      ...live,
+      ready: true
+    })
+  })
+
   it('adapts config.get(full) to the dashboard normalized config read contract', async () => {
     const supervisor = createMockSupervisor({
       request: vi.fn().mockResolvedValue({ config: {

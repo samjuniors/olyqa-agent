@@ -122,6 +122,9 @@ def _telegram_allowlist_nudge() -> None:
 def _obtain_telegram_token():
     """Return (token, setup_result); auto flow first when chosen, else manual paste."""
     from aro_cli.setup import _info, print_error, prompt
+    from aro_cli.telegram_managed_bot import quick_setup_available
+    if not quick_setup_available():
+        return _prompt_telegram_bot_token(), None
     _info("How would you like to create your Telegram bot?", None,
           "  [1] Automatic (recommended)",
           "      Scan a QR code → confirm in Telegram → done.",

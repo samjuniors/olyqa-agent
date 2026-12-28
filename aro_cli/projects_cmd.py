@@ -152,7 +152,7 @@ def _cmd_list(args, conn):
     active = pdb.get_active_id(conn)
     projs = pdb.list_projects(conn, include_archived=getattr(args, "include_archived", False))
     if not projs:
-        return "No projects yet. Create one with `hermes project create <name>`."
+        return "No projects yet. Create one with `olyqa project create <name>`."
     for p in projs:
         flags = " (archived)" if p.archived else ""
         print(f"{'*' if p.id == active else ' '} {p.slug:<24} {p.name}{flags}  [{len(p.folders)} folder(s)]")
@@ -187,7 +187,7 @@ def _cmd_rename(args, conn, proj) -> str:
 @_with_project
 def _cmd_set_primary(args, conn, proj):
     if not pdb.set_primary(conn, proj.id, args.path):
-        return _err(f"'{args.path}' is not a folder of {proj.slug}; add it first with `hermes project add-folder`.")
+        return _err(f"'{args.path}' is not a folder of {proj.slug}; add it first with `olyqa project add-folder`.")
     return f"Set primary of {proj.slug} -> {args.path}"
 
 

@@ -47,6 +47,11 @@ def _api_url(api_url: str | None = None) -> str:
     return (api_url or os.environ.get(TELEGRAM_ONBOARDING_URL_ENV) or DEFAULT_API_URL).rstrip("/")
 
 
+def quick_setup_available() -> bool:
+    """False when no onboarding service is configured (the default): don't offer the QR flow."""
+    return bool(_api_url())
+
+
 def is_valid_telegram_bot_token(token: object) -> bool:
     """Return True when *token* has Telegram's bot-token shape."""
     return isinstance(token, str) and bool(_TELEGRAM_BOT_TOKEN_RE.match(token))

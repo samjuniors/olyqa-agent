@@ -4332,15 +4332,6 @@ export const deOverrides = {
     transcript: 'Sitzungsprotokoll',
     working: 'OLYQA arbeitet – Tool-Ereignisse erscheinen während der Ausführung'
   },
-  aroIde: {
-    selectIde: 'Bevorzugte IDE auswählen',
-    handoff: 'Übergabe an aktiven Editor',
-    targetPath: 'Zieldateipfad',
-    pathPh: 'Pfad zur Datei',
-    targetLine: 'Ziel-Zeilennummer',
-    linePh: 'Zeile',
-    launch: 'IDE starten'
-  },
   aroCompanion: {
     preferences: 'OLYQA-Begleiter-Einstellungen',
     title: 'OLYQA-Begleiter',
@@ -4385,15 +4376,13 @@ export const deOverrides = {
   aroAppearance: {
     layoutDensityHint: 'Passt Zeilenhöhe (28 oder 34 px) und Abstände in Seitenleiste und Verlauf an.',
     animationMotionHint: 'Den Bedienungshilfen des Systems folgen oder unnötige Animationen abschalten.',
-    ambientLayerHint: 'Ziehende Sterne hinter ruhenden Ansichten. Pausiert bei Akkubetrieb, schwacher GPU oder reduzierter Bewegung.',
     comfortable: 'Komfortabel',
     compact: 'Kompakt',
     system: 'System',
     reduced: 'Reduziert',
     moreThemes: 'Weitere Designs und Importe',
     layoutDensity: 'Layout-Dichte',
-    animationMotion: 'Animationsbewegung',
-    ambientLayer: 'Raum-Ambiente-Ebene'
+    animationMotion: 'Animationsbewegung'
   },
   aroProject: {
     accentColor: 'Akzentfarbe des Projekts',
@@ -4426,8 +4415,6 @@ export const deOverrides = {
     loadingMemoryProvider: 'Einstellungen des Speicheranbieters werden geladen…',
     toggleThinking: 'Denken umschalten',
     directResponseModel: 'Modell mit direkter Antwort',
-    switchExternalIde: 'Externe IDE wechseln',
-    copyProjectPath: 'Projektpfad kopieren',
     moaPresets: 'MoA-Voreinstellungen',
     timelineScrubber: 'Zeitleisten-Regler',
     agentsBuiltInTitle: 'Integrierte Katalogeinträge',
@@ -4441,8 +4428,6 @@ export const deOverrides = {
     bridgeDemoMiddle: '(vorgefertigte Antworten). Wechsle oben zu',
     bridgeDemoSuffix: ', um mit einem echten Modell zu arbeiten.',
     prBranchFilters: 'PR- und Branch-Filter',
-    gitMergeStrategy: 'Bevorzugte Git-Merge-Strategie',
-    gitMergeStrategyHint: 'Standard beim Zusammenführen von Branches. Wird auf diesem Computer gespeichert, nicht im Projekt.',
     aroProfile: 'OLYQA-Profil',
     requestChanges: 'Änderungen anfordern',
     noRejectedHunks: 'Keine abgelehnten Blöcke markiert',
@@ -4515,7 +4500,7 @@ export const deOverrides = {
     stepOf: (n: number, total: number) => `Schritt ${n} von ${total}`
   },
   aroPrivacy: {
-    uploadsClosed: 'Nutzungsfreigabe und Diagnose-Upload sind in dieser Version deaktiviert. Nichts verlässt deinen Rechner; Protokolle bleiben lokal und können weiterhin kopiert oder geöffnet werden.'
+    uploadsClosed: 'Nutzungsfreigabe und Diagnose-Upload sind in dieser Version deaktiviert. OLYQA sendet von sich aus keine Nutzungsdaten oder Protokolle. Deine Nachrichten gehen weiterhin an den Modellanbieter, den du wählst.'
   },
   aroTour: {
     composerTitle: 'Frag hier alles',

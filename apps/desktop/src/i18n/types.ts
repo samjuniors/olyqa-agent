@@ -3485,15 +3485,6 @@ export interface Translations {
     transcript: string
     working: string
   }
-  aroIde: {
-    selectIde: string
-    handoff: string
-    targetPath: string
-    pathPh: string
-    targetLine: string
-    linePh: string
-    launch: string
-  }
   aroCompanion: {
     preferences: string
     title: string
@@ -3538,7 +3529,6 @@ export interface Translations {
   aroAppearance: {
     layoutDensityHint: string
     animationMotionHint: string
-    ambientLayerHint: string
     comfortable: string
     compact: string
     system: string
@@ -3546,7 +3536,6 @@ export interface Translations {
     moreThemes: string
     layoutDensity: string
     animationMotion: string
-    ambientLayer: string
   }
   aroProject: {
     accentColor: string
@@ -3590,8 +3579,6 @@ export interface Translations {
     loadingMemoryProvider: string
     toggleThinking: string
     directResponseModel: string
-    switchExternalIde: string
-    copyProjectPath: string
     moaPresets: string
     timelineScrubber: string
     agentsBuiltInTitle: string
@@ -3605,8 +3592,6 @@ export interface Translations {
     bridgeDemoMiddle: string
     bridgeDemoSuffix: string
     prBranchFilters: string
-    gitMergeStrategy: string
-    gitMergeStrategyHint: string
     aroProfile: string
     accountHelp: string
     accountProviders: string

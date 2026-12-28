@@ -119,7 +119,7 @@ test.describe('OLYQA Direct Stdio Runtime & Skills Hub Windows Acceptance', () =
     })
     const planCard = page.getByTestId('aro-plan-card')
     await expect(planCard).toBeVisible({ timeout: 15_000 })
-    await expect(planCard).toContainText('OLYQA Free Beta')
+    await expect(planCard).toContainText('OLYQA')
     await expect(planCard).toContainText(/No subscription required/i)
     await expect(page.getByText(/Model Provider Billing/i)).toBeVisible()
     await expect(page.getByTestId('nous-third-party-attribution')).toHaveCount(0)

@@ -158,7 +158,7 @@ def _setup_mint_tokens(console: Console, args: argparse.Namespace):
         # runs, NOT exported into an interactive shell); backfill so discovery sees them.
         loaded = _load_env_file_into_environ()
         if loaded:
-            console.print(f"  [dim]Loaded {loaded} provider key name(s) from ~/.hermes/.env for discovery.[/dim]")
+            console.print(f"  [dim]Loaded {loaded} provider key name(s) from ~/.olyqa/.env for discovery.[/dim]")
     discovered = ip.discover_provider_mappings(available_env_names=available_env_names or None)
     # Preserve existing tokens unless rotation was requested — re-running setup must not
     # invalidate tokens baked into already-running sandboxes.
@@ -466,7 +466,7 @@ def format_status_text(*, show_tokens: bool = False) -> str:
         for name in uncovered:
             lines.append(f"  - {name}")
     if bool(proxy_cfg.get("enabled")) and not status.configured:
-        lines.extend(["", "Next: run `hermes egress setup` to mint tokens and write proxy.yaml."])
+        lines.extend(["", "Next: run `olyqa egress setup` to mint tokens and write proxy.yaml."])
     elif bool(proxy_cfg.get("enabled")) and not (status.pid and status.listening):
         lines.extend(["", "Next: run `olyqa egress start` before launching Docker sandboxes."])
     return "\n".join(lines)

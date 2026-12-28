@@ -255,6 +255,9 @@ def _prompt_unauthorized_access(platform_key: str) -> None:
 
 def _telegram_auto_setup(token_var: str) -> tuple[bool, object]:
     """Offer the managed-bot QR flow. Returns (token_saved, owner_user_id)."""
+    from aro_cli.telegram_managed_bot import quick_setup_available
+    if not quick_setup_available():
+        return False, None
     print()
     _gw()._print_info_lines(
         "  Telegram can be configured automatically with a managed bot:",
@@ -418,7 +421,7 @@ def _setup_weixin():
     _gw()._print_info_lines(
         "  1. OLYQA will open Tencent iLink QR login in this terminal.",
         "  2. Use WeChat to scan and confirm the QR code.",
-        "  3. OLYQA will store the returned account_id/token in ~/.hermes/.env.",
+        "  3. OLYQA will store the returned account_id/token in ~/.olyqa/.env.",
         "  4. This adapter supports native text, image, video, and document delivery.",
     )
 
@@ -728,7 +731,7 @@ def _configure_platform(platform: dict) -> None:
     _print_setup_header(f"{platform.get('emoji', '🔌')} {label}")
     required = entry.required_env if entry else []
     if required:
-        _gw().print_info(f"  Set these env vars in ~/.hermes/.env: {', '.join(required)}")
+        _gw().print_info(f"  Set these env vars in ~/.olyqa/.env: {', '.join(required)}")
     else:
         _gw().print_info(f"  Configure {label} in config.yaml under gateway.platforms.{platform['key']}")
     if platform.get("install_hint"):

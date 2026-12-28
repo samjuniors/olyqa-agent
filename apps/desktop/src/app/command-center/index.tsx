@@ -497,7 +497,7 @@ export function CommandCenterView({
                             </span>
                           </div>
                           <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
-                            {cc.hermesActiveSessions(status.version, status.active_sessions)}
+                            {status.version && cc.hermesActiveSessions(status.version, status.active_sessions)}
                           </div>
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap max-[47.5rem]:whitespace-normal">

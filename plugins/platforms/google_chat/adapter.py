@@ -1662,7 +1662,7 @@ def interactive_setup() -> None:
     if home:
         save_env_value("GOOGLE_CHAT_HOME_CHANNEL", home.strip())
     print()
-    print_success("Google Chat configuration saved to ~/.hermes/.env")
+    print_success("Google Chat configuration saved to ~/.olyqa/.env")
     print_info("Restart the gateway: olyqa gateway restart")
 
 

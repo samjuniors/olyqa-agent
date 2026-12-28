@@ -650,7 +650,7 @@ def _refresh_access_token(
             "Nous Portal detected refresh-token reuse and revoked this session.\n"
             "This usually means an external process (monitoring script, "
             "custom self-heal hook, or another OLYQA install sharing "
-            "~/.hermes/auth.json) called POST /api/oauth/token with OLYQA's "
+            "~/.olyqa/auth.json) called POST /api/oauth/token with OLYQA's "
             "refresh token without persisting the rotated token back.\n"
             "Nous refresh tokens are single-use — only OLYQA may call the "
             "refresh endpoint. For health checks, use `olyqa auth status` "

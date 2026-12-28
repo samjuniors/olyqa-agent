@@ -1957,7 +1957,7 @@ function ProjectPickerControl({
   const effectiveStatus = liveRepoStatus || gitStatus
 
   const availableProjects = useMemo(() => {
-    const list: Array<{ id: string; label: string; path: string; color?: string; isDemo?: boolean }> = []
+    const list: Array<{ id: string; label: string; path: string; color?: string }> = []
     const seen = new Set<string>()
 
     // Strictly from explicit projects ($projects)
@@ -1969,8 +1969,7 @@ function ProjectPickerControl({
           id: p.id,
           label: p.name || p.id,
           path: pPath,
-          color: p.color || undefined,
-          isDemo: p.id.includes('demo') || (p.name || '').toLowerCase().includes('demo')
+          color: p.color || undefined
         })
       }
     }
@@ -2203,7 +2202,6 @@ function ProjectPickerControl({
               filteredProjects.map(project => {
                 const isSelected = project.id === currentProjectId
                 const root = project.path
-                const isDemo = project.id.includes('demo') || project.label.toLowerCase().includes('demo')
 
                 return (
                   <button
@@ -2222,7 +2220,6 @@ function ProjectPickerControl({
                       </span>
                       {root ? <span className="repo-chooser-sub">{root}</span> : null}
                     </span>
-                    {isDemo ? <span className="repo-chooser-demo">DEMO</span> : null}{/* i18n-allow: badge code */}
                     {isSelected ? <IconCheck className="repo-chooser-check" size={13} /> : null}
                   </button>
                 )

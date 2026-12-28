@@ -4,7 +4,7 @@ import { ExternalLink, KeyRound, ShieldLock } from '@/lib/icons'
 
 import { ListRow, SettingsSection } from '../primitives'
 
-import { ARO_LIVE_PAYMENTS_ENABLED, DEFAULT_ARO_FREE_BETA_ENTITLEMENT } from './aro-billing-contract'
+import { DEFAULT_ARO_FREE_BETA_ENTITLEMENT } from './aro-billing-contract'
 import { openExternal } from './open-external'
 import { BYOK_PROVIDER_BILLING_DIRECTORY } from './provider-billing-links'
 
@@ -13,7 +13,7 @@ interface AroPlanSectionProps {
 }
 
 /**
- * OLYQA Plan section — reflects OLYQA's actual Free Beta BYOK launch model.
+ * OLYQA Plan section — reflects OLYQA's free, bring-your-own-key model.
  * Never fabricates OLYQA balances, credits, or fake checkout screens.
  */
 export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
@@ -40,7 +40,7 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
             <p className="mt-1.5 text-aro-sm leading-relaxed text-(--ui-text-secondary)">
               Use OLYQA locally with your own model API keys (OpenAI, Anthropic, Google Gemini, OpenRouter, or compatible
               local endpoints). Model inference is billed directly by your chosen provider — OLYQA does not charge a
-              subscription or collect payments during Free Beta.
+              subscription or collect payments.
             </p>
           </div>
           {onOpenProviders && (
@@ -51,18 +51,13 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
           )}
         </div>
 
-        <div className="mt-4 grid gap-2 border-t border-(--ui-stroke-tertiary) pt-3 text-aro-xs text-(--ui-text-tertiary) sm:grid-cols-2">
+        <div className="mt-4 grid gap-2 border-t border-(--ui-stroke-tertiary) pt-3 text-aro-xs text-(--ui-text-tertiary)">
           <div className="flex items-start gap-2">
             <ShieldLock className="mt-0.5 size-3.5 shrink-0 text-(--ui-text-secondary)" />
             <span>
               API keys are stored locally using OS-backed secure storage where available. External provider credits are
               never treated as OLYQA credits.
             </span>
-          </div>
-          <div>
-            <span className="font-medium text-foreground">Future plans:</span> Optional OLYQA Pro and OLYQA-managed AI
-            tiers are planned after Free Beta.{' '}
-            {ARO_LIVE_PAYMENTS_ENABLED ? '' : 'Checkout and billing are currently disabled.'}
           </div>
         </div>
       </div>

@@ -1192,7 +1192,6 @@
 :root[data-aro-ui='true'] .repo-chooser-main { min-width: 0; flex: 1; }
 :root[data-aro-ui='true'] .repo-chooser-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--aro-text-xs); color: var(--aro-ink-2); }
 :root[data-aro-ui='true'] .repo-chooser-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--aro-text-2xs); color: var(--aro-ink-4); margin-top: 1px; }
-:root[data-aro-ui='true'] .repo-chooser-demo { font-family: var(--font-mono, monospace); font-size: var(--aro-text-2xs, 10px); font-weight: 600; color: var(--aro-iris-soft); background: var(--aro-iris-tint); padding: 1px 4px; border-radius: var(--aro-radius-detail); }
 :root[data-aro-ui='true'] .repo-chooser-check { color: var(--aro-ink); flex-shrink: 0; }
 :root[data-aro-ui='true'] .repo-chooser-empty { padding: 14px 8px; text-align: center; font-size: var(--aro-text-xs); color: var(--aro-ink-4); }
 :root[data-aro-ui='true'] .repo-chooser-add { display: flex; width: 100%; align-items: center; gap: 8px; border-top: 1px solid var(--aro-line-soft); padding: 9px 11px 7px; font-size: var(--aro-text-xs); color: var(--aro-ink-2); cursor: pointer; transition: background 120ms; }

@@ -176,14 +176,11 @@ describe('ConfigSettings autosave', () => {
     expect(saveHermesConfig).not.toHaveBeenCalled()
   })
 
-  it.each([
-    ['workspace', 'Preferred Git merge strategy'],
-    ['advanced', 'OLYQA tools and diagnostics']
-  ])('keeps device-local %s preferences available on a disconnected backend', async (section, label) => {
+  it('keeps device-local advanced preferences available on a disconnected backend', async () => {
     getHermesConfigRecord.mockRejectedValue(new Error('offline'))
-    renderConfigSettings(section)
+    renderConfigSettings('advanced')
 
-    expect(await screen.findByText(label)).toBeTruthy()
+    expect(await screen.findByText('OLYQA tools and diagnostics')).toBeTruthy()
     expect(screen.getByText(/Device-local preferences remain available/)).toBeTruthy()
     expect(saveHermesConfig).not.toHaveBeenCalled()
   })

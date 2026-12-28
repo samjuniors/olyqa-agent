@@ -194,9 +194,6 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
     expect(voiceToggle).toBeTruthy()
     expect(screen.getByRole('radio', { name: 'OLYQA Wisp' })).toBeTruthy()
 
-    const ambientToggle = screen.getByRole('switch', { name: 'Ambient Space Layer' })
-    expect(ambientToggle).toBeTruthy()
-
     const compactBtn = screen.getByRole('button', { name: 'Compact' })
     expect(compactBtn).toBeTruthy()
   })

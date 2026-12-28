@@ -1,8 +1,8 @@
-/** OLYQA-owned accessibility, density and optional ambience preferences. */
+/** OLYQA-owned accessibility, density and motion preferences. */
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { ListRow, SectionHeading, ToggleRow } from '@/app/settings/primitives'
+import { ListRow, SectionHeading } from '@/app/settings/primitives'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
@@ -11,12 +11,10 @@ import { Palette } from '@/lib/icons'
 import {
   type Density,
   DENSITY_VALUES,
-  getAmbientStarsEnabled,
   getDensity,
   getMotion,
   type Motion,
   MOTION_VALUES,
-  setAmbientStarsEnabled,
   setDensity,
   setMotion
 } from './design-axes'
@@ -26,14 +24,12 @@ export function AroAppearanceSettings() {
 
   const [currentDensity, setCurrentDensity] = useState<Density>(getDensity)
   const [currentMotion, setCurrentMotion] = useState<Motion>(getMotion)
-  const [ambientStars, setAmbientStars] = useState<boolean>(getAmbientStarsEnabled)
 
   // Listen for storage events (e.g. from peer windows)
   useEffect(() => {
     const handleStorage = () => {
       setCurrentDensity(getDensity())
       setCurrentMotion(getMotion())
-      setAmbientStars(getAmbientStarsEnabled())
     }
 
     window.addEventListener('storage', handleStorage)
@@ -51,11 +47,6 @@ export function AroAppearanceSettings() {
     setCurrentMotion(motion)
     setMotion(motion)
     triggerHaptic('selection')
-  }, [])
-
-  const handleToggleAmbientStars = useCallback((checked: boolean) => {
-    setAmbientStars(checked)
-    setAmbientStarsEnabled(checked)
   }, [])
 
   return (
@@ -83,12 +74,6 @@ export function AroAppearanceSettings() {
         }
         description={t.aroAppearance.animationMotionHint}
         title={t.aroAppearance.animationMotion}
-      />
-      <ToggleRow
-        checked={ambientStars}
-        description={t.aroAppearance.ambientLayerHint}
-        label={t.aroAppearance.ambientLayer}
-        onChange={handleToggleAmbientStars}
       />
     </section>
   )

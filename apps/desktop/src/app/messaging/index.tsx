@@ -827,7 +827,7 @@ function PlatformDetail({
         </section>
       )}
 
-      {platform.id === 'telegram' && (
+      {platform.id === 'telegram' && platform.quick_setup && (
         <section>
           <SectionTitle>{m.telegramQr.quickSetup}</SectionTitle>
           <div className="mt-3">

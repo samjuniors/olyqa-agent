@@ -3,9 +3,6 @@
   "description": "Per-file ratchet baseline for raw visual values in apps/desktop/src. Counts only shrink; lower them with UPDATE_RATCHET=1 npx vitest run no-raw-visuals.",
   "generated": true,
   "files": {
-    "adapters/agents.ts": {
-      "hexLiterals": 16
-    },
     "app/capabilities/plugins/plugins-tab.tsx": {
       "hexLiterals": 3
     },

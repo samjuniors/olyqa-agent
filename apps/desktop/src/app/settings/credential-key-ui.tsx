@@ -414,11 +414,14 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
 }
 
 export function credentialRowLabel(varKey: string, info: EnvVarInfo): string {
+  // HERMES_ is an internal prefix (HERMES_LANGFUSE_BASE_URL), not part of the service's name.
+  const name = varKey.replace(/^HERMES_/, '')
+
   if (isKeyVar(varKey, info)) {
-    return envVarWords(varKey.replace(/(?:_API_KEY|_TOKEN|_KEY)$/i, ''))
+    return envVarWords(name.replace(/(?:_API_KEY|_TOKEN|_KEY)$/i, ''))
   }
 
-  return envVarWords(varKey)
+  return envVarWords(name)
 }
 
 interface CredentialKeyCardProps {

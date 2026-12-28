@@ -41,6 +41,7 @@ def load_picker_context() -> ConfigContext:
     from aro_cli.config import (
         coerce_provider_id, get_compatible_custom_providers, load_config, stringify_provider_map,
     )
+    from aro_cli.models_catalog_static import picker_excluded_providers
     cfg = load_config()
     model_cfg = cfg.get("model", {})
     if isinstance(model_cfg, dict):
@@ -51,12 +52,11 @@ def load_picker_context() -> ConfigContext:
         current_base_url = str(model_cfg.get("base_url", "") or "")
     else:  # config.model can be a bare string in older configs
         current_model, current_provider, current_base_url = (str(model_cfg) if model_cfg else ""), "", ""
-    excluded = cfg.get("model_catalog", {}).get("excluded_providers") or []
     return ConfigContext(
         current_provider=current_provider, current_model=current_model, current_base_url=current_base_url,
         user_providers=stringify_provider_map(cfg.get("providers")),
         custom_providers=get_compatible_custom_providers(cfg),
-        excluded_providers=excluded if isinstance(excluded, list) else [],
+        excluded_providers=picker_excluded_providers(cfg, current_provider),
     )
 
 
@@ -458,6 +458,7 @@ def _append_unconfigured_rows(
     seen = {r["slug"].lower() for r in rows}
     cur = (ctx.current_provider or "").lower()
     cur_model = str(ctx.current_model or "").strip()
+    excluded = {str(p).strip().lower() for p in ctx.excluded_providers or []}
     extras: list[dict] = []
     for entry in CANONICAL_PROVIDERS:
         if entry.slug.lower() in seen:
@@ -481,6 +482,8 @@ def _append_unconfigured_rows(
                 source="configured-current", authenticated=False, auth_type=auth_type, key_env=key_env,
                 warning=warning,
             ))
+            continue
+        if entry.slug.lower() in excluded:
             continue
         extras.append(_canonical_row(entry, cur, models=[], total_models=0, source="canonical"))
     return extras

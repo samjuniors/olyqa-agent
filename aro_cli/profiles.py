@@ -1433,7 +1433,7 @@ def create_profile(
         raise ValueError("--clone-channels only applies to a clone (--clone, --clone-from or --clone-all).")
     canon = _canon_valid(name)
     if canon == "default":
-        raise ValueError("Cannot create a profile named 'default' — it is the built-in profile (~/.hermes).")
+        raise ValueError("Cannot create a profile named 'default' — it is the built-in profile (~/.olyqa).")
     profile_dir = get_profile_dir(canon)
     require_unmanaged_profile(profile_dir)
     if profile_dir.exists() and not named_profile_has_identity(profile_dir):
@@ -1874,7 +1874,7 @@ def delete_profile(name: str, yes: bool = False) -> Path:
     to prevent auto-restart, gateway stopped if running)."""
     canon = normalize_profile_name(name)
     if canon == "default":
-        raise ValueError("Cannot delete the default profile (~/.hermes).\nTo remove everything, use: olyqa uninstall")
+        raise ValueError("Cannot delete the default profile (~/.olyqa).\nTo remove everything, use: olyqa uninstall")
     canon, profile_dir = _existing_profile_dir(canon)
     gw_running = _check_gateway_running(profile_dir)
     wrapper_path = _get_wrapper_dir() / canon
@@ -2381,7 +2381,7 @@ def import_profile(archive_path: str, name: Optional[str] = None) -> Path:
     canon = _canon_valid(inferred_name)
     if canon == "default":
         raise ValueError(
-            "Cannot import as 'default' — that is the built-in root profile (~/.hermes). "
+            "Cannot import as 'default' — that is the built-in root profile (~/.olyqa). "
             "Specify a different name: olyqa profile import <archive> --name <name>"
         )
     profile_dir = get_profile_dir(canon)

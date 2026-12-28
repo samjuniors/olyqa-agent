@@ -4012,7 +4012,7 @@ export const en: Translations = {
   aroFeatureTip: {
     badge: 'New',
     gotIt: 'Got it',
-    autopilotTitle: 'Autopilot now works like projects',
+    autopilotTitle: 'Meet Autopilot',
     autopilotText: 'Start a project, describe the goal, and OLYQA splits the work into threads you can follow in the side panel.'
   },
   aroReviewPane: {
@@ -4099,15 +4099,6 @@ export const en: Translations = {
     transcript: 'Session transcript',
     working: 'OLYQA is working — tool events stream in as they run'
   },
-  aroIde: {
-    selectIde: 'Select preferred IDE',
-    handoff: 'Active Editor Handoff',
-    targetPath: 'Target file path',
-    pathPh: 'Path to file',
-    targetLine: 'Target line number',
-    linePh: 'Line',
-    launch: 'Launch IDE'
-  },
   aroCompanion: {
     preferences: 'OLYQA Companion preferences',
     title: 'OLYQA Companion',
@@ -4152,15 +4143,13 @@ export const en: Translations = {
   aroAppearance: {
     layoutDensityHint: 'Adjusts sidebar navigation item heights (28px vs 34px), padding, and transcript row spacing.',
     animationMotionHint: 'Follow system accessibility preferences or suppress non-essential animations.',
-    ambientLayerHint: 'Drifting starfield canvas behind idle screens. Automatically pauses on battery, weak GPU, or reduced motion.',
     comfortable: 'Comfortable',
     compact: 'Compact',
     system: 'System',
     reduced: 'Reduced',
     moreThemes: 'More themes and imports',
     layoutDensity: 'Layout Density',
-    animationMotion: 'Animation Motion',
-    ambientLayer: 'Ambient Space Layer'
+    animationMotion: 'Animation Motion'
   },
   aroProject: {
     accentColor: 'Project accent color',
@@ -4212,8 +4201,6 @@ export const en: Translations = {
     loadingMemoryProvider: 'Loading memory provider settings…',
     toggleThinking: 'Toggle thinking',
     directResponseModel: 'Direct response model',
-    switchExternalIde: 'Switch external IDE',
-    copyProjectPath: 'Copy project path',
     moaPresets: 'MoA presets',
     timelineScrubber: 'Timeline scrubber',
     agentsBuiltInTitle: 'Built-in catalog entries',
@@ -4227,8 +4214,6 @@ export const en: Translations = {
     bridgeDemoMiddle: '(canned responses). Switch to',
     bridgeDemoSuffix: 'above to run against a real model engine.',
     prBranchFilters: 'PR & Branch Filters',
-    gitMergeStrategy: 'Preferred Git merge strategy',
-    gitMergeStrategyHint: 'Default branch integration preference. OLYQA saves this on this computer, not in your project configuration.',
     aroProfile: 'OLYQA profile',
     accountHelp: 'Help and feedback',
     accountProviders: 'Model providers',
@@ -4307,7 +4292,7 @@ export const en: Translations = {
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`
   },
   aroPrivacy: {
-    uploadsClosed: 'Usage sharing and diagnostics upload are turned off in this build. Nothing leaves your machine; logs stay local and can still be copied or opened.'
+    uploadsClosed: 'Usage sharing and diagnostics upload are turned off in this build. OLYQA sends no usage data or logs on its own. Your messages still go to the model provider you choose.'
   },
   aroTour: {
     composerTitle: 'Ask anything here',

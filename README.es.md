@@ -2,7 +2,7 @@
 
 OLYQA es un agente de IA para desarrollo de software, local y compatible con cualquier modelo, mantenido por [samjuniors](https://github.com/samjuniors).
 
-**Estado:** se está preparando la próxima versión de OLYQA. La aplicación de escritorio para Windows volverá a publicarse en [Releases](https://github.com/samjuniors/OLYQA/releases); la CLI y la interfaz de terminal se instalan desde este repositorio.
+**Estado:** la aplicación de escritorio para Windows, y una versión preliminar para Linux, están en [Releases](https://github.com/samjuniors/OLYQA/releases); la CLI y la interfaz de terminal se instalan desde este repositorio.
 
 - [Documentación principal y estado de la versión](README.md)
 - [Instalación](INSTALL.md)

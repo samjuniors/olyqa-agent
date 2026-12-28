@@ -92,33 +92,3 @@ export function setVoiceOrbVisible(visible: boolean): void {
 
   window.dispatchEvent(new CustomEvent('conductor:voice:orb', { detail: visible }))
 }
-
-export const MERGE_STRATEGY_KEY = 'conductor.pref.merge'
-export const MERGE_STRATEGIES = ['merge', 'rebase', 'squash'] as const
-export type MergeStrategy = (typeof MERGE_STRATEGIES)[number]
-
-export function getMergeStrategy(): MergeStrategy {
-  return oneOf(MERGE_STRATEGIES, 'merge', readPref(MERGE_STRATEGY_KEY))
-}
-
-export function setMergeStrategy(strategy: MergeStrategy): void {
-  writePref(MERGE_STRATEGY_KEY, strategy)
-}
-
-export const AMBIENT_STARS_KEY = 'conductor.ambient.stars'
-
-export function getAmbientStarsEnabled(): boolean {
-  const stored = readPref(AMBIENT_STARS_KEY)
-
-  if (stored !== null) {
-    return stored !== 'false'
-  }
-
-  return true
-}
-
-export function setAmbientStarsEnabled(enabled: boolean): void {
-  writePref(AMBIENT_STARS_KEY, enabled ? 'true' : 'false')
-  window.dispatchEvent(new CustomEvent('conductor:ambient:stars', { detail: enabled }))
-}
-

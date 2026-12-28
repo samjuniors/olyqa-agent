@@ -36,7 +36,7 @@ $ olyqa
 > The signup form accepts empty emails. Find the bug, fix it, and add a test.
 ```
 
-> **The next OLYQA release is being prepared.** There is no desktop installer to download right now; it will return to the [Releases page](https://github.com/samjuniors/OLYQA/releases) (see [Desktop app](#desktop-app)). The CLI and terminal UI (`olyqa`, `olyqa --tui`) install from this repository. This is early software, so expect rough edges, and please [report them](https://github.com/samjuniors/OLYQA/issues).
+> The desktop app for Windows, and a Linux preview, are on the [Releases page](https://github.com/samjuniors/OLYQA/releases) (see [Desktop app](#desktop-app)). The CLI and terminal UI (`olyqa`, `olyqa --tui`) install from this repository. This is early software, so expect rough edges, and please [report them](https://github.com/samjuniors/OLYQA/issues).
 
 ## Why OLYQA
 
@@ -208,9 +208,9 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 
 ## Desktop app
 
-OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Download the installer from the [Releases page](https://github.com/samjuniors/OLYQA/releases). It is not code-signed, so SmartScreen warns when you run it.
+OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Download the installer from the [Releases page](https://github.com/samjuniors/OLYQA/releases).
 
-The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\olyqa`, the same folder the `olyqa` command uses, and are kept when you update.
+The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open it. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\olyqa`, the same folder the `olyqa` command uses, and are kept when you update.
 
 To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 

@@ -72,6 +72,14 @@ def test_cli_picker_hides_excluded_provider(config_home):
     )
 
 
+def test_cli_picker_offers_olyqa_cloud_only_to_a_profile_that_uses_it(config_home):
+    _write_config(config_home)
+    assert not any("OLYQA Cloud" in lbl for lbl in _capture_provider_labels(config_home))
+
+    _write_config(config_home, model={"default": "gpt-x", "provider": "aro-cloud"})
+    assert any("OLYQA Cloud" in lbl for lbl in _capture_provider_labels(config_home))
+
+
 def test_cli_picker_hides_excluded_provider_by_alias(config_home):
     """Exclusion by an alias (not the canonical slug) must also hide the
     provider, matching ``list_authenticated_providers``' matching against

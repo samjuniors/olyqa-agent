@@ -24,9 +24,9 @@ describe('local-adapter storage helper', () => {
   })
 
   it('falls back on malformed JSON without throwing', () => {
-    window.localStorage.setItem(WORKSPACE_KEY.rules, 'not json')
+    window.localStorage.setItem(WORKSPACE_KEY.tasks, 'not json')
 
-    expect(readLocalRecord(WORKSPACE_KEY.rules, [], (v): string[] => (Array.isArray(v) ? (v as string[]) : []))).toEqual([])
+    expect(readLocalRecord(WORKSPACE_KEY.tasks, [], (v): string[] => (Array.isArray(v) ? (v as string[]) : []))).toEqual([])
   })
 
   it('keeps every persisted key inside the conductor prototype namespace', () => {

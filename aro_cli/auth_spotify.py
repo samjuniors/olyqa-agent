@@ -307,7 +307,7 @@ def _spotify_interactive_setup(redirect_uri_hint: str) -> str:
     if redirect_uri_hint and redirect_uri_hint != DEFAULT_SPOTIFY_REDIRECT_URI:
         save_env_value("HERMES_SPOTIFY_REDIRECT_URI", redirect_uri_hint)
 
-    print("\nSaved HERMES_SPOTIFY_CLIENT_ID to ~/.hermes/.env\n")
+    print("\nSaved HERMES_SPOTIFY_CLIENT_ID to ~/.olyqa/.env\n")
     return raw
 
 

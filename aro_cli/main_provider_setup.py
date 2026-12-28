@@ -882,11 +882,11 @@ def _build_provider_picker_rows(config: dict, active: str, provider_labels: dict
     rows have ``members == []``; saved custom providers and trailing actions stay flat. Honors
     ``model_catalog.excluded_providers`` (slug or alias, case-insensitive) like the gateway/TUI."""
     from aro_cli.models import CANONICAL_PROVIDERS, _PROVIDER_ALIASES
-    from aro_cli.models_catalog_static import group_providers, provider_group_for_slug
+    from aro_cli.models_catalog_static import group_providers, picker_excluded_providers, provider_group_for_slug
     canonical_descs = {p.slug: p.tui_desc for p in CANONICAL_PROVIDERS}
     _cli_excluded = {
         str(p).strip().lower()
-        for p in (config.get("model_catalog", {}) or {}).get("excluded_providers") or []
+        for p in picker_excluded_providers(config, active)
         if p}
     if _cli_excluded:
         # A canonical provider is hidden if its slug OR any alias is excluded.

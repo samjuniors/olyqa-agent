@@ -30,6 +30,9 @@ const VIEW_CATEGORIES: Record<KeysView, readonly string[]> = {
   tools: ['tool']
 }
 
+// Addresses of a hosted tool gateway most people never have: listed only once one is set.
+const HOSTED_GATEWAY_KEYS = /^(TOOL|CONNECTOR|FIRECRAWL)_GATEWAY_/
+
 const credentialElementId = (key: string) => `credential-key-${key}`
 
 export function KeysSettings({ view }: KeysSettingsProps) {
@@ -55,6 +58,7 @@ export function KeysSettings({ view }: KeysSettingsProps) {
 
     return Object.entries(vars)
       .filter(([, info]) => !info.channel_managed && cats.includes(asText(info.category)))
+      .filter(([key, info]) => info.is_set || !HOSTED_GATEWAY_KEYS.test(key))
       .sort(([a], [b]) => a.localeCompare(b))
   }, [vars, view])
 

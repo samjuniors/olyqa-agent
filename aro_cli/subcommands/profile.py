@@ -34,7 +34,7 @@ def build_profile_parser(subparsers, *, cmd_profile: Callable) -> None:
              "multiplexed gateway.")
     profile_create.add_argument(
         "--sync-imports", action="store_true",
-        help="With --clone/--clone-from: also carry over the `hermes import-agent` sync manifest so "
+        help="With --clone/--clone-from: also carry over the `olyqa import-agent` sync manifest so "
              "the new profile stays registered against the same Claude Code / Codex trees "
              "(`olyqa -p <name> import-agent --sync`). Never syncs config from the source profile.")
     profile_create.add_argument(

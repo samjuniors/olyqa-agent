@@ -257,7 +257,7 @@ def _setup_tts_provider(config: dict):
             not managed_openai_profile() and _setup.get_env_value("OPENAI_API_KEY")
         ):
             _setup.print_warning("Direct OpenAI credentials are still configured and may take precedence "
-                                 "until removed from ~/.hermes/.env.")
+                                 "until removed from ~/.olyqa/.env.")
     elif selected in _TTS_LOCAL_PROVIDERS:
         selected = _tts_local_install_step(selected)
     elif selected in _TTS_API_KEY_PROVIDERS:

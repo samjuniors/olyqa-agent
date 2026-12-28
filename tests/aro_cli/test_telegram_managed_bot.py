@@ -159,6 +159,12 @@ class TestPollForToken:
 
 
 class TestSetupTelegramAuto:
+    def test_without_a_service_only_the_manual_token_prompt_is_offered(self, monkeypatch):
+        monkeypatch.delenv(TELEGRAM_ONBOARDING_URL_ENV, raising=False)
+        monkeypatch.setattr(setup_platforms, "_prompt_telegram_bot_token", lambda: VALID_TOKEN)
+        monkeypatch.setattr(setup_platforms, "_setup_telegram_auto_result", lambda: 1 / 0)
+        assert setup_platforms._obtain_telegram_token() == (VALID_TOKEN, None)
+
     def test_setup_result_passes_profile_name_for_profile_home(self, monkeypatch, tmp_path):
         from hermes_cli import setup
 

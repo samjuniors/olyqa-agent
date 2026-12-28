@@ -84,13 +84,13 @@ afterEach(() => {
   delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
 })
 
-describe('OLYQA Free Beta Plan & BYOK Billing Isolation', () => {
-  it('renders OLYQA Free Beta, Usage & Costs, and Provider Billing links on the plan page without calling Nous billing APIs', () => {
+describe('OLYQA Plan & BYOK Billing Isolation', () => {
+  it('renders the OLYQA plan, Usage & Costs, and Provider Billing links on the plan page without calling Nous billing APIs', () => {
     const onOpenProviders = vi.fn()
     renderBilling(['/settings?tab=billing&bview=overview'], onOpenProviders)
 
     expect(screen.getByTestId('aro-plan-card')).toBeTruthy()
-    expect(screen.getByText('OLYQA Free Beta')).toBeTruthy()
+    expect(screen.getByText('OLYQA')).toBeTruthy()
     expect(screen.getByText(/No subscription required/i)).toBeTruthy()
     expect(screen.getByTestId('aro-usage-provider-attribution').textContent).toContain('OpenAI')
     expect(screen.getByText(/Model Provider Billing/i)).toBeTruthy()
@@ -126,8 +126,8 @@ describe('OLYQA Free Beta Plan & BYOK Billing Isolation', () => {
 
     renderBilling(['/settings?tab=billing&bview=overview'])
 
-    // Still lands on OLYQA Free Beta first, with an opt-in button for the selected external provider.
-    expect(screen.getByText('OLYQA Free Beta')).toBeTruthy()
+    // Still lands on the OLYQA plan first, with an opt-in button for the selected external provider.
+    expect(screen.getByText('OLYQA')).toBeTruthy()
     const manageBtn = screen.getByRole('button', { name: /Manage Nous Provider Billing/i })
     fireEvent.click(manageBtn)
 

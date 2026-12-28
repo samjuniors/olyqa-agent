@@ -14,7 +14,7 @@ Windows is the supported release platform, and Linux ships as an unsigned previe
 
 ## Install
 
-The Windows installer is withdrawn while the next release is prepared. It will return to the [Releases page](https://github.com/samjuniors/OLYQA/releases).
+Download the Windows installer, or the Linux preview AppImage, from the [Releases page](https://github.com/samjuniors/OLYQA/releases).
 
 If you already have the `olyqa` command, you can build and open the app from your existing install:
 

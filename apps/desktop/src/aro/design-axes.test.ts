@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import { applyDesignAxes, DESIGN_AXIS_KEYS, getAmbientStarsEnabled, getDensity, getMergeStrategy, getMotion, getVoiceOrbVisible, setAmbientStarsEnabled, setDensity, setMergeStrategy, setMotion, setVoiceOrbVisible } from './design-axes'
+import { applyDesignAxes, DESIGN_AXIS_KEYS, getDensity, getMotion, getVoiceOrbVisible, setDensity, setMotion, setVoiceOrbVisible } from './design-axes'
 
 describe('Codex layout and independent appearance preferences', () => {
   beforeEach(() => window.localStorage.clear())
@@ -26,13 +26,9 @@ describe('Codex layout and independent appearance preferences', () => {
 
   it('retains functional workspace preferences across the layout consolidation', () => {
     setVoiceOrbVisible(false)
-    setMergeStrategy('squash')
-    setAmbientStarsEnabled(false)
     applyDesignAxes()
 
     expect(getVoiceOrbVisible()).toBe(false)
     expect(localStorage.getItem('hermes.desktop.voice.orb.visible')).toBe('false')
-    expect(getMergeStrategy()).toBe('squash')
-    expect(getAmbientStarsEnabled()).toBe(false)
   })
 })

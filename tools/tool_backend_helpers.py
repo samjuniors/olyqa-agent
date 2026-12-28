@@ -311,7 +311,7 @@ def removed_backend_note(section: str, name: str) -> Optional[str]:
 def selection_error(section: str, selection_name: str, failure: str) -> str:
     """The uniform honest-error contract for a selected-but-broken provider."""
     failure = removed_backend_note(section, selection_name) or failure
-    return (f"{section} is configured to use {selection_name} (set via hermes "
+    return (f"{section} is configured to use {selection_name} (set via olyqa "
             f"tools), but {failure}. Run 'olyqa tools' to change it.")
 
 

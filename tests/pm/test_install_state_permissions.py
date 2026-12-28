@@ -42,11 +42,11 @@ import hermes_bootstrap
         capture_output=True, text=True, timeout=30,
     )
     assert result.returncode == 1, result.stderr
-    assert result.stderr.count("hermes: ") == 1
+    assert result.stderr.count("olyqa: ") == 1
     assert "install state is not writable by this user" in result.stderr
     assert str(target) in result.stderr
     assert "source-update completion failed" not in result.stderr
-    assert "run `hermes update`" not in result.stderr
+    assert "run `olyqa update`" not in result.stderr
     assert "hermes pm repair" not in result.stderr
     assert "Traceback" not in result.stderr
 

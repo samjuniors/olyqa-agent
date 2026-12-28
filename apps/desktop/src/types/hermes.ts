@@ -357,6 +357,8 @@ export interface MessagingPlatformInfo {
    *  the client (or vendor console) must call. Null for standalone and default-profile platforms. */
   ingress_url?: null | string
   name: string
+  /** Telegram only: false when no QR setup service is configured. Absent on older backends. */
+  quick_setup?: boolean
   state?: null | string
   updated_at?: null | string
 }

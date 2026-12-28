@@ -13,6 +13,12 @@ This file records notable, user-facing changes to OLYQA.
 - Fixed `python` failing in the agent's terminal in the standalone Windows app.
 - Fixed the desktop app never offering computer use to the agent until its driver was installed by hand. The first use now asks to download it.
 - Fixed a task not starting on Windows and macOS when the GitHub repository has a branch named `olyqa`. Task branches are now named `olyqa-task-…`.
+- Fixed help and error messages that told you to run `hermes …` or edit `~/.hermes/…`. They now name the `olyqa` command and the `~/.olyqa` folder.
+- Fixed the Command Center in the desktop app showing a wrong version, no session count and the messaging gateway as stopped.
+- Desktop: removed the "Open in Cursor / VS Code / Windsurf / Zed" button from the status bar. It said an editor was opening, but nothing opened.
+- Desktop: removed two settings that changed nothing: "Preferred Git merge strategy" and "Ambient Space Layer".
+- Telegram setup no longer offers a QR code option that could not work. Use a token from @BotFather.
+- OLYQA Cloud, which is not available yet, is no longer offered as a model provider or connection.
 
 ## [1.0.1] — 2026-12-26
 
@@ -38,7 +44,7 @@ See the [1.0.1 release notes](docs/releases/v1.0.1.md).
 
 ## [1.0.0] — 2026-12-22
 
-The first stable OLYQA release. Its Windows installer has been withdrawn; the next release will replace it.
+The first stable OLYQA release. Its Windows installer was withdrawn and replaced by 1.0.1.
 
 - Released the OLYQA CLI and full-screen terminal UI.
 - Published the native Windows desktop application and x64 installer.
