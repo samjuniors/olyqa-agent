@@ -152,7 +152,7 @@ export function setupScript(repo: string, task: string): string {
     // An empty repository has nothing to branch from yet.
     `if [ -z "$base" ]; then echo; echo '${dir}'; exit 0; fi`,
     'grep -qx /.worktrees/ .git/info/exclude 2>/dev/null || echo /.worktrees/ >> .git/info/exclude',
-    `git worktree add --quiet --no-track -b 'olyqa/${task}' '.worktrees/${task}' "$base"`,
+    `git worktree add --quiet --no-track -b 'olyqa-${task}' '.worktrees/${task}' "$base"`,
     `echo; echo '${dir}/.worktrees/${task}'`
   ].join('\n')
 }

@@ -11,6 +11,8 @@ This file records notable, user-facing changes to OLYQA.
 - Fixed "Set up GitHub" adding a command that no longer exists.
 - Fixed the standalone Windows app staying on "Starting OLYQA" on a PC that never had OLYQA before.
 - Fixed `python` failing in the agent's terminal in the standalone Windows app.
+- Fixed the desktop app never offering computer use to the agent until its driver was installed by hand. The first use now asks to download it.
+- Fixed a task not starting on Windows and macOS when the GitHub repository has a branch named `olyqa`. Task branches are now named `olyqa-task-…`.
 
 ## [1.0.1] — 2026-12-26
 

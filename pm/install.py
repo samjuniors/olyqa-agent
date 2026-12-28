@@ -221,6 +221,14 @@ def sealed() -> bool:
     return (paths.store_root().parent / "manifest.json").is_file()
 
 
+def installs_on_first_use() -> bool:
+    """Whether to offer an optional tool that is not installed yet, because its first call fetches it.
+
+    True where the install itself left the tool out: a sealed payload, or the desktop app, whose
+    setup skips the browser and computer-use driver. Elsewhere a missing tool was the user's choice."""
+    return (sealed() or os.environ.get("HERMES_DESKTOP") == "1") and lazy_installs_allowed()
+
+
 def _refuse_lazy(name: str, what: str) -> InstallError:
     from pm import receipt
 

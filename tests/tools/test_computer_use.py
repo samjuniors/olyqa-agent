@@ -55,6 +55,28 @@ class TestRegistration:
         assert cua_backend_driver.resolve_cua_driver_cmd() == str(driver)
         assert cua_backend.cua_driver_binary_available() is True
 
+    def test_desktop_app_offers_a_missing_driver_for_first_use(self, monkeypatch):
+        """The desktop's setup skips the driver, so the tool must be listed for its first call to install it."""
+        from tools.computer_use import cua_backend_driver
+        from tools.computer_use.tool import check_computer_use_requirements
+
+        monkeypatch.setattr(cua_backend_driver, "cua_driver_binary_available", lambda: False)
+        monkeypatch.setattr("pm.install.sealed", lambda: False)
+        monkeypatch.setattr("pm.current_target", lambda: "win32-x64")
+        monkeypatch.setattr("sys.platform", "linux")
+        monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "0")
+        monkeypatch.setenv("DISPLAY", ":0")
+        monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+        monkeypatch.delenv("HERMES_DESKTOP", raising=False)
+        assert check_computer_use_requirements() is False  # a server or CLI install that skipped it stays without
+        monkeypatch.setenv("HERMES_DESKTOP", "1")
+        assert check_computer_use_requirements() is True
+        monkeypatch.delenv("DISPLAY")
+        assert check_computer_use_requirements() is False
+        monkeypatch.setenv("DISPLAY", ":0")
+        monkeypatch.setenv("HERMES_DISABLE_LAZY_INSTALLS", "1")
+        assert check_computer_use_requirements() is False
+
 
 # ---------------------------------------------------------------------------
 # Dispatch & action routing

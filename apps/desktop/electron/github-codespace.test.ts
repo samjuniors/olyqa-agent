@@ -125,7 +125,7 @@ test.skipIf(process.platform === 'win32')('the task gets its own branch from the
   fs.writeFileSync(path.join(tmp, '.bash_profile'), 'export MODEL_KEY=secret\n')
   script('.local/bin/olyqa', 'echo "$MODEL_KEY $*"')
   assert.equal(execFileSync(path.join(tmp, '.local/bin/olyqa-codespace'), ['serve', 'a b'], { encoding: 'utf8' }).trim(), 'secret serve a b')
-  assert.equal(git(dir, 'branch', '--show-current'), 'olyqa/task-1')
+  assert.equal(git(dir, 'branch', '--show-current'), 'olyqa-task-1')
   assert.equal(git(dir, 'log', '-1', '--format=%s'), 'two')
   assert.equal(git(path.join(tmp, 'spaces/app'), 'status', '--porcelain'), '')
 })

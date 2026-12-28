@@ -70,7 +70,7 @@ test('each task gets its own branch from the latest default branch, in one share
   assert.ok(first && twin)
   assert.equal(first.repoPath, path.join(root, 'me', 'app'))
   assert.notEqual(first.path, twin.path)
-  assert.match(run(first.path, 'branch', '--show-current'), /^olyqa\/task-/)
+  assert.match(run(first.path, 'branch', '--show-current'), /^olyqa-task-/)
 
   push('two')
   // Picking the copy itself later (Recent) starts from what is on GitHub now, and leaves the first task alone.
@@ -80,6 +80,17 @@ test('each task gets its own branch from the latest default branch, in one share
   assert.equal(fs.readFileSync(path.join(first.path, 'a.txt'), 'utf8'), 'one')
 
   assert.equal(await openGithubRepo(path.join(tmp, 'work'), 'git', 'gh', root), null)
+})
+
+test('a repository whose own branch is named olyqa still gets a task branch', async () => {
+  seedRemote()
+  run(path.join(tmp, 'remote', 'me', 'app.git'), 'branch', '-m', 'main', 'olyqa')
+
+  const task = await openGithubRepo('https://github.com/me/app.git', 'git', 'gh', path.join(tmp, 'repos'))
+
+  assert.ok(task)
+  assert.notEqual(task.path, task.repoPath)
+  assert.match(run(task.path, 'branch', '--show-current'), /^olyqa-task-/)
 })
 
 test('a failed clone leaves nothing behind that looks like a repository', async () => {

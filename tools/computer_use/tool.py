@@ -972,10 +972,12 @@ def check_computer_use_requirements() -> bool:
     from tools.computer_use.cua_backend_driver import cua_driver_binary_available
     if cua_driver_binary_available():
         return True
-    # A sealed payload shipped without the driver: the backend's start() installs it on the first call.
+    # The app was set up without the driver: the backend's start() installs it on the first call.
+    # Not on Linux without a display, such as a server the desktop app reaches over SSH.
     import pm
-    from pm.install import sealed
-    if sealed() and pm.lazy_installs_allowed() and pm.get_package("cua-driver").missing_reason(pm.current_target()) is None:
+    from pm.install import installs_on_first_use
+    has_screen = sys.platform != "linux" or os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
+    if has_screen and installs_on_first_use() and pm.get_package("cua-driver").missing_reason(pm.current_target()) is None:
         return True
     # No host driver: the tool is still real when the desktop is placed inside a terminal backend whose image
     # carries cua-driver (nousresearch/hermes-sandbox:desktop). Placement is config; the binary is probed lazily

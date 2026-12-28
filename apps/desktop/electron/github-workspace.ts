@@ -130,7 +130,8 @@ export async function openGithubRepo(
 
   // shortcut: a task that is picked but never sent leaves an unused worktree; reuse clean ones if they pile up.
   const name = `task-${Date.now().toString(36)}`
-  const tree = await addWorktree(dir, { base, branch: `olyqa/${name}`, name }, gitBin)
+  // No slash: `olyqa/…` cannot exist beside a branch named olyqa, or OLYQA on Windows and macOS.
+  const tree = await addWorktree(dir, { base, branch: `olyqa-${name}`, name }, gitBin)
 
   return { path: tree.path, repoPath: dir }
 }
