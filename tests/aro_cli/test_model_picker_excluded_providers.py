@@ -80,6 +80,20 @@ def test_cli_picker_offers_olyqa_cloud_only_to_a_profile_that_uses_it(config_hom
     assert any("OLYQA Cloud" in lbl for lbl in _capture_provider_labels(config_home))
 
 
+@pytest.mark.parametrize(("provider", "hidden"), [
+    ("aro-cloud", False), ("aro_cloud", False), ("Aro-Cloud-Gateway", False), ("openrouter", True), (None, True)])
+def test_olyqa_cloud_stays_for_a_profile_that_names_it_by_alias(provider, hidden):
+    from aro_cli.models_catalog_static import picker_excluded_providers
+    assert picker_excluded_providers({}, provider) == (["aro-cloud"] if hidden else [])
+
+
+def test_every_olyqa_cloud_alias_is_known_to_the_picker():
+    from aro_cli.models_catalog_static import picker_excluded_providers
+    from providers import get_provider_profile
+    for alias in get_provider_profile("aro-cloud").aliases:
+        assert picker_excluded_providers({}, alias) == []
+
+
 def test_cli_picker_hides_excluded_provider_by_alias(config_home):
     """Exclusion by an alias (not the canonical slug) must also hide the
     provider, matching ``list_authenticated_providers``' matching against

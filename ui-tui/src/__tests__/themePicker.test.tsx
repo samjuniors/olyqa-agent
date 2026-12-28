@@ -42,12 +42,19 @@ const open = async () => {
   )
 
   await vi.waitFor(() => expect(request).toHaveBeenCalled())
-  await new Promise(resolve => setTimeout(resolve, 50))
 
   return { app, onClose, request, stdin }
 }
 
 const accent = () => getUiState().theme.color.accent.toUpperCase()
+
+// A key pressed before the list arrives does nothing, so press again until the theme changes; the
+// cursor stops at the last row, so extra presses are harmless.
+const pickSecond = (stdin: PassThrough) =>
+  vi.waitFor(() => {
+    stdin.write(DOWN)
+    expect(accent()).toBe('#7AA2F7')
+  }, 4000)
 
 describe('ThemePicker', () => {
   beforeEach(() => applySkin(ONE))
@@ -56,8 +63,7 @@ describe('ThemePicker', () => {
   it('previews while moving and puts the old theme back when closed without saving', async () => {
     const { app, request, stdin } = await open()
 
-    stdin.write(DOWN)
-    await vi.waitFor(() => expect(accent()).toBe('#7AA2F7'))
+    await pickSecond(stdin)
 
     app.unmount()
     app.cleanup()
@@ -68,8 +74,7 @@ describe('ThemePicker', () => {
   it('saves on Enter and keeps the picked theme', async () => {
     const { app, onClose, request, stdin } = await open()
 
-    stdin.write(DOWN)
-    await vi.waitFor(() => expect(accent()).toBe('#7AA2F7'))
+    await pickSecond(stdin)
     stdin.write('\r')
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(request).toHaveBeenCalledWith('config.set', { key: 'skin', value: 'two' })

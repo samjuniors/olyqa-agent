@@ -380,7 +380,9 @@ def picker_excluded_providers(config: dict, current_provider: str | None) -> lis
     offer it only when the profile already uses it."""
     configured = (config.get("model_catalog") or {}).get("excluded_providers")
     excluded = list(configured) if isinstance(configured, list) else []
-    return excluded if str(current_provider or "").lower() == "aro-cloud" else [*excluded, "aro-cloud"]
+    # The plugin's name and aliases, spelled out: the start-up warm-up calls this, so it loads no plugins.
+    names = {"aro-cloud", "aro_cloud", "aro-cloud-gateway"}
+    return excluded if str(current_provider or "").strip().lower() in names else [*excluded, "aro-cloud"]
 
 
 def _plugin_provider_enters_picker(pp) -> bool:
