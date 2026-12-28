@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from scripts.bundles.payload import relativize_links, snapshot
+from scripts.bundles.payload import relativize_links, seal_windows_venv, snapshot
 from scripts.build.inputs import project_entries
 from scripts.build.agent import plant_surfaces
 from scripts.build.launchers import posix_launcher
@@ -52,6 +52,29 @@ def test_relocation_preserves_sibling_and_framework_links(tmp_path):
     (venv / "bad").symlink_to("/usr/bin/python")
     with pytest.raises(ValueError, match="escapes payload"):
         relativize_links(root)
+
+
+def test_windows_payload_venv_keeps_packages_but_no_build_machine_programs(tmp_path):
+    root = tmp_path / "payload"
+    python = root / "tools/python-3/python.exe"
+    site = root / "venv/Lib/site-packages"
+    scripts = root / "venv/Scripts"
+    for directory in (python.parent, site, scripts):
+        directory.mkdir(parents=True)
+    python.write_text("interpreter", encoding="utf-8")
+    (site / "dependency.py").write_text("", encoding="utf-8")
+    for name in ("python.exe", "olyqa.exe"):
+        (scripts / name).write_text("redirector", encoding="utf-8")
+    cfg = root / "venv/pyvenv.cfg"
+    cfg.write_text("home = D:\\build\\tools\\python-3\nversion_info = 3.14.7\n", encoding="utf-8")
+
+    seal_windows_venv(root, python)
+
+    assert not scripts.exists()
+    assert (site / "dependency.py").is_file()
+    home, version = cfg.read_text(encoding="utf-8").splitlines()
+    assert (root / "venv" / home.removeprefix("home = ")).resolve() == python.parent
+    assert version == "version_info = 3.14.7"
 
 
 @pytest.mark.platforms("posix")

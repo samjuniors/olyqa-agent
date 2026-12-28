@@ -46,6 +46,27 @@ export function payloadPythonPath(payload: Pick<PayloadInfo, 'repoDir' | 'sitePa
   return [payload.repoDir, payload.sitePackages].join(path.delimiter)
 }
 
+export interface WorkerRuntime {
+  python: string
+  baseArgs?: string[]
+  runtimeRoot: string
+  /** Set over the worker's own environment. */
+  env?: Record<string, string>
+}
+
+/**
+ * How the native stdio worker (`python -m tui_gateway.entry`) runs from a
+ * bundled payload: the same interpreter, core code and tool store that the
+ * payload's `serve` command uses.
+ */
+export function payloadWorkerRuntime(payload: PayloadInfo): WorkerRuntime {
+  return {
+    python: payload.storePython,
+    runtimeRoot: payload.repoDir,
+    env: { PYTHONPATH: payloadPythonPath(payload), HERMES_RUNTIME_DIR: payload.toolsDir }
+  }
+}
+
 // ─── update channel ─────────────────────────────────────────────────────────
 //
 // The CLI owns the channel records; Electron only reads the install id for

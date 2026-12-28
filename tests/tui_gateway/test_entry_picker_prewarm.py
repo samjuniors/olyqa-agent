@@ -90,3 +90,16 @@ def test_main_marks_stdout_as_the_rpc_channel(monkeypatch):
     _run_main(monkeypatch, [])
 
     assert entry.server._stdio_is_rpc_channel is True
+
+
+def test_main_puts_the_store_tools_on_path_before_ready(monkeypatch):
+    """The desktop's stdio worker never goes through the CLI's or the gateway's main(), which is
+    where PM puts its tools first on PATH; without it the agent's `python` was the venv's."""
+    from aro_cli import venv_sync
+
+    events: list[tuple] = []
+    monkeypatch.setattr(venv_sync, "check_runtime", lambda root: events.append(("runtime",)))
+
+    _run_main(monkeypatch, events)
+
+    assert events.index(("runtime",)) < events.index(("write", "gateway.ready"))

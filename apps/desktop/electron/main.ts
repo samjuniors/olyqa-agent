@@ -434,7 +434,14 @@ import {
 import { wireOauthSessionResponse } from './oauth-session-response'
 import { listWindowsProcesses, reapPackageRootedProcesses } from './package-process-reap'
 import { createParentStartMarkerResolver, parentWatchdogEnv } from './parent-process-identity'
-import { bundledPayload, installIdForRoot, type PayloadInfo, payloadPythonPath } from './payload-backend'
+import {
+  bundledPayload,
+  installIdForRoot,
+  type PayloadInfo,
+  payloadPythonPath,
+  payloadWorkerRuntime,
+  type WorkerRuntime
+} from './payload-backend'
 import { petOverlayClickThrough, shouldPopInOnOverlayClosed } from './pet-overlay'
 import { placePetOverlay, registerPetOverlayIpc } from './pet-overlay-ipc'
 import {
@@ -4200,7 +4207,8 @@ async function teardownBundledBackend(): Promise<void> {
 
   const results = await Promise.allSettled([
     teardownPrimaryBackendAndWait(backendTeardownOptions('reconnect')),
-    stopAllPoolBackends()
+    stopAllPoolBackends(),
+    aroRuntimeSupervisor.stopAll()
   ])
 
   const errors = results.filter(result => result.status === 'rejected').map(result => result.reason)
@@ -19313,22 +19321,14 @@ try {
 }
 
 // OLYQA direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
-let nativeWorkerRuntime: null | { python: string; baseArgs?: string[]; runtimeRoot: string } = null
+let nativeWorkerRuntime: null | WorkerRuntime = null
 
-/**
- * The installed runtime a native stdio worker runs from, or null when none is
- * installed yet. A found runtime is remembered: REST routing asks per request.
- */
-async function resolveNativeWorkerRuntime(): Promise<null | { python: string; baseArgs?: string[]; runtimeRoot: string }> {
-  if (nativeWorkerRuntime) {
-    return nativeWorkerRuntime
-  }
+/** Where a native stdio worker runs from: the bundled payload, else a checkout or PM install. */
+async function findWorkerRuntime(): Promise<null | WorkerRuntime> {
+  const payload = bundledPayload(process.resourcesPath)
 
-  // First-run setup owns the tree until it finishes. A worker started once PM's
-  // Python lands (mid python-deps) claims the update lock and runs the install tail
-  // itself, so the installer's Products step fails and boot stalls on "retry".
-  if (firstRunSetupInProgress()) {
-    return null
+  if (payload) {
+    return payloadWorkerRuntime(payload)
   }
 
   const rootCandidates = [
@@ -19359,7 +19359,26 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
     }
   }
 
-  nativeWorkerRuntime = python ? { python, baseArgs, runtimeRoot } : null
+  return python ? { python, baseArgs, runtimeRoot } : null
+}
+
+/**
+ * The installed runtime a native stdio worker runs from, or null when none is
+ * installed yet. A found runtime is remembered: REST routing asks per request.
+ */
+async function resolveNativeWorkerRuntime(): Promise<null | WorkerRuntime> {
+  if (nativeWorkerRuntime) {
+    return nativeWorkerRuntime
+  }
+
+  // First-run setup owns the tree until it finishes. A worker started once PM's
+  // Python lands (mid python-deps) claims the update lock and runs the install tail
+  // itself, so the installer's Products step fails and boot stalls on "retry".
+  if (firstRunSetupInProgress()) {
+    return null
+  }
+
+  nativeWorkerRuntime = await findWorkerRuntime()
 
   return nativeWorkerRuntime
 }
@@ -19410,35 +19429,13 @@ async function resolveLocalAroWorkerEnvironment(
     assertStart()
   }
 
-  const rootCandidates = [
-    process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
-    !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
-    ACTIVE_HERMES_ROOT
-  ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+  const runtime = await findWorkerRuntime()
 
-  const runtimeRoot =
-    rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
-    rootCandidates[0] ??
-    path.resolve(app.getAppPath(), '..', '..')
-
-  let python = await findPythonForRoot(runtimeRoot)
-  let baseArgs: string[] | undefined
-
-  if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
-    python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
+  if (!runtime) {
+    return null
   }
 
-  if (!python) {
-    // PM-managed installs carry no in-tree venv: ask the installation launcher for its
-    // interpreter plus dependency bootstrap, the same machine boundary SSH runtimes use.
-    const managed = await managedWorkerCommand(runtimeRoot)
-
-    if (!managed) {
-      return null
-    }
-
-    ;[python, ...baseArgs] = managed
-  }
+  const { python, baseArgs, runtimeRoot } = runtime
 
   const profilesDir = path.resolve(HERMES_HOME, 'profiles')
   const profileHome = profileName === 'default' ? path.resolve(HERMES_HOME) : path.resolve(profilesDir, profileName)
@@ -19473,6 +19470,8 @@ async function resolveLocalAroWorkerEnvironment(
       ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}`
       : runtimeRoot
   }
+
+  Object.assign(workerEnv, runtime.env)
 
   const canonicalHome = resolveCanonicalLocalProfileHome({
     hermesHome: HERMES_HOME,

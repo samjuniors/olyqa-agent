@@ -113,13 +113,8 @@ def seal_pm_runtime(root: Path, python: Path) -> dict:
         "python": Path(os.path.relpath(python, runtime)).as_posix(),
         "sitePackages": sites[0].relative_to(runtime).as_posix(),
     }
-    cfg = _payload_file(root, "pm-runtime/pyvenv.cfg")
     marker_path = _payload_file(root, "pm-runtime/pm-runtime.json")
-    lines = cfg.read_text(encoding="utf-8-sig").splitlines()
-    lines = [line for line in lines if line.partition("=")[0].strip() not in
-             {"home", "executable", "base-executable", "base-prefix", "base-exec-prefix", "command"}]
-    lines.insert(0, f"home = {os.path.relpath(python.parent, runtime)}")
-    cfg.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _relative_home(root, runtime, python)
     # A sealed runtime is not activated, and copied Windows redirectors cannot
     # follow its relative home from arbitrary working directories.
     bindir = runtime / ("Scripts" if os.name == "nt" else "bin")
@@ -132,6 +127,30 @@ def seal_pm_runtime(root: Path, python: Path) -> dict:
     _share_metadata(marker_path)
     _discard_build_locks(root)
     return marker
+
+
+def _relative_home(root: Path, environment: Path, python: Path) -> None:
+    """Name the payload's interpreter in ``pyvenv.cfg``, not the build machine's."""
+    cfg = _payload_file(root, f"{environment.name}/pyvenv.cfg")
+    lines = cfg.read_text(encoding="utf-8-sig").splitlines()
+    lines = [line for line in lines if line.partition("=")[0].strip() not in
+             {"home", "executable", "base-executable", "base-prefix", "base-exec-prefix", "command"}]
+    lines.insert(0, f"home = {os.path.relpath(python.parent, environment)}")
+    cfg.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def seal_windows_venv(root: Path, python: Path) -> None:
+    """Drop the dependency venv's ``Scripts`` from a Windows payload.
+
+    Its python.exe finds the interpreter by absolute path, so it runs only on the
+    build machine, and every other program there starts through it. The app puts
+    this directory on PATH, where they would hide working commands of the same name.
+    """
+    root, python = root.resolve(), python.resolve()
+    scripts = root / "venv" / "Scripts"
+    if scripts.is_dir():
+        shutil.rmtree(scripts)
+        _relative_home(root, root / "venv", python)
 
 
 def relativize_links(root: Path) -> int:

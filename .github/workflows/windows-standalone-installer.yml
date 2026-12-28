@@ -181,27 +181,56 @@ jobs:
             if ($title) { break }
             if ($app.HasExited) { throw "app exited early with $($app.ExitCode)" }
           }
-          Start-Sleep -Seconds 20
+          # The window alone proves little: the start screen shows until the agent worker is ready.
+          function Find-Logs {
+            Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA, $env:USERPROFILE -Filter desktop.log -Recurse -Force -ErrorAction SilentlyContinue |
+              Select-Object -Unique -ExpandProperty FullName
+          }
+          $ready = $false
+          foreach ($attempt in 1..24) {
+            Start-Sleep -Seconds 5
+            $ready = [bool](Find-Logs | Where-Object { Select-String -Path $_ -Pattern 'worker ready \(profile=default' -Quiet })
+            if ($ready) { Start-Sleep -Seconds 10; break }
+          }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
           $shot = [Drawing.Bitmap]::new($area.Width, $area.Height)
           [Drawing.Graphics]::FromImage($shot).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
           $shot.Save("$PWD\launch-offline.png")
-          $logs = Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA, $env:USERPROFILE -Filter desktop.log -Recurse -Force -ErrorAction SilentlyContinue |
-            Select-Object -Unique -ExpandProperty FullName
+          $logs = Find-Logs
           foreach ($l in $logs) { Write-Host "== $l"; Get-Content $l -Tail 60 }
           if (-not $title) { throw 'no window after 120 seconds offline' }
           Write-Host "Window: $title"
+          if (-not $ready) { throw 'the agent worker never became ready, so the app stays on its start screen' }
           # A standalone install never runs the online bootstrap installer.
           if ($logs | ForEach-Object { Select-String -Path $_ -Pattern 'install\.ps1' -Quiet }) {
             throw 'the app tried to run the online bootstrap installer'
           }
           Stop-Process -Name $exe.BaseName -Force -ErrorAction SilentlyContinue
-          # The browser tool: offered offline, and fetched on its first call once online.
-          $py = Get-Item "$dir\resources\agent-payload\venv\Scripts\python.exe"
+          # Run as the app does: the payload's own Python, its code and its packages.
+          $payload = "$dir\resources\agent-payload"
+          if (Test-Path "$payload\venv\Scripts") { throw 'the payload ships venv programs that only run on the build machine' }
+          $py = Get-Item "$payload\tools\python-3*\python.exe"
+          $env:PYTHONPATH = "$payload\hermes-agent;$payload\venv\Lib\site-packages"
           $env:PYTHONUTF8 = '1'
           @'
+          from pm.environments import activate_dependencies
+          from pm.paths import repo_root
+          activate_dependencies(repo_root())  # what the app does at startup, before other imports
+          from aro_cli.venv_sync import check_runtime
+          check_runtime(repo_root())
+          from tools.terminal_tool import terminal_tool
+          print(terminal_tool("python -c 'import sys; print(sys.executable)'", force=True))
+          '@ -replace '(?m)^ +', '' | Set-Content "$env:RUNNER_TEMP\agent-python.py"
+          $agentPython = & $py.FullName "$env:RUNNER_TEMP\agent-python.py" 2>&1 | Out-String
+          Write-Host "== python in the agent's terminal`n$agentPython"
+          if ($agentPython -notmatch 'agent-payload.+python-3[^"]+python\.exe') { throw "python does not run in the agent's terminal" }
+          # The browser tool: offered offline, and fetched on its first call once online.
+          @'
           import sys
+          from pm.environments import activate_dependencies
+          from pm.paths import repo_root
+          activate_dependencies(repo_root())
           from tools.browser_use_cli import browser_exec, is_browser_use_cli_mode
           from tools.browser_tool_install import check_browser_requirements
           from tools.browser_tool import browser_navigate

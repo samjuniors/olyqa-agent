@@ -6,7 +6,7 @@ import path from 'node:path'
 import { test, vi } from 'vitest'
 
 import type { InstallStamp, PayloadRuntime } from './install-stamp'
-import { bundledPayload, installIdForRoot, payloadPythonPath } from './payload-backend'
+import { bundledPayload, installIdForRoot, payloadPythonPath, payloadWorkerRuntime } from './payload-backend'
 
 function stamp(runtime: PayloadRuntime, payload: InstallStamp['payload'] = 'bundled'): InstallStamp {
   return {
@@ -64,6 +64,26 @@ test('bundled launch paths come from build metadata without filesystem access', 
     probe.mockRestore()
     read.mockRestore()
   }
+})
+
+test('the native worker runs from the bundled payload, not an installed checkout', () => {
+  const payload = bundledPayload(
+    path.join('app', 'resources'),
+    stamp({
+      repoDir: 'hermes-agent',
+      toolsDir: 'tools',
+      storePython: 'tools/python/python.exe',
+      sitePackages: 'venv/Lib/site-packages',
+      commands: { hermes: 'bin/olyqa.exe' }
+    })
+  )
+
+  assert.ok(payload)
+  assert.deepEqual(payloadWorkerRuntime(payload), {
+    python: payload.storePython,
+    runtimeRoot: payload.repoDir,
+    env: { PYTHONPATH: payloadPythonPath(payload), HERMES_RUNTIME_DIR: payload.toolsDir }
+  })
 })
 
 // ─── update channel helpers ─────────────────────────────────────────

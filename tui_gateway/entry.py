@@ -311,6 +311,16 @@ def main():
         logger.warning("TUI message injector did not install", exc_info=True)
     _close_rpc_stdin_on_exec()
     _install_sidecar_publisher()
+    # The CLI and gateway do this in their own main(): the store's tools go first on PATH, so the
+    # agent's `python` is never a bundled venv's, which only runs on the machine that built it.
+    try:
+        from aro_cli.venv_sync import check_runtime
+        from pm.paths import install_root
+
+        if problem := check_runtime(install_root()):
+            logger.warning(problem)
+    except Exception:
+        logger.debug("pm startup check failed", exc_info=True)
     from hermes_cli.observability.shared_metrics_process import begin_process
 
     begin_process("tui")

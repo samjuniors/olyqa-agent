@@ -299,7 +299,8 @@ def _prepare_native(*, out: Path, ref: str, source: Path, cache: Path,
     site = dependency_site(venv_dir, python_fact["version"], current_target())
     (site / "hermes-agent.pth").write_text(
         Path(os.path.relpath(repo_dir, site)).as_posix() + "\n", encoding="utf-8")
-    from scripts.bundles.payload import relativize_links
+    from scripts.bundles.payload import relativize_links, seal_windows_venv
+    seal_windows_venv(out, python_bin)
     relativize_links(out)
     from scripts.bundles.bytecode import bake_bytecode
     baked = bake_bytecode(out, python_bin)
