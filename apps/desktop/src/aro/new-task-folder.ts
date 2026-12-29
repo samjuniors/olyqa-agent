@@ -1,4 +1,4 @@
-import { computed } from 'nanostores'
+import { atom, computed } from 'nanostores'
 
 import { NO_PROJECT_ID } from '@/app/chat/sidebar/projects/workspace-groups'
 import { setAroDraftProject } from '@/aro/project-session-map'
@@ -22,6 +22,9 @@ import {
   setCurrentCwd,
   setNewChatWorkspaceTarget
 } from '@/store/session'
+
+/** The user chose Cloud for the next task and still has to pick its repository. Any folder choice ends it. */
+export const $cloudChosen = atom(false)
 
 /** The folder the next new task would run in ('' = none: the backend would pick one). Mirrors createBackendSessionForSend. */
 export function newTaskFolder(): string {
@@ -82,6 +85,7 @@ export async function startTaskInFolder(dir: string, cwd = dir): Promise<void> {
     setAroDraftProject(projectId)
   }
 
+  $cloudChosen.set(false)
   setCurrentCwd(cwd)
   setNewChatWorkspaceTarget(cwd)
   followEnteredProjectCwd(cwd)

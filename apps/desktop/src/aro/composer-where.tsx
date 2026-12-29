@@ -21,7 +21,7 @@ import {
   IconRefresh,
   IconTerminal
 } from '@/aro/Icons'
-import { $newTaskFolder, startTaskInFolder } from '@/aro/new-task-folder'
+import { $cloudChosen, $newTaskFolder, startTaskInFolder } from '@/aro/new-task-folder'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,8 +100,8 @@ function usePlaces(): Place[] {
 
 type GithubRepo = GithubRepos['repos'][number]
 
-/** The Repositories submenu: everything the GitHub account can reach, then repos already on this computer. `cloud`: GitHub only. */
-function RepositoriesMenu({
+/** The repository list: everything the GitHub account can reach, then repos already on this computer. `cloud`: GitHub only. */
+function RepositoryRows({
   cloud = false,
   local = [],
   onGithub,
@@ -152,7 +152,7 @@ function RepositoriesMenu({
   )
 
   return (
-    <DropdownMenuSubContent className="aro-where-menu">
+    <>
       <DropdownMenuSearch aria-label={c.whereSearchRepos} onValueChange={setQuery} placeholder={c.whereSearchRepos} value={query} />
       <div className="aro-where-list">
         {remote.map(repo => (
@@ -210,7 +210,7 @@ function RepositoriesMenu({
           <span>{c.whereGithubAccess}</span>
         </DropdownMenuItem>
       )}
-    </DropdownMenuSubContent>
+    </>
   )
 }
 
@@ -223,11 +223,14 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
   const [query, setQuery] = useState('')
   const [opening, setOpening] = useState('')
   const live = isLive(sessionId)
-  const folder = live ? cwd?.trim() || '' : draftFolder
+  const cloudChosen = useStore($cloudChosen) && !live
+  // On GitHub's machine only a GitHub repository can be opened, never a folder of this computer.
+  const cloud = useInCodespace() || cloudChosen
+  const folder = live ? cwd?.trim() || '' : cloudChosen ? '' : draftFolder
   // A task on its own branch runs in a worktree inside the repo; name the repo, the branch has its own chip.
   const home = folder.replace(/[/\\]\.worktrees[/\\][^/\\]+[/\\]?$/, '')
   const current = home ? places.find(p => samePath(p.path, home)) : undefined
-  const label = opening || current?.label || (home ? leaf(home) : t.aroComposer.whereChoose)
+  const label = opening || current?.label || (home ? leaf(home) : cloud ? t.aroComposer.whereChooseRepo : t.aroComposer.whereChoose)
   const Glyph = current?.git ? IconBranch : IconFolder
 
   const chip = (
@@ -287,7 +290,7 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
     >
       <DropdownMenuTrigger asChild>
         <button
-          aria-label={`${t.aroComposer.whereChoose}: ${label}`}
+          aria-label={`${cloud ? t.aroComposer.whereChooseRepo : t.aroComposer.whereChoose}: ${label}`}
           className="aro-where-chip"
           data-aro-project-control=""
           data-aro-project-selected={folder ? '' : undefined}
@@ -301,8 +304,10 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="aro-where-menu" side="bottom" sideOffset={6}>
-        <DropdownMenuSearch onValueChange={setQuery} placeholder={t.aroComposer.whereSearchPlaces} value={query} />
-        {q ? (
+        {!cloud && <DropdownMenuSearch onValueChange={setQuery} placeholder={t.aroComposer.whereSearchPlaces} value={query} />}
+        {cloud ? (
+          <RepositoryRows cloud onGithub={repo => void startCloudTask(repo.name)} />
+        ) : q ? (
           found.length ? found.map(row) : none
         ) : (
           <>
@@ -321,7 +326,9 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
                 <IconBranch size={15} />
                 <span className="flex-1">{t.aroComposer.whereRepos}</span>
               </DropdownMenuSubTrigger>
-              <RepositoriesMenu local={repos} onGithub={repo => void choose(repo.url, repo.name)} row={row} />
+              <DropdownMenuSubContent className="aro-where-menu">
+                <RepositoryRows local={repos} onGithub={repo => void choose(repo.url, repo.name)} row={row} />
+              </DropdownMenuSubContent>
             </DropdownMenuSub>
             <DropdownMenuItem
               className="aro-where-row"
@@ -344,7 +351,14 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
 }
 
 /** A codespace is saved as an SSH connection; `electron/github-codespace.ts` names its host. */
-const isCodespace = (c?: { host?: string; label?: string }) => Boolean(c?.host?.startsWith('olyqa-cs-'))
+const isCodespace = (c?: { host?: string }) => Boolean(c?.host?.startsWith('olyqa-cs-'))
+
+function useInCodespace(): boolean {
+  const registry = useStore($connectionsRegistry)
+  const activeId = useStore($activeConnectionId)
+
+  return isCodespace(registry?.connections.find(c => c.id === activeId))
+}
 
 const KIND_ICON = { cloud: IconCloud, local: IconLaptop, remote: IconCloud, ssh: IconTerminal } as const
 
@@ -471,10 +485,12 @@ function RunsOnMenu({ disabled, live }: { disabled: boolean; live: boolean }) {
   const connections = useMemo(() => sortConnectionsForDisplay(registry?.connections ?? []), [registry?.connections])
   const active = connections.find(c => c.id === activeId)
   const kind = active?.kind ?? 'local'
+  const cloudChosen = useStore($cloudChosen) && !live
+  const inCloud = isCodespace(active) || cloudChosen
   const opening = useStore($openingCloud)
   const folder = useStore($newTaskFolder)
-  const Glyph = opening || isCodespace(active) ? IconCloud : (KIND_ICON[kind] ?? IconLaptop)
-  const kindLabel = opening ? t.aroComposer.whereOpening(opening) : kind === 'local' ? t.settings.connections.kindLocal : active?.label || t.settings.connections.kindRemote
+  const Glyph = opening || inCloud ? IconCloud : (KIND_ICON[kind] ?? IconLaptop)
+  const kindLabel = opening ? t.aroComposer.whereOpening(opening) : inCloud ? t.aroComposer.runsCloud : kind === 'local' ? t.settings.connections.kindLocal : active?.label || t.settings.connections.kindRemote
   const manage = () => navigate(`${SETTINGS_ROUTE}?tab=gateway&page=devices`)
 
   const addSsh = () => {
@@ -484,21 +500,17 @@ function RunsOnMenu({ disabled, live }: { disabled: boolean; live: boolean }) {
 
   const choose = async (id: string) => {
     const connection = connections.find(c => c.id === id)
+    $cloudChosen.set(false)
 
-    if (id === activeId) {
+    if (!connection || id === activeId) {
       return
     }
 
-    // A codespace may be asleep: wake it, and give the next task its own branch there. Its label is the repository, unless renamed.
-    if (connection && isCodespace(connection) && /^[\w.-]+\/[\w.-]+$/.test(connection.label)) {
-      return startCloudTask(connection.label)
-    }
-
-    if (connection?.kind === 'local' && !(await request({ connectionId: id, label: connection.label, replaceCenter: true }))) {
+    if (connection.kind === 'local' && !(await request({ connectionId: id, label: connection.label, replaceCenter: true }))) {
       return
     }
 
-    await selectConnection(id).catch(error => notifyError(error, t.profiles.switchConnectionFailed(connection?.label ?? id)))
+    await selectConnection(id).catch(error => notifyError(error, t.profiles.switchConnectionFailed(connection.label)))
   }
 
   return (
@@ -517,25 +529,26 @@ function RunsOnMenu({ disabled, live }: { disabled: boolean; live: boolean }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="aro-where-menu" side="bottom" sideOffset={6}>
           <DropdownMenuLabel className="aro-where-head">{t.aroComposer.runsOn}</DropdownMenuLabel>
-          {(connections.length ? connections : [{ id: '', kind: 'local' as const, label: t.settings.connections.kindLocal }]).map(c => {
-            const Icon = isCodespace(c) ? IconCloud : (KIND_ICON[c.kind] ?? IconLaptop)
+          {/* Codespaces are saved connections too; the Cloud row stands for all of them. */}
+          {(connections.length ? connections.filter(c => !isCodespace(c)) : [{ id: '', kind: 'local' as const, label: t.settings.connections.kindLocal }]).map(c => {
+            const Icon = KIND_ICON[c.kind] ?? IconLaptop
+            // Until a connection is published, the task runs here.
+            const chosen = !inCloud && (active ? c.id === activeId : c.kind === 'local')
 
             return (
-              <DropdownMenuItem className="aro-where-row" key={c.id || 'local'} onSelect={() => c.id && void choose(c.id)}>
+              <DropdownMenuItem className="aro-where-row" key={c.id || 'local'} onSelect={() => void choose(c.id)}>
                 <Icon size={15} />
                 <span className="min-w-0 flex-1 truncate">{c.kind === 'local' ? t.settings.connections.kindLocal : c.label}</span>
-                {(c.id ? c.id === activeId : !activeId) ? <IconCheck className="aro-where-check" size={14} /> : null}
+                {chosen ? <IconCheck className="aro-where-check" size={14} /> : null}
               </DropdownMenuItem>
             )
           })}
-          {window.hermesDesktop?.openCodespace && (
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger className="aro-where-row">
-                <IconCloud size={15} />
-                <span className="flex-1">{t.aroComposer.runsCloud}</span>
-              </DropdownMenuSubTrigger>
-              <RepositoriesMenu cloud onGithub={repo => void startCloudTask(repo.name)} />
-            </DropdownMenuSub>
+          {window.hermesDesktop?.openCodespace && (!live || inCloud) && (
+            <DropdownMenuItem className="aro-where-row" onSelect={() => !live && $cloudChosen.set(!isCodespace(active))}>
+              <IconCloud size={15} />
+              <span className="flex-1">{t.aroComposer.runsCloud}</span>
+              {inCloud ? <IconCheck className="aro-where-check" size={14} /> : null}
+            </DropdownMenuItem>
           )}
           <DropdownMenuItem className="aro-where-row" onSelect={addSsh}>
             <IconPlus size={15} />
@@ -545,7 +558,7 @@ function RunsOnMenu({ disabled, live }: { disabled: boolean; live: boolean }) {
             <IconTerminal size={15} />
             <span>{t.aroComposer.runsOther}</span>
           </DropdownMenuItem>
-          {!live && folder ? <BranchRows folder={folder} /> : null}
+          {!live && folder && !cloudChosen ? <BranchRows folder={folder} /> : null}
         </DropdownMenuContent>
       </DropdownMenu>
       {dialog}

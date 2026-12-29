@@ -3921,6 +3921,8 @@ export const en: Translations = {
     whereOpenFailed: (name: string) => `Could not open ${name}`,
     runsOn: 'Runs on',
     runsCloud: 'Cloud',
+    whereChooseRepo: 'Choose repository',
+    runsCloudPickRepo: 'Choose a repository for the cloud task first.',
     runsCloudManage: 'Stop or delete codespaces',
     runsAddSsh: 'Add SSH connection',
     runsOther: 'Other machines',

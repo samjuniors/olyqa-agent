@@ -92,7 +92,7 @@ it('Runs on opens the SSH form and offers no cloud that does not exist', async (
   expect(screen.queryByRole('menuitem', { name: 'Cloud' })).toBeNull()
 })
 
-it('Cloud asks GitHub once for the codespace permission, then starts the task there', async () => {
+it('Cloud, then a repository in the folder menu, asks GitHub once for the codespace permission, then starts the task there', async () => {
   const openCodespace = vi
     .fn()
     .mockRejectedValueOnce(new Error("Error invoking remote method 'hermes:codespace:open': Error: needs-codespace-scope"))
@@ -115,11 +115,15 @@ it('Cloud asks GitHub once for the codespace permission, then starts the task th
 
   render(
     <MemoryRouter>
+      <AroProjectPicker disabled={false} />
       <AroRunsOn disabled={false} />
     </MemoryRouter>
   )
   fireEvent.keyDown(document.querySelector('[data-aro-runs-on]')!, { key: 'Enter' })
-  fireEvent.keyDown(await screen.findByRole('menuitem', { name: 'Cloud' }), { key: 'ArrowRight' })
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Cloud' }))
+  // Cloud only says where; the repository is picked in the folder menu, which offers no local folder.
+  fireEvent.keyDown(await screen.findByRole('button', { name: /Choose repository/ }), { key: 'Enter' })
+  expect(screen.queryByRole('menuitem', { name: 'Open a folder' })).toBeNull()
   fireEvent.click(await screen.findByRole('menuitem', { name: 'app' }))
 
   await waitFor(() => expect(startTaskInFolder).toHaveBeenLastCalledWith('/workspaces/app', '/workspaces/app/.worktrees/task-1'))

@@ -19,7 +19,7 @@ import { AroRepoBar } from '@/aro/AroRepoBar'
 import { $autopilotDraft } from '@/aro/autopilot/autopilot'
 import { AroProjectPicker, AroRunsOn } from '@/aro/composer-where'
 import { IconBranch, IconCheck, IconChevronDown, IconChevronRight, IconFolder, IconPlus, IconSearch, IconX } from '@/aro/Icons'
-import { ensureNewTaskFolder } from '@/aro/new-task-folder'
+import { $cloudChosen, ensureNewTaskFolder } from '@/aro/new-task-folder'
 import {
   $aroDraftProjectId,
   $aroSessionProjectMap,
@@ -37,7 +37,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
 import { Slot as ContribSlot } from '@/contrib/react/slot'
-import { useI18n } from '@/i18n'
+import { translateNow, useI18n } from '@/i18n'
 import { chatMessageText } from '@/lib/chat-messages'
 import { sanitizeComposerInput } from '@/lib/composer-input-sanitize'
 import { desktopGit } from '@/lib/desktop-git'
@@ -56,7 +56,7 @@ import { parkQueuedPrompts, removeQueuedPrompt, unparkQueuedPrompts } from '@/st
 import { $hudMode } from '@/store/hud'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
 import { clearNextStep } from '@/store/next-step'
-import { notifyError } from '@/store/notifications'
+import { notify, notifyError } from '@/store/notifications'
 import { $projectScope } from '@/store/project-scope'
 import {
   $projectOwnerBySessionId,
@@ -239,6 +239,13 @@ export function ChatBar({
 
       // A new task runs in a real project folder: ask for one first (cancel keeps the draft).
       const freshTask = !sessionId || sessionId.startsWith('draft_')
+
+      // Cloud without a repository has nowhere to run. Never fall back to this computer.
+      if (freshTask && !hudMode && $cloudChosen.get()) {
+        notify({ kind: 'warning', message: translateNow('aroComposer.runsCloudPickRepo') })
+
+        return false
+      }
 
       if (freshTask && !hudMode && $connection.get()?.mode !== 'remote' && !(await ensureNewTaskFolder())) {
         return false

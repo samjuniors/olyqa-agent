@@ -44,6 +44,7 @@ import { $projectOwnerBySessionId, $projects } from '@/store/projects'
 import { $connection, $currentCwd, $selectedStoredSessionId, $sessions } from '@/store/session'
 import { $botChatScopes } from '@/store/session-states'
 import { $statusbarVisible } from '@/store/statusbar-prefs'
+import { $updateStatus, openUpdateOverlayFor } from '@/store/updates'
 import { useTheme } from '@/themes/context'
 
 import { CodexWindowToolbar } from './CodexNavigation'
@@ -51,6 +52,7 @@ import { AroCostHud } from './CostHud'
 import {
   IconCheck,
   IconChevronDown,
+  IconCloudDown,
   IconMic,
   IconPanelLeft,
   IconSearch,
@@ -107,6 +109,31 @@ function getInitials(name: string): string {
 }
 
 // Stable refs: an inline one would null the slot and remount the chat header on every title bar render.
+/** Shown only while an app update waits: the pop-up that announces it can be closed for a day, this stays. */
+function UpdateButton() {
+  const { t } = useI18n()
+  const status = useStore($updateStatus)
+  const waiting = status && status.supported !== false && !status.error && ((status.behind ?? 0) > 0 || status.updateAvailable)
+
+  if (!waiting) {
+    return null
+  }
+
+  return (
+    <Tip label={t.notifications.updateReadyTitle} side="bottom">
+      <button
+        aria-label={t.notifications.updateReadyTitle}
+        className="aro-header-icon"
+        data-aro-update=""
+        onClick={() => openUpdateOverlayFor('client')}
+        type="button"
+      >
+        <IconCloudDown size={16} />
+      </button>
+    </Tip>
+  )
+}
+
 const setTitleSlot = (node: HTMLElement | null) => $titlebarTitleSlot.set(node)
 const setActionsSlot = (node: HTMLElement | null) => $titlebarActionsSlot.set(node)
 
@@ -294,13 +321,12 @@ export function AroTitlebar() {
       {/* The open chat's title and buttons, drawn here by SessionHeader so the window has one header row. */}
       <div className="aro-titlebar-chat" hidden={covered}>
         <div className="aro-titlebar-chat-title" ref={setTitleSlot} />
-        <div className="aro-titlebar-chat-actions" ref={setActionsSlot} />
-        {/* A page or another chat tab is in front: no chat header fills the bar, so it keeps the panel's toggle itself. */}
-        {!mainChatShown && (
-          <div className="aro-titlebar-chat-actions">
-            <PanelToggle />
-          </div>
-        )}
+        <div className="aro-titlebar-chat-actions">
+          <UpdateButton />
+          <div className="aro-titlebar-chat-actions" ref={setActionsSlot} />
+          {/* A page or another chat tab is in front: no chat header fills the bar, so it keeps the panel's toggle itself. */}
+          {!mainChatShown && <PanelToggle />}
+        </div>
       </div>
       {/* ── Left Area: Sidebar toggle + Clean OLYQA Branding ── */}
       <div className="flex items-center gap-2 shrink-0" data-no-drag>

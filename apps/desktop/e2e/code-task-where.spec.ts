@@ -45,6 +45,23 @@ test('a code task names its folder, branch and worktree, and opens the side pane
     await expect(page.getByRole('menuitemcheckbox', { name: 'Worktree' })).toBeChecked()
     await page.keyboard.press('Escape')
 
+    // Cloud only says where the task runs. The folder menu then asks for the repository, and nothing runs here meanwhile.
+    await runsOn.click()
+    await expect(page.getByRole('menuitem', { name: 'Local' }).locator('.aro-where-check')).toBeVisible()
+    await page.getByRole('menuitem', { name: 'Cloud' }).click()
+    await expect(row).toContainText('Choose repository')
+    await page.locator('[contenteditable="true"]').first().fill('hello')
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('Choose a repository for the cloud task first.')).toBeVisible()
+    await page.locator('[data-aro-project-control]').first().click()
+    await expect(page.getByRole('menuitem', { name: 'Connect GitHub' })).toBeVisible()
+    await page.screenshot({ path: test.info().outputPath('cloud.png') })
+    await page.keyboard.press('Escape')
+    await runsOn.click()
+    await page.screenshot({ path: test.info().outputPath('cloud-runs-on.png') })
+    await page.getByRole('menuitem', { name: 'Local' }).click()
+    await expect(row).toContainText('shop-login')
+
     await page.locator('[data-aro-panel-toggle]').first().click()
     await expect(page.locator('[data-workspace-tab]')).toHaveCount(1)
     await expect(page.locator('[data-workspace-tab="terminal"]')).toBeVisible()

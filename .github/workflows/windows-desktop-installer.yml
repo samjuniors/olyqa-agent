@@ -95,8 +95,34 @@ jobs:
               Where-Object { $_.DisplayName -like 'OLYQA*' } | Select-Object -First 1
           }
           $setup = Get-Item dist\OLYQA-*-x64-setup.exe
-          $install = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
+          # Click through the screens as a new user does. A silent install skips them.
+          Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+          Add-Type -Namespace Native -Name User32 -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr w, IntPtr l);'
+          function Invoke-Button($process, $name) {
+            $auto = [Windows.Automation.AutomationElement]
+            $owned = [Windows.Automation.PropertyCondition]::new($auto::ProcessIdProperty, $process.Id)
+            $named = [Windows.Automation.PropertyCondition]::new($auto::NameProperty, $name)
+            foreach ($attempt in 1..240) {
+              foreach ($window in $auto::RootElement.FindAll('Children', $owned)) {
+                $button = $window.FindFirst('Descendants', $named)
+                if ($button) {
+                  # BM_CLICK: these are plain Win32 buttons.
+                  [void][Native.User32]::PostMessage($button.Current.NativeWindowHandle, 0xF5, 0, 0)
+                  return
+                }
+              }
+              Start-Sleep -Milliseconds 500
+            }
+            throw "the installer never showed '$name'"
+          }
+          $install = Start-Process $setup.FullName -PassThru
+          Invoke-Button $install 'Install now'
+          Invoke-Button $install 'Finish'
+          if (-not $install.WaitForExit(60000)) { throw 'installer did not close after Finish' }
           if ($install.ExitCode -ne 0) { throw "installer exited $($install.ExitCode)" }
+          # Finish also opened the app. Close it so the launch below is a clean one.
+          Start-Sleep -Seconds 5
+          Get-Process OLYQA -ErrorAction SilentlyContinue | Stop-Process -Force
           $entry = Find-Entry
           if (-not $entry) { throw 'no OLYQA entry in Add/Remove Programs' }
           Write-Host "Installed: $($entry.DisplayName) $($entry.DisplayVersion)"

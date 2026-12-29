@@ -44,6 +44,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-chat :is([data-slot='chat-actions-trigger'], .aro-header-icon, [data-aro-pinned-summary-trigger]):is(:hover, [data-state='open'], [aria-pressed='true'], [aria-expanded='true']) {
   background: var(--aro-fit-hover-canvas, var(--aro-hover));
 }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-chat .aro-header-icon[data-aro-update] { color: var(--aro-sky-fg); }
 /* A page that covers the chat covers its title too. */
 :root[data-aro-ui='true'][data-aro-shell='codex']:has([data-slot='workspace-page']) .app-titlebar > .aro-titlebar-chat { display: none; }
 .aro-draft-title { padding-inline: 8px; font-size: var(--aro-text-md); color: var(--aro-ink-3); }

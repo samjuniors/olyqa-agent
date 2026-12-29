@@ -4,16 +4,20 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
-## [1.0.2] — 2026-12-29
+## [1.0.3] — 2026-12-29
 
-See the [1.0.2 release notes](docs/releases/v1.0.2.md).
+See the [1.0.3 release notes](docs/releases/v1.0.3.md). 1.0.2 was tagged but not released, because of the installer problems fixed here.
 
+- Fixed the Windows installer refusing a first install with "Choose a new or empty folder for OLYQA".
+- Fixed the Windows installer showing an old, broken progress page and then waiting on it forever after it had finished.
+- The Windows installer has one consistent look on every screen, can be dragged, and is readable in dark mode.
 - Desktop on Windows: **Update now** also updates the app window, in place, when a newer release is out. You no longer download the installer again. This starts with the first version that includes it.
+- Desktop: an update icon appears in the top corner while an update is waiting. Click it to see what's new and update.
 - Desktop: your GitHub repositories appear only after you connect GitHub in OLYQA, even if the GitHub CLI is already signed in on the computer. **Connectors** has a **Disconnect** button. Repositories that OLYQA merely found on the disk are no longer listed in the folder picker; use **Open a folder**.
 - Desktop: **Branch** and **Worktree** for a new task are now under "Runs on", and the model menu numbers its models so you can press 1 to 5 to pick one.
 - Desktop: picking a GitHub repository in the composer starts the task at once, on a new branch from the latest default branch. It no longer asks for a folder; OLYQA keeps its own copy in `olyqa-repos` in your home folder.
 - Desktop: **Connectors** has a GitHub card that signs in with a one-time code in the browser. It needs the GitHub CLI (`gh`); without it, the agent offers to install it.
-- Desktop: **Cloud** under "Runs on" now works in a GitHub Codespace on your own GitHub account, with nothing copied to your computer. Pick a repository and OLYQA starts its codespace, installs itself there and makes a new branch for the task. The first time in each codespace OLYQA asks for a model there, unless your model key is saved as a [Codespaces secret](https://github.com/settings/codespaces). It uses your account's codespace hours, and GitHub stops it after two quiet hours. The old choice opened a sign-in OLYQA does not offer.
+- Desktop: **Cloud** under "Runs on" now works in a GitHub Codespace on your own GitHub account, with nothing copied to your computer. Choose **Cloud**, then pick a repository in the folder menu, and OLYQA starts its codespace, installs itself there and makes a new branch for the task. The first time in each codespace OLYQA asks for a model there, unless your model key is saved as a [Codespaces secret](https://github.com/settings/codespaces). It uses your account's codespace hours, and GitHub stops it after two quiet hours. The old choice opened a sign-in OLYQA does not offer.
 - Fixed SSH connections not finding OLYQA on Linux and macOS machines set up with the 1.0 installer.
 - Fixed "Set up GitHub" adding a command that no longer exists.
 - Fixed the standalone Windows app staying on "Starting OLYQA" on a PC that never had OLYQA before.

@@ -3318,6 +3318,8 @@ export interface Translations {
     whereOpenFailed: (name: string) => string
     runsOn: string
     runsCloud: string
+    whereChooseRepo: string
+    runsCloudPickRepo: string
     runsCloudManage: string
     runsAddSsh: string
     runsOther: string
