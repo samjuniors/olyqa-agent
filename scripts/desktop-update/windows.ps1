@@ -1701,13 +1701,14 @@ try {
         }
     }
 
-    # Desktop stopped every locally running profile gateway before handing off
-    # so their venv launchers could not hold the update lock. That happens
-    # before `hermes update` captures its Windows pause inventory, leaving the
-    # updater nothing to resume on its normal success path. Restore the same
-    # all-profile fleet only after the updated runtime verifies. A remote-served
-    # Desktop must stay passive: its -NoGateway hand-off owns no local poller.
-    if ($res.Code -eq 0 -and -not $desktopBuildFailed -and -not $NoGateway) {
+    # `hermes update` pauses the gateways that run and restarts them itself, but
+    # the idle watchdog can kill it in that last phase (#96205). Make sure they
+    # are back (a no-op when they are), and only then: its output names the stop
+    # (update_cmd_windows.py). Without it no gateway ran, and a start here would
+    # leave one behind that nobody turned on. A remote-served Desktop must stay
+    # passive: its -NoGateway hand-off owns no local poller.
+    $gatewayRan = $res.Output -match 'Stopping Windows gateway process'
+    if ($gatewayRan -and $res.Code -eq 0 -and -not $desktopBuildFailed -and -not $NoGateway) {
         $gatewayRestartFailed = $false
         try {
             # Resolve again after update: PM may have published a new generation,

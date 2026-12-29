@@ -153,10 +153,6 @@ def _assert_forwarded(
         expected_args += ["--force"]
     expected_args += expected
     expected_argvs = [expected_args] * 2
-    if windows:
-        # Desktop stopped the local gateways before handing off; a verified
-        # update restores the whole fleet in the same home and install.
-        expected_argvs.append(["gateway", "start", "--all"])
     assert calls == [
         {
             "argv": argv,

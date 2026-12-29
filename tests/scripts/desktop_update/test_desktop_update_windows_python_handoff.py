@@ -11,6 +11,7 @@ import pytest
 from tests.installation_launcher_fixture import publish_fixture_launcher
 
 ROOT = Path(__file__).resolve().parent.parent.parent.parent
+GATEWAY_STOPPED = 'Stopping Windows gateway process(es) before updating OLYQA...'
 CLI = """
 import json, os, sys
 from pathlib import Path
@@ -22,6 +23,8 @@ def main():
     with Path(os.environ['HANDOFF_CALLS']).open('a') as stream:
         stream.write(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd()}) + '\\n')
     print('Desktop build failed')  # no warning-driven second build on PM
+    if os.environ.get('GATEWAY_RAN'):
+        print(os.environ['GATEWAY_RAN'])
     if sys.argv[1:] == ['gateway', 'start', '--all']:
         return int(os.environ.get('GATEWAY_EXIT', '0'))
     if os.environ.get('HANDOFF_HANG'):
@@ -36,11 +39,12 @@ if __name__ == '__main__':
 
 @pytest.mark.platforms('windows')
 @pytest.mark.parametrize(
-    ('code', 'no_gateway', 'gateway_code'),
-    [(0, False, 0), (1, False, 0), (2, False, 0), (0, True, 0), (0, False, 1)],
+    ('code', 'no_gateway', 'gateway_ran', 'gateway_code'),
+    [(0, False, True, 0), (1, False, True, 0), (2, False, True, 0), (0, True, True, 0), (0, False, True, 1),
+     (0, False, False, 0)],
 )
 def test_pm_handoff_reports_update_and_gateway_results(
-    tmp_path: Path, code: int, no_gateway: bool, gateway_code: int,
+    tmp_path: Path, code: int, no_gateway: bool, gateway_ran: bool, gateway_code: int,
 ) -> None:
     install = tmp_path / 'checkout with spaces'
     publish_fixture_launcher(install, CLI)
@@ -56,18 +60,20 @@ def test_pm_handoff_reports_update_and_gateway_results(
         cwd=tmp_path, env={**os.environ, 'HERMES_HOME': str(home),
                           'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
                           'HANDOFF_CALLS': str(calls), 'HANDOFF_EXIT': str(code),
+                          'GATEWAY_RAN': GATEWAY_STOPPED if gateway_ran else '',
                           'GATEWAY_EXIT': str(gateway_code)},
         capture_output=True, text=True, timeout=120,
     )
     assert result.returncode == code, result.stdout + result.stderr
     expected = [{'argv': ['update', '--yes'] + ([] if no_gateway else ['--gateway'])
                  + ['--branch', 'main', '--keep-stash'], 'cwd': str(install)}]
-    if code == 0 and not no_gateway:
+    # No gateway ran before the update: none may be left running after it.
+    if code == 0 and not no_gateway and gateway_ran:
         expected.append({'argv': ['gateway', 'start', '--all'], 'cwd': str(install)})
     assert [json.loads(line) for line in calls.read_text().splitlines()] == expected
     receipt = json.loads((home / '.hermes-update-result.json').read_text(encoding='utf-8-sig'))
     assert receipt['ok'] == (code == 0)
-    assert receipt.get('manual', False) == (code == 0 and not no_gateway and gateway_code != 0)
+    assert receipt.get('manual', False) == (code == 0 and not no_gateway and gateway_ran and gateway_code != 0)
     assert not (home / '.hermes-update-in-progress').exists()
 
 
@@ -94,6 +100,7 @@ def test_update_killed_by_idle_watchdog_after_completing_is_a_success(
         cwd=tmp_path, env={**os.environ, 'HERMES_HOME': str(home),
                           'HERMES_RUNTIME_DIR': str(tmp_path / 'empty-store'),
                           'HANDOFF_CALLS': str(calls), 'HANDOFF_EXIT': '0', 'HANDOFF_HANG': output,
+                          'GATEWAY_RAN': GATEWAY_STOPPED,
                           'HERMES_UPDATE_STEP_IDLE_SECONDS': '3', 'PYTHONIOENCODING': 'utf-8'},
         capture_output=True, text=True, timeout=180,
     )
@@ -102,6 +109,13 @@ def test_update_killed_by_idle_watchdog_after_completing_is_a_success(
     assert argv == ([['update', '--yes'], ['gateway', 'start']] if code == 0 else [['update', '--yes']])
     receipt = json.loads((home / '.hermes-update-result.json').read_text(encoding='utf-8-sig'))
     assert receipt['ok'] == (code == 0)
+
+
+def test_update_prints_the_line_the_handoff_looks_for() -> None:
+    """The hand-off learns that a gateway ran from this line, so the two must not drift apart."""
+    assert GATEWAY_STOPPED in (ROOT / 'aro_cli/update_cmd_windows.py').read_text(encoding='utf-8')
+    assert "-match 'Stopping Windows gateway process'" in (
+        ROOT / 'scripts/desktop-update/windows.ps1').read_text(encoding='utf-8')
 
 
 @pytest.mark.platforms('windows')
