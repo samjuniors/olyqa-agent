@@ -59,8 +59,10 @@ def test_default_root_is_the_imported_checkout_not_cwd(tmp_path, monkeypatch):
     # The Windows hand-off is spawned from HERMES_HOME; the receipt must describe the checkout anyway.
     monkeypatch.chdir(tmp_path)
     seen = {}
-    monkeypatch.setattr(verify, '_desktop_packaged_executable', lambda desktop: seen.setdefault('desktop', desktop) and None)
-    with pytest.raises(RuntimeError, match='executable is missing'):
+    # Fails on purpose once it is asked about a tree, whether or not this checkout has a build.
+    monkeypatch.setattr(verify, '_desktop_packaged_executable', lambda desktop: seen.setdefault('desktop', desktop))
+    monkeypatch.setattr(verify, '_desktop_exe_integrity_error', lambda _: 'stop here')
+    with pytest.raises(RuntimeError, match='stop here'):
         verify.verify_windows_desktop_update()
     assert seen['desktop'] == verify.checkout_root() / 'apps' / 'desktop'
     assert (verify.checkout_root() / 'aro_cli' / 'desktop_update_verify.py').is_file()
@@ -100,3 +102,17 @@ def test_caller_root_that_has_a_packaged_app_is_verified_as_given(bundle, tmp_pa
     monkeypatch.setattr(verify, 'checkout_root', lambda: checkout)
     with pytest.raises(RuntimeError, match='archive or main entry is invalid'):
         verify.verify_windows_desktop_update(supplied)
+
+
+def test_app_from_the_installer_has_no_checkout_build_to_verify(tmp_path, monkeypatch):
+    # The small Windows installer puts OLYQA.exe in Local/Programs. Its engine checkout never
+    # builds apps/desktop/release, and a good update was reported as "couldn't finish updating".
+    monkeypatch.setattr(verify, '_desktop_packaged_executable', lambda _: None)
+    monkeypatch.setattr(verify, 'checkout_root', lambda: tmp_path)
+    (tmp_path / 'apps/desktop').mkdir(parents=True)
+    verify.verify_windows_desktop_update()
+
+    # A checkout that did build the app and lost the executable still fails.
+    (tmp_path / 'apps/desktop/release').mkdir()
+    with pytest.raises(RuntimeError, match='executable is missing'):
+        verify.verify_windows_desktop_update()

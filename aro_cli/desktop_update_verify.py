@@ -105,6 +105,10 @@ def verify_windows_desktop_update(project_root: Path | None = None) -> None:
     desktop = project_root / "apps" / "desktop"
     executable = _desktop_packaged_executable(desktop)
     if executable is None:
+        if not (desktop / "release").exists():
+            # The Windows installer ships the app outside the checkout, so this tree never built one.
+            print("Desktop app comes from the installer; no checkout build to verify")
+            return
         raise RuntimeError("The updated Desktop executable is missing")
     error = _desktop_exe_integrity_error(executable)
     if error:
