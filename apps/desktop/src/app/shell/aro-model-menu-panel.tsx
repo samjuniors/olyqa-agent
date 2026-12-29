@@ -1,6 +1,6 @@
 import type { ModelCapabilities, ModelOptionProvider } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
-import { type ReactNode, useContext, useMemo, useState } from 'react'
+import { type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 
 import { Toggle } from '@/aro/ui'
 import {
@@ -373,7 +373,7 @@ function CheckGlyph() {
   )
 }
 
-function ModelRowButton({ current, onPick, row }: { current: boolean; onPick: (row: PickRow) => void; row: PickRow }) {
+function ModelRowButton({ current, digit, onPick, row }: { current: boolean; digit: number; onPick: (row: PickRow) => void; row: PickRow }) {
   const { t } = useI18n()
   const c = t.aroCompose
   const local = isLocalProvider(row.provider)
@@ -393,7 +393,7 @@ function ModelRowButton({ current, onPick, row }: { current: boolean; onPick: (r
         {tag ? <span className="aro-pick-tag">{tag}</span> : null}
       </span>
       {isModelFree(family, row.provider) ? <span className="aro-pick-price">{c.free}</span> : null}
-      {current ? <CheckGlyph /> : null}
+      {current ? <CheckGlyph /> : <kbd className="aro-pick-key">{digit}</kbd>}
     </DropdownMenuItem>
   )
 }
@@ -465,9 +465,30 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
 
   const isCurrent = (row: PickRow) => row.model === model && catalogProviderMatches(row.provider, provider)
 
+  // 1-5 pick a row, as numbered. Only while the short list shows: the full catalog has a search box.
+  useEffect(() => {
+    if (view === 'all') {
+      return
+    }
+
+    const onKey = (event: KeyboardEvent) => {
+      const row = /^[1-9]$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey ? shortList[Number(event.key) - 1] : null
+
+      if (row) {
+        event.preventDefault()
+        event.stopPropagation()
+        pick(row)
+      }
+    }
+
+    document.addEventListener('keydown', onKey, true)
+
+    return () => document.removeEventListener('keydown', onKey, true)
+  })
+
   if (view === 'all') {
     return (
-      <div data-aro-model-menu="" data-view="all">
+      <div className="w-[min(340px,calc(100vw-16px))]" data-aro-model-menu="" data-view="all">
         <button className="aro-pick-back" onClick={() => setView('quick')} type="button">
           <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
             <path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
@@ -493,12 +514,12 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
 
   // Claude-style: the models you use with a check on the current one, then Effort and More models.
   return (
-    <div data-aro-model-menu="" data-view="quick">
+    <div className="w-[274px]" data-aro-model-menu="" data-view="quick">
       <div className="aro-pick-label">{c.modelHeading}</div>
       <div aria-label={c.modelHeading} role="menu">
         <div className="aro-pick-list">
-          {shortList.map(row => (
-            <ModelRowButton current={isCurrent(row)} key={row.key} onPick={pick} row={row} />
+          {shortList.map((row, i) => (
+            <ModelRowButton current={isCurrent(row)} digit={i + 1} key={row.key} onPick={pick} row={row} />
           ))}
         </div>
         {stop ? (

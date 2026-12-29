@@ -3288,6 +3288,7 @@ export interface Translations {
     description: string
     connected: (login: string) => string
     connecting: string
+    disconnect: string
     enterCode: (code: string) => string
     enterCodeCloud: (code: string) => string
     cloudStarting: string
@@ -3308,7 +3309,6 @@ export interface Translations {
     whereNone: string
     whereSearchRepos: string
     whereRefresh: string
-    whereGithub: string
     whereConnectGithub: string
     whereGithubAccess: string
     whereOnComputer: string
@@ -3321,6 +3321,9 @@ export interface Translations {
     runsCloudManage: string
     runsAddSsh: string
     runsOther: string
+    runsBranch: string
+    runsWorktree: string
+    runsBranchFailed: string
     slashCommands: string
     pathRefs: string
     dropToAttach: string

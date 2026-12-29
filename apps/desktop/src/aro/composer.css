@@ -295,7 +295,7 @@
 
 :root[data-aro-ui='true'] .aro-pick-check {
   flex-shrink: 0;
-  color: var(--aro-iris);
+  color: var(--aro-sky-fg);
 }
 
 :root[data-aro-ui='true'] .aro-pick-value {
@@ -327,6 +327,13 @@
 }
 
 :root[data-aro-ui='true'] .aro-pick-role {
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] .aro-pick-key {
+  min-width: 14px;
+  text-align: center;
   font-size: var(--aro-text-xs);
   color: var(--aro-ink-3);
 }
@@ -479,4 +486,20 @@
   letter-spacing: normal;
   color: var(--aro-ink-3);
 }
+:root[data-aro-ui='true'] .aro-where-switch {
+  display: inline-flex;
+  width: 28px;
+  height: 16px;
+  padding: 2px;
+  border-radius: var(--aro-radius-pill);
+  background: var(--aro-line-strong);
+}
+:root[data-aro-ui='true'] .aro-where-switch::before {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--aro-radius-pill);
+  background: var(--aro-switch-thumb);
+  content: '';
+}
+:root[data-aro-ui='true'] .aro-where-switch[data-on] { justify-content: flex-end; background: var(--aro-iris); }
 :root[data-aro-ui='true'] .aro-where-menu .aro-where-check { margin-inline-start: auto; color: var(--aro-sky-fg); }

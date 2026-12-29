@@ -659,6 +659,8 @@ import {
 import { relaunchWaiterScript, startRelaunchWaiter } from './updater/relaunch-waiter'
 import { preflightStateDb } from './updater/state-db-preflight'
 import { createStoreStrategy } from './updater/store-client'
+import { isInstallerApp } from './updater/windows-app'
+import { createWindowsAppStrategy } from './updater/windows-app-client'
 import { isExternalVenvHolder, isHermesOwnedVenvDaemon } from './venv-holder-select'
 import { fetchMarketplaceThemes, searchMarketplaceThemes } from './vscode-marketplace'
 import { createWakeIndicatorWindowController } from './wake-indicator-window'
@@ -4105,7 +4107,7 @@ function requireBundledPayload(mechanism: UpdaterStrategy['mechanism']): Payload
  * production path to the checkout arms.
  */
 function resolveCheckoutUpdateStrategy(): UpdaterStrategy {
-  return createCheckoutStrategy({
+  const checkout: UpdaterStrategy = createCheckoutStrategy({
     hermesHome: HERMES_HOME,
     isWindows: IS_WINDOWS,
     isMac: IS_MAC,
@@ -4179,6 +4181,18 @@ function resolveCheckoutUpdateStrategy(): UpdaterStrategy {
       isQuittingForHandoff = true
     },
     quit: () => app.quit()
+  })
+
+  if (!IS_WINDOWS || !IS_PACKAGED || !isInstallerApp(process.execPath)) {
+    return checkout
+  }
+
+  return createWindowsAppStrategy(checkout, {
+    beforeInstall: teardownBundledBackend,
+    builtAt: INSTALL_STAMP?.builtAt ?? null,
+    emitProgress: emitUpdateProgress,
+    log: rememberLog,
+    onInstallFailure: restoreBundledBackend
   })
 }
 

@@ -169,6 +169,8 @@ export function VersionHero({
 }): ReactElement {
   const { t } = useI18n()
   const u = t.updates
+  // A published app installs itself through "Update now" below, so there is nothing to download by hand.
+  const appRelease = useStore($updateStatus)?.latestTag
 
   return (
     <div className="flex flex-col items-center gap-3 pt-6 pb-2 text-center font-sans">
@@ -205,7 +207,7 @@ export function VersionHero({
                   <RefreshCw className="size-3" />
                   {u.bundleSwapPendingAction}
                 </Button>
-              ) : (
+              ) : appRelease ? null : (
                 <Button asChild className="mt-2" size="sm" variant="textStrong">
                   <a
                     href={INSTALLER_URL}

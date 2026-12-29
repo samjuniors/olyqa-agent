@@ -158,4 +158,5 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] { --ui-terminal-surface-background: var(--codex-canvas); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar { background: var(--codex-canvas); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar :is(.codex-changes-container, .codex-changes-subheader, .codex-changes-diff-viewport, .codex-changes-files-sidebar) { background: var(--codex-canvas); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-where-menu[role='menu'] { min-width: 288px; }
 :root[data-aro-ui='true'] .aro-where-menu .aro-where-list { max-height: 260px; overflow-y: auto; }

@@ -153,6 +153,19 @@ describe('AroModelMenuPanel', () => {
     expect(close).toHaveBeenCalled()
   })
 
+  it('picks a model by its number, but not while the full catalog is open', async () => {
+    inOpenMenu(<AroModelMenuPanel {...hostProps} />)
+
+    expect((await screen.findByText(modelDisplayParts('claude-opus-4-8').name)).closest('[role=menuitem]')?.textContent).toContain('2')
+    fireEvent.keyDown(document.body, { key: '2' })
+    await waitFor(() => expect(selectModelMock).toHaveBeenCalledTimes(1))
+    expect(selectModelMock).toHaveBeenCalledWith(expect.objectContaining({ model: 'claude-opus-4-8' }))
+
+    fireEvent.click(screen.getByText('More models'))
+    fireEvent.keyDown(document.body, { key: '3' })
+    expect(selectModelMock).toHaveBeenCalledTimes(1)
+  })
+
   it('opens the full catalog one step away and comes back', async () => {
     inOpenMenu(
       <AroModelMenuPanel {...hostProps}>

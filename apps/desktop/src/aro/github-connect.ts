@@ -2,6 +2,7 @@ import { atom } from 'nanostores'
 
 import { requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
 import { translateNow } from '@/i18n'
+import { Codecs, persistentAtom } from '@/lib/persisted'
 import { dismissNotification, notify, notifyError } from '@/store/notifications'
 
 type GithubAccount = Awaited<ReturnType<NonNullable<Window['hermesDesktop']['githubAccount']>>>
@@ -9,6 +10,15 @@ export type GithubRepos = Awaited<ReturnType<NonNullable<Window['hermesDesktop']
 
 /** The signed-in account's GitHub repositories, kept for the run; null until the picker first asks. */
 export const $githubRepos = atom<GithubRepos | null>(null)
+
+/** True once the user connected GitHub in OLYQA. The GitHub CLI may already be signed in on this computer; that is not consent to list its repositories. */
+export const $githubLinked = persistentAtom('aro.githubLinked', false, Codecs.bool)
+
+/** Forget the account in OLYQA. The GitHub CLI stays signed in for the user's other tools. */
+export function disconnectGithub(): void {
+  $githubLinked.set(false)
+  $githubRepos.set(null)
+}
 
 /** The GitHub account on this computer; null until asked. */
 export const $githubAccount = atom<GithubAccount | null>(null)
@@ -64,11 +74,9 @@ export async function connectGithub(): Promise<void> {
       return
     }
 
-    if (!$githubAccount.get()?.login) {
-      await browserSignIn()
-      await refreshGithubAccount()
-    }
-
+    await browserSignIn()
+    await refreshGithubAccount()
+    $githubLinked.set(true)
     $githubRepos.set(null)
     dismissNotification(GITHUB_TOAST_ID)
     notify({ kind: 'success', message: copy('connected', $githubAccount.get()?.login ?? '') })

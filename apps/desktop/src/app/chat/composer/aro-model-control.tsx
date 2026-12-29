@@ -87,7 +87,7 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
       </DropdownMenuTrigger>
       <ModelPickerContent
         align="end"
-        className="aro-pick-pop w-[min(340px,calc(100vw-16px))] max-w-[calc(100vw-16px)] p-0"
+        className="aro-pick-pop w-auto max-w-[calc(100vw-16px)] p-0"
         side="bottom"
         sideOffset={6}
       >

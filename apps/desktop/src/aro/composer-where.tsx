@@ -3,9 +3,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { useInRouterContext, useNavigate } from 'react-router'
 
 import { useLocalDeviceSwitch } from '@/app/chat/sidebar/local-device-switch'
+import { filterToSessionBearingProjects } from '@/app/chat/sidebar/project-filter'
 import { SETTINGS_ROUTE } from '@/app/routes'
 import { $openingCloud, startCloudTask } from '@/aro/cloud-task'
-import { $githubRepos, connectGithub, type GithubRepos } from '@/aro/github-connect'
+import { $githubLinked, $githubRepos, connectGithub, type GithubRepos } from '@/aro/github-connect'
 import {
   IconBook,
   IconBranch,
@@ -14,6 +15,7 @@ import {
   IconExternal,
   IconFolder,
   IconFolderOpen,
+  IconGit,
   IconLaptop,
   IconPlus,
   IconRefresh,
@@ -32,14 +34,24 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import type { HermesGitBranch } from '@/global'
 import { useI18n } from '@/i18n'
 import { sortConnectionsForDisplay } from '@/lib/connection-display'
 import { isDesktopFsRemoteMode } from '@/lib/desktop-fs'
 import { samePath } from '@/lib/same-path'
+import { refreshRepoStatus, registerRepoStatusCwd, repoStatusForCwd, repoWorktreesForCwd } from '@/store/coding-status'
 import { $newConnectionKind } from '@/store/connection-registry-state'
 import { $activeConnectionId, $connectionsRegistry, selectConnection } from '@/store/connections'
 import { notifyError } from '@/store/notifications'
-import { $projects, $projectTree, openProjectCreate, pickProjectFolder } from '@/store/projects'
+import {
+  $projects,
+  $projectTree,
+  listRepoBranches,
+  openProjectCreate,
+  pickProjectFolder,
+  startWorkInRepo,
+  switchBranchInRepo
+} from '@/store/projects'
 
 interface Place {
   git: boolean
@@ -51,7 +63,10 @@ interface Place {
 const RECENT = 5
 const leaf = (path: string) => path.replace(/[/\\]+$/, '').split(/[/\\]/).pop() || path
 
-/** Every folder OLYQA knows: projects you made and Git repos it found, newest first. */
+/** A task that already started: its folder and branch are fixed. */
+const isLive = (sessionId?: null | string) => Boolean(sessionId && !sessionId.startsWith('draft_'))
+
+/** Folders you opened or worked in, newest first. Repos a disk scan merely found are not your choice, so they stay out. */
 function usePlaces(): Place[] {
   const tree = useStore($projectTree)
   const projects = useStore($projects)
@@ -65,7 +80,7 @@ function usePlaces(): Place[] {
       }
     }
 
-    for (const node of tree) {
+    for (const node of filterToSessionBearingProjects(tree)) {
       if (!node.archived && !node.isNoProject && node.path) {
         add({ git: Boolean(node.isAuto || node.repos.length), label: node.label, last: node.lastActive ?? 0, path: node.path })
       }
@@ -99,7 +114,9 @@ function RepositoriesMenu({
 }) {
   const { t } = useI18n()
   const c = t.aroComposer
-  const github = useStore($githubRepos)
+  const linked = useStore($githubLinked)
+  const listed = useStore($githubRepos)
+  const github = linked ? listed : { ready: false, repos: [] }
   const [query, setQuery] = useState('')
   const [failed, setFailed] = useState(false)
   // Tasks on another machine need the repo there; a copy made here would be out of their reach.
@@ -117,14 +134,17 @@ function RepositoriesMenu({
   }
 
   useEffect(() => {
-    if (!$githubRepos.get()?.ready) {
+    if (linked && !$githubRepos.get()?.ready) {
       load()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ask once per open
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ask once per open, and again once connected
+  }, [linked])
 
   const q = query.trim().toLowerCase()
   const remote = github?.repos.filter(r => r.name.toLowerCase().includes(q)) ?? []
+  const short = (name: string) => name.split('/').pop() ?? name
+  // The bare name, unless two owners share it.
+  const repoLabel = (name: string) => ((github?.repos.filter(r => short(r.name) === short(name)).length ?? 0) > 1 ? name : short(name))
 
   // OLYQA's own copy of a listed GitHub repository is that repository, not a second one.
   const mine = local.filter(
@@ -135,16 +155,14 @@ function RepositoriesMenu({
     <DropdownMenuSubContent className="aro-where-menu">
       <DropdownMenuSearch aria-label={c.whereSearchRepos} onValueChange={setQuery} placeholder={c.whereSearchRepos} value={query} />
       <div className="aro-where-list">
-        {listGithub && <DropdownMenuLabel className="aro-where-head">{c.whereGithub}</DropdownMenuLabel>}
         {remote.map(repo => (
-          <DropdownMenuItem className="aro-where-row" key={repo.name} onSelect={() => onGithub(repo)}>
-            <IconBook size={15} />
-            <span className="min-w-0 flex-1 truncate">{repo.name}</span>
+          <DropdownMenuItem className="aro-where-row" key={repo.name} onSelect={() => onGithub(repo)} title={repo.name}>
+            <span className="min-w-0 flex-1 truncate">{repoLabel(repo.name)}</span>
           </DropdownMenuItem>
         ))}
         {listGithub && !github && !failed && <DropdownMenuItem className="aro-where-row" disabled>{c.whereLoading}</DropdownMenuItem>}
         {listGithub && github?.ready && !remote.length && <DropdownMenuItem className="aro-where-row" disabled>{c.whereNone}</DropdownMenuItem>}
-        {github && !github.ready && (
+        {listGithub && github && !github.ready && (
           <DropdownMenuItem
             className="aro-where-row"
             onSelect={() => void connectGithub()}
@@ -157,7 +175,7 @@ function RepositoriesMenu({
         {row && mine.map(row)}
       </div>
       <DropdownMenuSeparator />
-      {listGithub && (
+      {listGithub && linked && (
         <DropdownMenuItem
           className="aro-where-row"
           onSelect={event => {
@@ -204,7 +222,7 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [opening, setOpening] = useState('')
-  const live = Boolean(sessionId && !sessionId.startsWith('draft_'))
+  const live = isLive(sessionId)
   const folder = live ? cwd?.trim() || '' : draftFolder
   // A task on its own branch runs in a worktree inside the repo; name the repo, the branch has its own chip.
   const home = folder.replace(/[/\\]\.worktrees[/\\][^/\\]+[/\\]?$/, '')
@@ -331,11 +349,120 @@ const isCodespace = (c?: { host?: string; label?: string }) => Boolean(c?.host?.
 const KIND_ICON = { cloud: IconCloud, local: IconLaptop, remote: IconCloud, ssh: IconTerminal } as const
 
 /** "Runs on": this computer, or a saved remote / SSH / cloud OLYQA. */
-export function AroRunsOn({ disabled }: { disabled: boolean }) {
-  return useInRouterContext() ? <RunsOnMenu disabled={disabled} /> : null
+export function AroRunsOn({ disabled, sessionId }: { disabled: boolean; sessionId?: null | string }) {
+  return useInRouterContext() ? <RunsOnMenu disabled={disabled} live={isLive(sessionId)} /> : null
 }
 
-function RunsOnMenu({ disabled }: { disabled: boolean }) {
+/** Branch and Worktree for the next task. Nothing outside a Git repository. */
+function BranchRows({ folder }: { folder: string }) {
+  const { t } = useI18n()
+  const c = t.aroComposer
+  const status = useStore(repoStatusForCwd(folder))
+  const worktrees = useStore(repoWorktreesForCwd(folder))
+  const [branches, setBranches] = useState<HermesGitBranch[] | null>(null)
+  const [query, setQuery] = useState('')
+  const [busy, setBusy] = useState(false)
+  const main = worktrees.find(w => w.isMain)?.path || folder
+  const inWorktree = !samePath(main, folder)
+
+  useEffect(() => registerRepoStatusCwd(folder), [folder])
+
+  if (!status?.branch) {
+    return null
+  }
+
+  const run = (change: () => Promise<void>) => {
+    setBusy(true)
+    void change()
+      .catch(error => notifyError(error, c.runsBranchFailed))
+      .finally(() => setBusy(false))
+  }
+
+  const checkout = (branch: HermesGitBranch) =>
+    run(async () => {
+      // Git allows a branch in one folder only: work where it already is.
+      if (branch.worktreePath) {
+        await startTaskInFolder(main, branch.worktreePath)
+      } else {
+        await switchBranchInRepo(folder, branch.name)
+        await refreshRepoStatus(folder)
+      }
+    })
+
+  const toggleWorktree = () =>
+    run(async () => {
+      if (inWorktree) {
+        return startTaskInFolder(main)
+      }
+
+      const name = `task-${Date.now().toString(36)}`
+      const tree = await startWorkInRepo(main, { base: status.branch ?? undefined, branch: `olyqa-${name}`, name })
+
+      if (tree) {
+        await startTaskInFolder(main, tree.path)
+      }
+    })
+
+  const q = query.trim().toLowerCase()
+  const found = branches?.filter(b => b.name.toLowerCase().includes(q))
+
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <DropdownMenuSub
+        onOpenChange={open => {
+          if (open) {
+            setQuery('')
+            listRepoBranches(folder).then(setBranches, error => {
+              setBranches([])
+              notifyError(error, c.runsBranchFailed)
+            })
+          }
+        }}
+      >
+        <DropdownMenuSubTrigger className="aro-where-row">
+          <IconGit size={15} />
+          <span className="flex-1">{c.runsBranch}</span>
+          <span className="max-w-[9rem] truncate text-aro-ink-3">{status.branch}</span>
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className="aro-where-menu">
+          <DropdownMenuSearch onValueChange={setQuery} placeholder={c.whereSearch} value={query} />
+          <div className="aro-where-list">
+            {found?.map(branch => (
+              <DropdownMenuItem
+                className="aro-where-row"
+                disabled={busy}
+                key={branch.name}
+                onSelect={() => branch.name !== status.branch && checkout(branch)}
+                title={branch.name}
+              >
+                <span className="min-w-0 flex-1 truncate">{branch.name}</span>
+                {branch.name === status.branch ? <IconCheck className="aro-where-check" size={14} /> : null}
+              </DropdownMenuItem>
+            ))}
+            {!found?.length && <DropdownMenuItem className="aro-where-row" disabled>{found ? c.whereNone : c.whereLoading}</DropdownMenuItem>}
+          </div>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+      <DropdownMenuItem
+        aria-checked={inWorktree}
+        className="aro-where-row"
+        disabled={busy}
+        onSelect={event => {
+          event.preventDefault()
+          toggleWorktree()
+        }}
+        role="menuitemcheckbox"
+      >
+        <IconBranch size={15} />
+        <span className="flex-1">{c.runsWorktree}</span>
+        <span aria-hidden="true" className="aro-where-switch" data-on={inWorktree ? '' : undefined} />
+      </DropdownMenuItem>
+    </>
+  )
+}
+
+function RunsOnMenu({ disabled, live }: { disabled: boolean; live: boolean }) {
   const { t } = useI18n()
   const navigate = useNavigate()
   const registry = useStore($connectionsRegistry)
@@ -345,6 +472,7 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
   const active = connections.find(c => c.id === activeId)
   const kind = active?.kind ?? 'local'
   const opening = useStore($openingCloud)
+  const folder = useStore($newTaskFolder)
   const Glyph = opening || isCodespace(active) ? IconCloud : (KIND_ICON[kind] ?? IconLaptop)
   const kindLabel = opening ? t.aroComposer.whereOpening(opening) : kind === 'local' ? t.settings.connections.kindLocal : active?.label || t.settings.connections.kindRemote
   const manage = () => navigate(`${SETTINGS_ROUTE}?tab=gateway&page=devices`)
@@ -417,6 +545,7 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
             <IconTerminal size={15} />
             <span>{t.aroComposer.runsOther}</span>
           </DropdownMenuItem>
+          {!live && folder ? <BranchRows folder={folder} /> : null}
         </DropdownMenuContent>
       </DropdownMenu>
       {dialog}

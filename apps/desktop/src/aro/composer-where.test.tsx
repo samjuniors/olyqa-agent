@@ -7,7 +7,7 @@ import { $notifications } from '@/store/notifications'
 import { $connection } from '@/store/session'
 
 import { AroProjectPicker, AroRunsOn } from './composer-where'
-import { $githubAccount, $githubRepos } from './github-connect'
+import { $githubAccount, $githubLinked, $githubRepos } from './github-connect'
 
 const startTaskInFolder = vi.hoisted(() => vi.fn(async () => undefined))
 const selectConnection = vi.hoisted(() => vi.fn())
@@ -21,6 +21,7 @@ vi.mock('@/aro/new-task-folder', async original => ({ ...(await original<object>
 afterEach(() => {
   cleanup()
   $newConnectionKind.set(null)
+  $githubLinked.set(false)
   delete (window as { hermesDesktop?: unknown }).hermesDesktop
 })
 
@@ -39,18 +40,20 @@ it('starts a GitHub repository on its own branch, without asking for a folder', 
     githubRepos: async () => ({ ready: true, repos: [{ name: 'me/app', url: 'https://github.com/me/app.git' }] }),
     openGithubRepo
   }
+  $githubLinked.set(true)
 
   render(<AroProjectPicker disabled={false} />)
   await openRepositories()
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'me/app' }))
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'app' }))
 
   await waitFor(() => expect(startTaskInFolder).toHaveBeenCalledWith('/r/me/app', '/r/me/app/.worktrees/task-1'))
   expect(openGithubRepo).toHaveBeenCalledWith('https://github.com/me/app.git')
   expect(cloneRepository).not.toHaveBeenCalled()
 })
 
-it('Connect GitHub signs in with a one-time code', async () => {
-  let login: null | string = null
+it('a new user sees no repositories, even with the GitHub CLI signed in, until they connect with a one-time code', async () => {
+  let login = 'someone'
+  const githubRepos = vi.fn(async () => ({ ready: true, repos: [{ name: 'someone/private', url: 'https://github.com/someone/private.git' }] }))
 
   const openExternal = vi.fn()
 
@@ -61,14 +64,16 @@ it('Connect GitHub signs in with a one-time code', async () => {
       expect($notifications.get()[0]?.message).toContain('AB12-CD34')
       login = 'me'
     },
-    githubRepos: async () => ({ ready: false, repos: [] }),
+    githubRepos,
     openExternal
   }
 
   $githubRepos.set(null)
   render(<AroProjectPicker disabled={false} />)
   await openRepositories()
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Connect GitHub' }))
+  const connect = await screen.findByRole('menuitem', { name: 'Connect GitHub' })
+  expect(githubRepos).not.toHaveBeenCalled()
+  fireEvent.click(connect)
 
   await waitFor(() => expect($githubAccount.get()?.login).toBe('me'))
   expect(openExternal).toHaveBeenCalledWith('https://github.com/login/device')
@@ -98,6 +103,7 @@ it('Cloud asks GitHub once for the codespace permission, then starts the task th
   selectConnection.mockImplementation(async (connectionId: string) => {
     $connection.set({ connectionId, mode: 'remote' } as never)
   })
+  $githubLinked.set(true)
   $githubRepos.set({ ready: true, repos: [{ name: 'me/app', url: 'https://github.com/me/app.git' }] })
   ;(window as { hermesDesktop?: unknown }).hermesDesktop = {
     githubLogin,
@@ -113,8 +119,8 @@ it('Cloud asks GitHub once for the codespace permission, then starts the task th
     </MemoryRouter>
   )
   fireEvent.keyDown(document.querySelector('[data-aro-runs-on]')!, { key: 'Enter' })
-  fireEvent.keyDown(await screen.findByRole('menuitem', { name: 'Cloud (GitHub Codespaces)' }), { key: 'ArrowRight' })
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'me/app' }))
+  fireEvent.keyDown(await screen.findByRole('menuitem', { name: 'Cloud' }), { key: 'ArrowRight' })
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'app' }))
 
   await waitFor(() => expect(startTaskInFolder).toHaveBeenLastCalledWith('/workspaces/app', '/workspaces/app/.worktrees/task-1'))
   expect(githubLogin).toHaveBeenCalledExactlyOnceWith(true)

@@ -1768,8 +1768,8 @@ export function ChatBar({
             // Under the card, like Claude: where OLYQA works on the left, model and effort on the right.
             <div className="aro-chiprow" data-slot="composer-rail">
               <AroProjectPicker cwd={cwd} disabled={inputDisabled} sessionId={sessionId} />
-              <AroRunsOn disabled={inputDisabled} />
-              {cwd ? (
+              <AroRunsOn disabled={inputDisabled} sessionId={sessionId} />
+              {cwd && sessionId && !sessionId.startsWith('draft_') ? (
                 <EnvPill
                   branchOnly
                   cwd={cwd}
