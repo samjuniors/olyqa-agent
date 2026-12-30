@@ -2,7 +2,7 @@
 
 import sys
 
-__release_date__ = "2026.12.29"
+__release_date__ = "2026.12.30"
 # Declared for type checkers and the old-updater surface audit; served lazily by __getattr__.
 __version__: str
 

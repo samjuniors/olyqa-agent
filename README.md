@@ -6,21 +6,22 @@
 </p>
 
 <p align="center">
-  <strong>A local-first AI coding agent for your terminal and Windows desktop. Bring any model.</strong>
+  <strong>Your coding agent. Your models. Your machine.</strong>
 </p>
 
 <p align="center">
   <a href="https://github.com/samjuniors/OLYQA/actions/workflows/ci.yaml"><img alt="CI" src="https://github.com/samjuniors/OLYQA/actions/workflows/ci.yaml/badge.svg?branch=OLYQA"></a>
+  <a href="https://github.com/samjuniors/OLYQA/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/samjuniors/OLYQA"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg">
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> ·
+  <a href="https://samjuniors.com/products/olyqa">Website</a> ·
+  <a href="#download">Download</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#why-olyqa">Why OLYQA</a> ·
-  <a href="#power-users">Power users</a> ·
   <a href="#safety">Safety</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="docs/user/SUPPORT.md">Support</a>
@@ -28,7 +29,7 @@
 
 ---
 
-OLYQA is a software-development agent that works in your repository. You describe a task in plain language, and OLYQA reads the code, edits files, runs commands and tests, and shows you what it changed. It runs on your machine, keeps its data on your machine, and works with the model provider you choose.
+OLYQA is an open-source AI coding agent that works in your repository, from the terminal or a desktop app. You describe a task in plain language. OLYQA reads the code, edits files, runs commands and tests, and shows you what it changed. It works with the cloud provider you choose or a local model, and asks before it runs a risky command.
 
 ```text
 $ cd my-project
@@ -36,26 +37,24 @@ $ olyqa
 > The signup form accepts empty emails. Find the bug, fix it, and add a test.
 ```
 
-> The desktop app for Windows, and a Linux preview, are on the [Releases page](https://github.com/samjuniors/OLYQA/releases) (see [Desktop app](#desktop-app)). The CLI and terminal UI (`olyqa`, `olyqa --tui`) install from this repository. This is early software, so expect rough edges, and please [report them](https://github.com/samjuniors/OLYQA/issues).
+## Download
+
+| | Windows 10 and 11 | macOS | Linux |
+| --- | --- | --- | --- |
+| **Desktop app** | [Installer (`.exe`)](https://github.com/samjuniors/OLYQA/releases/latest) | Not released | [Preview (AppImage)](https://github.com/samjuniors/OLYQA/releases/latest) |
+| **Command line and terminal UI** | [Install](#windows-powershell) | [Install](#macos-and-linux) | [Install](#macos-and-linux) |
+
+The desktop downloads are not code-signed yet, so Windows shows a warning: see [Desktop app](#desktop-app). OLYQA is early software, so expect rough edges and check the [known issues](docs/user/KNOWN-ISSUES.md). Please [report problems](https://github.com/samjuniors/OLYQA/issues).
 
 ## Why OLYQA
 
-- **Use any model, with your own account.** OLYQA has built-in support for Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, OpenRouter, Amazon Bedrock, Google Vertex, Azure AI Foundry and about 30 other providers. It also works with local models through any OpenAI-compatible server, such as Ollama, LM Studio, vLLM or llama.cpp. You can switch models at any time, set a **fallback chain** for when a provider fails, and pool several keys for one provider.
-- **Local-first and private by default.** Sessions, memory and settings stay on your computer. OLYQA sends no telemetry by default, and it talks only to the model and services you configure.
+- **Choose your model, with your own account.** OLYQA has built-in support for Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, OpenRouter, Amazon Bedrock, Google Vertex, Azure AI Foundry and about 30 other providers. It also works with local models through any OpenAI-compatible server, such as Ollama, LM Studio, vLLM or llama.cpp. You can switch models at any time, set a **fallback chain** for when a provider fails, and pool several keys for one provider.
+- **Local-first and private by default.** Sessions, memory and settings stay on your computer, and OLYQA sends no telemetry by default. Your prompts and the files the agent reads go to the model provider you choose; with a local model they stay on your machine. See [Privacy](docs/user/PRIVACY.md).
 - **You stay in control.** OLYQA asks before it runs a risky command, and **Plan mode** lets it explore and write a plan without changing anything. File edits are checkpointed so you can roll back, and you can run an agent in an isolated **git worktree** (`olyqa -w`) so parallel tasks don't collide. When the agent reads a common credentials file, the secrets in it are masked.
 - **Fits the setup you already have.** OLYQA reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`olyqa acp`) for editors that support it. If you already use another supported coding agent, `olyqa import-agent` can bring over its supported instructions, permission allowlists, MCP servers and skills. It never imports credentials.
 - **Built for scripts and CI.** `olyqa -z "task"` runs one task and prints only the answer. `--usage-file` writes a JSON report of tokens and estimated cost, even when the run fails.
 - **Extensible.** Add skills (reusable instructions and scripts), plugins, shell hooks and scheduled jobs.
 - **Open source.** MIT licensed. Read the code, change it, run it anywhere.
-
-## Supported platforms
-
-| App | Windows 10 and 11 | macOS | Linux |
-| --- | --- | --- | --- |
-| Command line and terminal UI (`olyqa`, `olyqa --tui`) | Yes | Yes | Yes |
-| Desktop app | Yes (installer not code-signed yet) | Not released | Preview (unsigned AppImage) |
-
-A web app and mobile apps are planned for later. Releases use free tooling only, so there are no paid Apple or Windows signing certificates yet.
 
 ## Install
 
@@ -211,6 +210,8 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Download the installer from the [Releases page](https://github.com/samjuniors/OLYQA/releases).
 
 The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open it. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\olyqa`, the same folder the `olyqa` command uses, and are kept when you update.
+
+From 1.0.4 on, **Update now** in the app updates it in place. To move from 1.0.1, run the new installer once.
 
 To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 

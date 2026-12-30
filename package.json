@@ -1,6 +1,6 @@
 {
   "name": "aro-workspace",
-  "version": "1.0.0",
+  "version": "0.0.0",
   "description": "OLYQA development workspace for the native desktop and extensible AI agent runtime.",
   "private": true,
   "workspaces": [

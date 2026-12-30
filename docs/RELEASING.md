@@ -8,9 +8,14 @@ OLYQA uses free tooling only: there is no paid Apple developer account and no Wi
 
 - **Command line and terminal UI:** Windows, macOS and Linux, installed from source with `install.ps1` / `install.sh`.
 - **Desktop app:** Windows, as an unsigned installer built with `scripts/ci/aro_beta_release_pack.mjs --allow-unsigned`; Linux, as an unsigned preview AppImage that `.github/workflows/linux-desktop-preview.yml` builds, launch-checks and attaches when a release is published. If that run fails, start the workflow by hand with the tag to build and attach it. macOS desktop builds work from source but are not released.
+- **Microsoft Store:** not published yet. CI builds the package; see [Publish OLYQA in the Microsoft Store](MICROSOFT_STORE.md).
 - **Web and mobile:** planned for later. The web dashboard code stays in the repository but is not released.
 
 The inherited CI release pipelines (`stable-release.yml`, `canary-release.yml`, `stable-release-publication.yml`, `desktop-bundled-release.yml`, `bootstrap-installer-build.yml`) are not used. They need Apple signing, Microsoft Store and R2 storage secrets that OLYQA does not have, and they only run when started by hand. Their code is kept for later rather than deleted.
+
+## Version numbers
+
+The release tag is the only version. `olyqa --version`, the desktop app, the installers and the Store build all read it. The `package.json` files of the workspace (root, `apps`, `ui-tui`, `web`) and both `pyproject.toml` files stay at `0.0.0` on purpose: do not edit them for a release. The Store's own package number comes from the build time.
 
 ## Release requirements
 
@@ -36,6 +41,10 @@ Before creating a release:
 6. Run security, dependency, typecheck, unit, desktop UI, installer, and updater regression checks appropriate to the changes. Record links to CI and native evidence.
 7. Prepare accurate release notes, known issues, support links, and rollback instructions. Review third-party license and attribution obligations.
 8. Obtain explicit founder go/no-go before publishing a GitHub Release or its assets. A separately approved source tag may exist before the build; it is not a binary release. Do not replace a published tag or its assets. Re-check names, digests, and update metadata after upload.
+
+## Microsoft Store package
+
+The **Windows Standalone Installer** workflow builds the Store package from a release tag. It never submits anything. Account setup, listing text and submission steps are in [Publish OLYQA in the Microsoft Store](MICROSOFT_STORE.md).
 
 ## Automated asset-name guard
 

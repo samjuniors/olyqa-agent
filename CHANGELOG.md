@@ -4,12 +4,12 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
-- The engine's own code uses the `aro_*` module names. Add-ons that import the old `hermes_*` names keep working.
+## [1.0.4] — 2026-12-30
 
-## [1.0.3] — 2026-12-29
+See the [1.0.4 release notes](docs/releases/v1.0.4.md). 1.0.2 and 1.0.3 were tagged but not released; their changes are included here.
 
-See the [1.0.3 release notes](docs/releases/v1.0.3.md). 1.0.2 was tagged but not released, because of the installer problems fixed here.
-
+- Fixed a Windows app update starting a messaging gateway you never turned on, and leaving it running after OLYQA was closed.
+- The engine's own code uses the `aro_*` module names. Add-ons that import the old `hermes_*` names keep working inside OLYQA. A separate script that imports a removed name, such as `hermes_state_wal`, must use the `aro_*` name or import `hermes_state` first.
 - Fixed the Windows installer refusing a first install with "Choose a new or empty folder for OLYQA".
 - Fixed the Windows installer showing an old, broken progress page and then waiting on it forever after it had finished.
 - The Windows installer has one consistent look on every screen, can be dragged, and is readable in dark mode.

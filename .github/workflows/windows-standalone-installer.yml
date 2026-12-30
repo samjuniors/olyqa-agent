@@ -23,6 +23,11 @@ name: Windows Standalone Installer
 on:
   workflow_dispatch:
     inputs:
+      tag:
+        description: 'Pushed release tag to package (for example v1.0.4). Empty builds a 0.0.0 preview.'
+        required: false
+        type: string
+        default: ''
       chromium:
         description: 'Bundle Chromium for the browser tool (false: it downloads on first use)'
         required: false
@@ -40,12 +45,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-standalone-installer-${{ github.ref }}
+  group: windows-standalone-installer-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 env:
-  HERMES_PAYLOAD_TAG: v0.0.0
-  HERMES_PAYLOAD_VERSION: 0.0.0
+  HERMES_PAYLOAD_TAG: ${{ inputs.tag || 'v0.0.0' }}
   ARO_RELEASE_REPOSITORY: samjuniors/OLYQA
   # Partner Center > Product identity. Unset, the MSIX carries placeholders and
   # is a test build only: the Store refuses an identity it did not issue.
@@ -67,6 +71,18 @@ jobs:
       OLYQA_BUNDLE_SKIP: ${{ matrix.chromium && 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,ffmpeg,cua-driver,gh' || 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,chromium,ffmpeg,cua-driver,gh' }}
       OLYQA_BUNDLE_SKIP_EXTRAS: 'voice,stt-whisper,audio-io,piper,wake,wake-openwakeword,wake-sherpa,wake-porcupine,google-meet,mem0,bedrock,feishu,google-chat,trace-upload'
     steps:
+      - name: Read the version from the tag
+        shell: bash
+        run: |
+          if [[ ! "$HERMES_PAYLOAD_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a stable tag like v1.0.4, got '$HERMES_PAYLOAD_TAG'"
+            exit 1
+          fi
+          echo "HERMES_PAYLOAD_VERSION=${HERMES_PAYLOAD_TAG#v}" >> "$GITHUB_ENV"
+          if [[ -z "$OLYQA_STORE_IDENTITY_NAME" || -z "$OLYQA_STORE_PUBLISHER" || -z "$OLYQA_STORE_PUBLISHER_DISPLAY_NAME" ]]; then
+            echo "::warning::The OLYQA_STORE_* variables are not all set, so the Store refuses this MSIX. See docs/RELEASING.md."
+          fi
+
       - name: Keep Defender off the build folders
         shell: powershell
         run: |
@@ -76,6 +92,7 @@ jobs:
 
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || '' }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -92,7 +109,10 @@ jobs:
         shell: bash
         env:
           PYTHONUTF8: '1'
-        run: npm run payload --workspace apps/desktop
+        # The build stamps record GITHUB_SHA, which names the dispatched branch, not the tag.
+        run: |
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          npm run payload --workspace apps/desktop
 
       - name: Build the standalone NSIS installer
         shell: bash
@@ -101,21 +121,22 @@ jobs:
           OLYQA_BUNDLED_UPDATES: external
           ARO_STABLE_NSIS_ONLY: '1'
         run: |
+          export GITHUB_SHA="$(git rev-parse HEAD)"
           npm run build --workspace apps/desktop
           npm run builder --workspace apps/desktop -- --win nsis --x64 \
-            -c.extraMetadata.version=0.0.0 -c.directories.output=build/standalone
+            -c.extraMetadata.version="$HERMES_PAYLOAD_VERSION" -c.directories.output=build/standalone
 
       - name: Build the Microsoft Store MSIX
         shell: bash
         env:
           HERMES_DESKTOP_VARIANT: store
         run: |
-          # The Store package version comes from the release time; a preview has
-          # no tag, so it uses the commit time.
-          export HERMES_RELEASE_EPOCH="$(git log -1 --format=%ct)"
+          export GITHUB_SHA="$(git rev-parse HEAD)"
+          # The Store wants a year.hour.second.0 version that rises with every upload: use the build time.
+          export HERMES_RELEASE_EPOCH="$(date +%s)"
           npm run build --workspace apps/desktop
           npm run builder --workspace apps/desktop -- --win msix --x64 \
-            -c.extraMetadata.version=0.0.0 -c.directories.output=build/store
+            -c.extraMetadata.version="$HERMES_PAYLOAD_VERSION" -c.directories.output=build/store
 
       - name: Report sizes
         shell: bash
