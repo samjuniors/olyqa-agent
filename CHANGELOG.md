@@ -4,6 +4,8 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
+- The engine's own code uses the `aro_*` module names. Add-ons that import the old `hermes_*` names keep working.
+
 ## [1.0.3] — 2026-12-29
 
 See the [1.0.3 release notes](docs/releases/v1.0.3.md). 1.0.2 was tagged but not released, because of the installer problems fixed here.

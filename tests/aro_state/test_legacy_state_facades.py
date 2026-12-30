@@ -1,11 +1,8 @@
-"""Every ``hermes_state_*`` module name resolves outside pytest.
+"""Pre-OLYQA ``hermes_*`` root module names keep resolving for add-ons, outside pytest.
 
-The OLYQA rebrand moved the state modules to ``aro_state_*`` and deleted the
-``hermes_state_*`` files, but production code still imports the old names.
-``tests/conftest.py`` redirects those names with a meta-path finder, so the
-suite stayed green while ``olyqa``, the gateway and the CI pre-check failed with
-``ModuleNotFoundError``. These checks run in a fresh interpreter, outside that
-finder, so a missing facade fails here.
+First-party code imports ``aro_*``. The old names are served by the finder in
+``aro_constants``; ``tests/conftest.py`` installs one of its own, so these checks run
+in a fresh interpreter where a name nobody serves fails.
 """
 
 from __future__ import annotations
@@ -33,13 +30,6 @@ def _python_files():
                 yield Path(dirpath, name)
 
 
-def test_every_aro_state_module_has_a_hermes_state_facade():
-    canonical = sorted(n for n in _root_modules() if n.startswith("aro_state_"))
-    assert canonical, "no aro_state_* modules found at the repo root"
-    missing = [n for n in canonical if not (ROOT / f"hermes_state_{n[len('aro_state_'):]}.py").is_file()]
-    assert not missing, f"add hermes_state_* facades for: {missing}"
-
-
 def test_state_module_imports_resolve_to_files():
     roots = _root_modules()
     broken: list[str] = []
@@ -55,16 +45,16 @@ def test_state_module_imports_resolve_to_files():
     assert not broken, "imports of state modules that do not exist:\n" + "\n".join(broken)
 
 
-def test_facades_alias_the_canonical_modules_in_a_fresh_interpreter():
-    # A subprocess, so the conftest meta-path redirect cannot mask a missing facade.
+def test_old_names_alias_the_canonical_modules_in_a_fresh_interpreter():
+    # hermes_bootstrap is the first import of every installed launcher and of the desktop's probe.
     code = (
         "import importlib, pathlib, sys\n"
-        "root = pathlib.Path(sys.argv[1])\n"
+        "import hermes_bootstrap\n"
         "bad = []\n"
-        "for p in sorted(root.glob('hermes_state_*.py')):\n"
-        "    legacy = importlib.import_module(p.stem)\n"
-        "    canonical = importlib.import_module('aro_state_' + p.stem[len('hermes_state_'):])\n"
-        "    if legacy is not canonical: bad.append(p.stem)\n"
+        "for p in sorted(pathlib.Path(sys.argv[1]).glob('aro_*.py')):\n"
+        "    if p.stem == 'aro_migration': continue\n"  # new in OLYQA: never had an old name
+        "    legacy = importlib.import_module('hermes_' + p.stem[len('aro_'):])\n"
+        "    if legacy is not importlib.import_module(p.stem): bad.append(p.stem)\n"
         "sys.exit('not aliased: ' + ', '.join(bad) if bad else 0)\n"
     )
     result = subprocess.run(

@@ -1,6 +1,6 @@
 """Post-update maintenance for ``olyqa update``: pre-update backup snapshot, state-db verify/restore, curator/FTS notices, FHS path guard, completion summary.
 
-Split out of ``update_cmd.py``, which re-imports every name so ``hermes_cli.update_cmd.<name>``
+Split out of ``update_cmd.py``, which re-imports every name so ``aro_cli.update_cmd.<name>``
 still resolves/monkeypatches. Origin helpers are imported lazily per function (no cycle;
 test patches on ``update_cmd`` stay effective).
 """
@@ -132,8 +132,8 @@ def _print_fts_optimize_available_notice() -> None:
         return
 
     try:
-        from hermes_constants import get_hermes_home
-        from hermes_state import SessionDB
+        from aro_constants import get_hermes_home
+        from aro_state import SessionDB
     except Exception:
         return
     db_path = get_hermes_home() / "state.db"
@@ -291,7 +291,7 @@ def _refresh_dashboard_after_update(*, already_restarted_units: set[str] | None 
     See #83595.
     """
     from aro_cli.update_cmd import _m, _record_update_step
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     try:
         stop_result = _m()._kill_stale_dashboard_processes(
@@ -765,7 +765,7 @@ def _run_full_backup() -> None:
     from aro_cli.sizefmt import format_bytes
     # display_hermes_home so the user sees ~/.hermes/...
     try:
-        from hermes_constants import get_hermes_home, display_hermes_home
+        from aro_constants import get_hermes_home, display_hermes_home
         display_path = f"{display_hermes_home()}/{out_path.relative_to(get_hermes_home())}"
     except Exception:
         display_path = str(out_path)

@@ -16,10 +16,10 @@ from pathlib import Path
 
 import pytest
 
-import aro_state_dbfile as hermes_state_dbfile
-import aro_state_readpool as hermes_state_readpool
-import aro_state_wal as hermes_state_wal
-from hermes_state import (
+import aro_state_dbfile as aro_state_dbfile
+import aro_state_readpool as aro_state_readpool
+import aro_state_wal as aro_state_wal
+from aro_state import (
     DeletedWalGenerationError, SessionDB, StateDbReplacedError, _close_time_checkpoint_configurable,
     classify_persistence_error, refuse_deleted_wal_generation,
 )
@@ -65,9 +65,9 @@ def test_clean_open_and_second_open_still_work(tmp_path, force_wal):
 
 
 def test_delete_journal_two_writers_still_work(tmp_path, monkeypatch):
-    monkeypatch.setattr(hermes_state_wal, "resolve_journal_mode", lambda: "delete")
+    monkeypatch.setattr(aro_state_wal, "resolve_journal_mode", lambda: "delete")
     monkeypatch.setattr(
-        hermes_state_wal, "is_sqlite_wal_reset_vulnerable", lambda version_info=None: False
+        aro_state_wal, "is_sqlite_wal_reset_vulnerable", lambda version_info=None: False
     )
     path = tmp_path / "state.db"
     a = make_db(path, "s", "from-a")
@@ -190,7 +190,7 @@ def test_iter_holders_ignores_live_unhashed_dentry(tmp_path, force_wal, monkeypa
             return target + " (deleted)"
         return target
 
-    monkeypatch.setattr(hermes_state_dbfile.os, "readlink", fake_readlink)
+    monkeypatch.setattr(aro_state_dbfile.os, "readlink", fake_readlink)
     try:
         assert iter_deleted_sqlite_sidecar_holders(path) == []
         assert wal.exists()
@@ -206,9 +206,9 @@ def test_iter_holders_ignores_descriptor_closed_during_scan(tmp_path, monkeypatc
     wal = Path(str(path) + "-wal")
     wal.write_bytes(b"current generation")
     vanished_fd = tmp_path / "closed-writable-opener-fd"
-    monkeypatch.setattr(hermes_state_dbfile.sys, "platform", "linux")
+    monkeypatch.setattr(aro_state_dbfile.sys, "platform", "linux")
     monkeypatch.setattr(
-        hermes_state_dbfile,
+        aro_state_dbfile,
         "_iter_proc_fd_targets",
         lambda: iter([(os.getpid(), str(wal) + " (deleted)", str(vanished_fd))]),
     )
@@ -219,7 +219,7 @@ def test_iter_holders_ignores_descriptor_closed_during_scan(tmp_path, monkeypatc
             raise OSError(vanish_errno, os.strerror(vanish_errno), str(target))
         return real_stat(target, *args, **kwargs)
 
-    monkeypatch.setattr(hermes_state_dbfile.os, "stat", stat_vanished)
+    monkeypatch.setattr(aro_state_dbfile.os, "stat", stat_vanished)
 
     assert iter_deleted_sqlite_sidecar_holders(path) == []
 
@@ -241,7 +241,7 @@ def test_write_path_ignores_live_unhashed_dentry(tmp_path, force_wal, monkeypatc
             return target + " (deleted)"
         return target
 
-    monkeypatch.setattr(hermes_state_readpool.os, "readlink", fake_readlink)
+    monkeypatch.setattr(aro_state_readpool.os, "readlink", fake_readlink)
     try:
         assert db._wal_generation_was_lost() is False
         db.append_message("s", role="user", content="after-artifact")

@@ -1843,7 +1843,7 @@ class ProcessRegistry(ProcessCheckpointMixin):
         return session_id in self._completion_consumed
 
     def is_session_waiting(self, session_id: str) -> bool:
-        """Whether a goal loop (``hermes_cli.goals`` wait barrier) should stay parked on
+        """Whether a goal loop (``aro_cli.goals`` wait barrier) should stay parked on
         this session: still running AND, with ``watch_patterns``, none matched yet (a
         long-lived watcher unblocks on its trigger, not on exit). Unknown/exited/
         already-fired sessions return False so a stale barrier can never wedge the loop."""
@@ -1994,7 +1994,7 @@ class ProcessRegistry(ProcessCheckpointMixin):
         if self._completions_restored:
             return 0
         self._completions_restored = True
-        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+        from aro_constants import reset_hermes_home_override, set_hermes_home_override
         token = set_hermes_home_override(None)
         try:
             from tools.async_delegation import restore_undelivered_completions

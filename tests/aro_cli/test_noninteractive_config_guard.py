@@ -40,7 +40,7 @@ def _isolated_config_env(monkeypatch, tmp_path):
     ids=["single-query", "oneshot", "quiet-query"],
 )
 def test_noninteractive_guard_rejects_malformed_yaml(args, tmp_path, caplog, capsys):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     broken = "model: [unterminated\n"
     config_path = tmp_path / "config.yaml"
@@ -59,7 +59,7 @@ def test_noninteractive_guard_rejects_malformed_yaml(args, tmp_path, caplog, cap
     assert backups[0].read_text(encoding="utf-8") == broken
 
 def test_prepare_rejects_bad_config_before_plugin_discovery(monkeypatch, tmp_path):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     (tmp_path / "config.yaml").write_text("model: [unterminated\n")
     discovery_calls = []
@@ -72,7 +72,7 @@ def test_prepare_rejects_bad_config_before_plugin_discovery(monkeypatch, tmp_pat
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.plugins",
+        "aro_cli.plugins",
         types.SimpleNamespace(
             discover_plugins=lambda: discovery_calls.append("plugins")
         ),
@@ -90,7 +90,7 @@ def test_prepare_rejects_bad_config_before_plugin_discovery(monkeypatch, tmp_pat
 def test_noninteractive_guard_accepts_missing_empty_and_mapping_configs(
     content, tmp_path
 ):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     if content is not None:
         (tmp_path / "config.yaml").write_text(content, encoding="utf-8")
@@ -101,7 +101,7 @@ def test_noninteractive_guard_accepts_missing_empty_and_mapping_configs(
     assert args._noninteractive_config_validated is True
 
 def test_noninteractive_guard_rejects_non_mapping_yaml(tmp_path, capsys):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     (tmp_path / "config.yaml").write_text("- model\n- provider\n")
 
@@ -120,7 +120,7 @@ def test_noninteractive_guard_rejects_non_mapping_yaml(tmp_path, capsys):
     ids=["ignore-user-config", "safe-mode"],
 )
 def test_explicit_config_bypasses_allow_noninteractive_recovery(args, tmp_path):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     (tmp_path / "config.yaml").write_text("model: [unterminated\n")
 
@@ -130,7 +130,7 @@ def test_explicit_config_bypasses_allow_noninteractive_recovery(args, tmp_path):
     assert list(tmp_path.rglob("config.yaml.corrupt.*")) == []
 
 def test_interactive_chat_keeps_existing_repair_behavior(tmp_path):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     (tmp_path / "config.yaml").write_text("model: [unterminated\n")
     args = _args(query=None)
@@ -150,7 +150,7 @@ def test_interactive_chat_keeps_existing_repair_behavior(tmp_path):
     ids=["empty-query", "quiet", "quiet-empty-query"],
 )
 def test_queryless_chat_keeps_interactive_repair_behavior(args, tmp_path):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     (tmp_path / "config.yaml").write_text("model: [unterminated\n")
 
@@ -160,7 +160,7 @@ def test_queryless_chat_keeps_interactive_repair_behavior(args, tmp_path):
     assert list(tmp_path.rglob("config.yaml.corrupt.*")) == []
 
 def test_env_only_config_bypass_allows_noninteractive_recovery(monkeypatch, tmp_path):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     (tmp_path / "config.yaml").write_text("model: [unterminated\n")
     monkeypatch.setenv("HERMES_IGNORE_USER_CONFIG", "1")
@@ -172,7 +172,7 @@ def test_env_only_config_bypass_allows_noninteractive_recovery(monkeypatch, tmp_
     assert list(tmp_path.rglob("config.yaml.corrupt.*")) == []
 
 def test_reused_args_can_retry_after_config_repair(tmp_path):
-    from hermes_cli import main as main_mod
+    from aro_cli import main as main_mod
 
     config_path = tmp_path / "config.yaml"
     config_path.write_text("model: [unterminated\n")

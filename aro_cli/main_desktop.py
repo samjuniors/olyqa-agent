@@ -1175,7 +1175,7 @@ def _owns_installed_desktop_apps() -> bool:
     if sys.platform != "darwin":
         return False
     from aro_cli.main import PROJECT_ROOT  # noqa: PLC0415
-    from hermes_constants import get_default_hermes_root  # noqa: PLC0415
+    from aro_constants import get_default_hermes_root  # noqa: PLC0415
     return Path(PROJECT_ROOT).resolve() == (get_default_hermes_root() / "hermes-agent").resolve()
 
 
@@ -1636,7 +1636,7 @@ def _prefer_wsl_d3d12(env: dict) -> None:
     llvmpipe unless GALLIUM_DRIVER selects d3d12, and it must be set before Electron spawns
     its GPU process (setting it from JS is too late). Explicit Mesa choices win; hosts without
     the driver are left alone."""
-    from hermes_constants import is_wsl
+    from aro_constants import is_wsl
     if any(key in env for key in _MESA_DRIVER_OVERRIDES):
         return
     if is_wsl() and _WSL_DXG_DEVICE.exists() and any(driver.is_file() for driver in _WSL_D3D12_DRIVERS):
@@ -1652,7 +1652,7 @@ _DESKTOP_TMPDIR_ENV = "HERMES_DESKTOP_TMPDIR"
 def _desktop_launch_env(args: argparse.Namespace) -> tuple[dict, list[str]]:
     """Electron child env + config-supplied extra flags. ``desktop.*`` config is bridged to env vars
     Electron already reads; an explicit env var wins over config (and over keychain detection)."""
-    from hermes_constants import socket_safe_tmpdir, with_hermes_node_path
+    from aro_constants import socket_safe_tmpdir, with_hermes_node_path
     # with_hermes_node_path() copies os.environ when called with no arg.
     env = with_hermes_node_path()
     tmpdir = env.get("TMPDIR", "")
@@ -1799,7 +1799,7 @@ def cmd_gui(args: argparse.Namespace):
         sys.exit(1)
 
     with contextlib.suppress(Exception):
-        from hermes_logging import setup_logging as _setup_logging_gui
+        from aro_logging import setup_logging as _setup_logging_gui
         _setup_logging_gui(mode="gui")
 
     env, config_electron_flags = _desktop_launch_env(args)

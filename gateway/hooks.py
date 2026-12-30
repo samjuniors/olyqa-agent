@@ -16,10 +16,10 @@ import threading
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
 from aro_cli.config import get_hermes_home
-from hermes_constants import hermes_home_key
+from aro_constants import hermes_home_key
 
 
 HOOKS_DIR = get_hermes_home() / "hooks"

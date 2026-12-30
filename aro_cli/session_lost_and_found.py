@@ -74,14 +74,14 @@ SQLITE3_CLI_GUIDANCE = (
 # fresh opener unlink a live WAL/SHM sidecar pair and split the database into
 # two concurrent generations whose acknowledged writes can silently vanish.
 # It is real in CLI builds up to 3.51.2; fixed in 3.51.3+ with backports
-# 3.50.7 and 3.44.6 — the same version gate hermes_state applies to the
+# 3.50.7 and 3.44.6 — the same version gate aro_state applies to the
 # embedded library (#69784). The system `sqlite3` CLI on Debian/Ubuntu is
 # routinely in the vulnerable band (e.g. 3.45.1), and #100368's forensics
 # caught exactly this shell converting a live Hermes state.db into two
 # generations. A salvage shell must therefore be version-gated, not just
 # capability-gated, before it is pointed at (a copy of) a Hermes database.
 #
-# The predicate lives in hermes_cli.sqlite_runtime (stdlib-only, shared with
+# The predicate lives in aro_cli.sqlite_runtime (stdlib-only, shared with
 # the installer/update gates) so the embedded runtime and the salvage shell
 # can never disagree about which versions are safe.
 from aro_cli.sqlite_runtime import is_sqlite_wal_reset_vulnerable as _wal_reset_vulnerable  # noqa: E502

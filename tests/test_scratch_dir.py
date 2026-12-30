@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_constants import apply_scratch_tmp_env, get_scratch_dir, prune_scratch_dir
+from aro_constants import apply_scratch_tmp_env, get_scratch_dir, prune_scratch_dir
 
 
 def test_scratch_env_follows_home_and_respects_user_tmpdir(tmp_path):
@@ -168,7 +168,7 @@ class TestScratchDirPermissionPolicy:
         # Podman/containerd/K8s runtimes often don't export HERMES_CONTAINER; the canonical
         # _detect_container breadth (not the narrower legacy signal set) must skip the chmod.
         self._isolate_env(monkeypatch, tmp_path)
-        monkeypatch.setattr("hermes_constants._detect_container", lambda: True)
+        monkeypatch.setattr("aro_constants._detect_container", lambda: True)
         pre = tmp_path / "cache" / "scratch"
         pre.mkdir(parents=True)
         os.chmod(pre, 0o750)
@@ -211,13 +211,13 @@ class TestScratchDirPermissionPolicy:
 @pytest.mark.platforms("posix")  # POSIX file modes
 def test_secure_file_skips_chmod_on_canonical_container_signal(tmp_path, monkeypatch):
     """_secure_file skips on the same canonical container signal that apply_secure_dir_policy /
-    get_scratch_dir already honor (one policy implementation in hermes_constants)."""
-    from hermes_cli import config
+    get_scratch_dir already honor (one policy implementation in aro_constants)."""
+    from aro_cli import config
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
     for var in ("HERMES_MANAGED", "HERMES_CONTAINER", "HERMES_SKIP_CHMOD"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setattr("hermes_constants._detect_container", lambda: True)
+    monkeypatch.setattr("aro_constants._detect_container", lambda: True)
     f = tmp_path / "config.yaml"
     f.write_text("", encoding="utf-8")
     os.chmod(f, 0o640)

@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 import pytest
 
-import hermes_cli.models as mod
+import aro_cli.models as mod
 
 
 @pytest.fixture(autouse=True)
@@ -83,7 +83,7 @@ def test_copilot_catalog_marks_the_static_list_as_fallback_on_a_failed_live_fetc
 
 
 def test_codex_cold_fallback_retries_after_short_ttl(monkeypatch, tmp_path):
-    from hermes_cli import auth, codex_models
+    from aro_cli import auth, codex_models
 
     monkeypatch.setenv("CODEX_HOME", str(tmp_path))
     monkeypatch.setattr(auth, "resolve_codex_runtime_credentials", lambda **_: {"api_key": "test-token"})

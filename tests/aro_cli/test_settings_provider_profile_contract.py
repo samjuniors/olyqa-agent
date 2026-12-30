@@ -3,14 +3,14 @@
 import json
 from pathlib import Path
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 import pytest
 
 
 @pytest.fixture
 def profile_api(tmp_path, monkeypatch):
     from agent import secret_scope
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     from starlette.testclient import TestClient
 
     default = tmp_path / ".hermes"
@@ -27,8 +27,8 @@ def profile_api(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(default))
 
-    from hermes_cli import web_server
-    from hermes_cli.web_routers import tools
+    from aro_cli import web_server
+    from aro_cli.web_routers import tools
 
     # Readiness probes may contact external backends; persistence/resolution remains real.
     monkeypatch.setattr(tools, "_probe_terminal_backend", lambda *_: ("ready", "fixture"))

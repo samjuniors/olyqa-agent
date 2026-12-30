@@ -30,7 +30,7 @@ class GatewayGoalsMixin:
     # ── /goal — persistent cross-turn goals (Ralph-style loop) ──────────
     def _goal_max_turns_from_config(self) -> int:
         """Configured /goal turn budget. GatewayRunner.config is a GatewayConfig dataclass, so the
-        top-level ``goals`` block is only reachable via hermes_cli.config.load_config()."""
+        top-level ``goals`` block is only reachable via aro_cli.config.load_config()."""
         try:
             goals_cfg = (
                 (self.config or {}).get("goals", {})

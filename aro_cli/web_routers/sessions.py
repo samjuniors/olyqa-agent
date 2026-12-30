@@ -27,7 +27,7 @@ from aro_cli.web_models import (
 from aro_cli.web_routers._common import (
     CORRUPT_STORE_DETAIL, corrupt_store_as_status, log as _log, destructive_profile, http_failure,
 )
-from hermes_state import is_malformed_db_error
+from aro_state import is_malformed_db_error
 from aro_state_errors import SessionActiveWriteGuardError, StateDbReplacedError, is_transient_sqlite_error
 from aro_state_health import STORAGE_CORRUPT, note_storage_error, storage_state
 

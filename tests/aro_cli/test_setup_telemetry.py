@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import argparse
 
-from hermes_cli.config import DEFAULT_CONFIG
-from hermes_cli.setup import setup_telemetry
-from hermes_cli.subcommands.setup import build_setup_parser
+from aro_cli.config import DEFAULT_CONFIG
+from aro_cli.setup import setup_telemetry
+from aro_cli.subcommands.setup import build_setup_parser
 
 
 def test_shared_metrics_are_registered_disabled_by_default():
@@ -16,7 +16,7 @@ def test_shared_metrics_are_registered_disabled_by_default():
 def test_setup_telemetry_enables_shared_metrics(monkeypatch):
     config = {}
     monkeypatch.setattr(
-        "hermes_cli.setup.prompt_yes_no",
+        "aro_cli.setup.prompt_yes_no",
         lambda _question, default: not default,
     )
 
@@ -32,23 +32,23 @@ def test_disabling_collection_closes_the_send_consent_window(monkeypatch, tmp_pa
     consent window stayed open and re-enabling later would release every
     package collected in between.
     """
-    from hermes_cli.observability.shared_metrics import SharedMetricsStore
-    from hermes_cli.observability.shared_metrics_sender import (
+    from aro_cli.observability.shared_metrics import SharedMetricsStore
+    from aro_cli.observability.shared_metrics_sender import (
         reconcile_send_consent,
     )
-    from hermes_cli.sqlite_util import write_txn
+    from aro_cli.sqlite_util import write_txn
 
     store = SharedMetricsStore(
         database_path=tmp_path / "m.db", outbox_directory=tmp_path / "o"
     )
     monkeypatch.setattr(
-        "hermes_cli.observability.shared_metrics.SharedMetricsStore",
+        "aro_cli.observability.shared_metrics.SharedMetricsStore",
         lambda *a, **k: store,
     )
 
     # The user had consented; now they turn collection off entirely.
     monkeypatch.setattr(
-        "hermes_cli.setup.prompt_yes_no", lambda _question, default: False
+        "aro_cli.setup.prompt_yes_no", lambda _question, default: False
     )
     config = {"telemetry": {"shared_metrics": {"enabled": True, "send": True}}}
     # Consent was granted earlier, so a window is open — that is precisely
@@ -85,9 +85,9 @@ def test_setup_parser_accepts_telemetry_section():
 def test_no_answer_survives_the_callers_later_config_save(monkeypatch):
     """A "no" equals the shipped defaults; saved only through ``save_config`` it was stripped, so
     the choice vanished from the file."""
-    from hermes_cli.config import load_config, read_raw_config, save_config
+    from aro_cli.config import load_config, read_raw_config, save_config
 
-    monkeypatch.setattr("hermes_cli.setup.prompt_yes_no", lambda _question, default: False)
+    monkeypatch.setattr("aro_cli.setup.prompt_yes_no", lambda _question, default: False)
     config = load_config()
     setup_telemetry(config)
     save_config(config)  # what the wizard and `hermes tools` do afterwards
@@ -98,7 +98,7 @@ def test_no_answer_survives_the_callers_later_config_save(monkeypatch):
 def test_setup_never_offers_to_send(monkeypatch):
     """OLYQA has no telemetry service: setup asks one question, about counting on this machine."""
     asked = []
-    monkeypatch.setattr("hermes_cli.setup.prompt_yes_no", lambda question, default: asked.append(question) or True)
+    monkeypatch.setattr("aro_cli.setup.prompt_yes_no", lambda question, default: asked.append(question) or True)
     config = {}
     setup_telemetry(config)
 

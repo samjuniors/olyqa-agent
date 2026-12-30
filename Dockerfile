@@ -201,12 +201,12 @@ WORKDIR /opt/hermes
 ENV HERMES_RUNTIME_DIR=/opt/hermes/tools
 COPY pm/ pm/
 # pm's lazy imports resolve get_default_hermes_root()/project_venv_dir()
-# from hermes_constants (stdlib-only) at install time — a sealed-stage
+# from aro_constants (stdlib-only) at install time — a sealed-stage
 # `python3 -m pm.cli install` fails with "No module named
-# 'hermes_constants'" without it on the path. Copy the module next to pm.
-COPY hermes_constants.py hermes_constants.py
+# 'aro_constants'" without it on the path. Copy the module next to pm.
+COPY aro_constants.py aro_constants.py
 # PM imports the shared stdlib locking owner before deps exist.
-COPY hermes_cli/__init__.py hermes_cli/runtime_state.py hermes_cli/
+COPY aro_cli/__init__.py aro_cli/runtime_state.py aro_cli/
 COPY scripts/bundles/payload.py scripts/bundles/payload.py
 RUN set -eu; \
     python3 -c 'from pm import ensure; [ensure(name, explicit=True) for name in ("uv", "chromium", "npm", "ffmpeg", "ripgrep")]'; \

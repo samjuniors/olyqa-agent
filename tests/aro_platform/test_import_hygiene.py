@@ -19,7 +19,7 @@ import aro_platform.resolver
 import aro_platform.resolver.app
 import aro_platform.resolver.availability
 import aro_platform.resolver.known_dirs
-import hermes_platform.host.facts
+import aro_platform.host.facts
 new_top_levels = {name.partition('.')[0] for name in set(sys.modules) - before}
 unexpected = sorted(
     name

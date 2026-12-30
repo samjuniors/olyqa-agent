@@ -1,4 +1,4 @@
-"""Tests for the secret-source tracking in ``hermes_cli.env_loader``.
+"""Tests for the secret-source tracking in ``aro_cli.env_loader``.
 
 These cover the small public surface that lets `hermes model` / `hermes setup`
 label detected credentials with their origin ("from Bitwarden") so users
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from hermes_cli import env_loader  # noqa: E402
+from aro_cli import env_loader  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -197,7 +197,7 @@ def test_single_profile_scoped_load_keeps_override_behavior(tmp_path, monkeypatc
     not on the home override alone -- single-profile ``-p`` runs still load.
     """
     from agent import secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from aro_constants import reset_hermes_home_override, set_hermes_home_override
 
     monkeypatch.delenv("HERMES_TEST_SHARED_ADAPTER_CONFIG", raising=False)
     other_home = tmp_path / "other"
@@ -227,7 +227,7 @@ def test_multiplex_dotenv_load_hydrates_sources_without_global_env(
     from agent import secret_scope
     import agent.secret_sources.bitwarden as bw_module
     from agent.secret_sources import registry as reg_module
-    from hermes_constants import (
+    from aro_constants import (
         reset_hermes_home_override,
         set_hermes_home_override,
     )

@@ -2,7 +2,7 @@
 
 Every pluggable-backend registry has the same shape: a global name->provider map
 plus per-profile *scoped* maps (multiplexed gateways), a lock, registration with
-re-registration logging, and the snapshot/restore pair :mod:`hermes_cli.plugins`
+re-registration logging, and the snapshot/restore pair :mod:`aro_cli.plugins`
 uses to unwind a plugin. Each ``*_registry`` module instantiates one
 :class:`ProviderRegistry` and re-exports its bound methods under the historical
 module-level names via :meth:`ProviderRegistry.export`, so ``patch("agent.x_registry.get_provider")``
@@ -15,7 +15,7 @@ import logging
 import threading
 from typing import Any, Callable, Dict, FrozenSet, Generic, List, Optional, TypeVar
 
-from hermes_constants import hermes_home_key, normalize_scope
+from aro_constants import hermes_home_key, normalize_scope
 
 P = TypeVar("P")
 

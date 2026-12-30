@@ -38,7 +38,7 @@ def _is_current_profile(profile: Optional[str]) -> bool:
 def _hermes_home_scope(path) -> Any:
     """Scope ``load_config``/``save_config`` (anything resolving ``get_hermes_home()`` at call
     time) to ``path`` for the block via the context-local HERMES_HOME override."""
-    from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+    from aro_constants import set_hermes_home_override, reset_hermes_home_override
     token = set_hermes_home_override(str(path))
     try:
         yield
@@ -256,7 +256,7 @@ def _profile_scope(profile: Optional[str]):
     since #65828 its directory lookups resolve at call time through the same contextvar override set in step
     1.
     """
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     from tools import skills_tool as _skills_tool
     from tools import skill_manager_tool as _skill_mgr
     with _config_profile_scope(profile) as scoped:

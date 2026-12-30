@@ -28,7 +28,7 @@ class TestLazySecretsImport:
 import sys
 
 # Import main (this builds the parser, including the secrets subparser)
-import hermes_cli.main
+import aro_cli.main
 
 # Check if cryptography was loaded eagerly
 if 'cryptography.hazmat.bindings._rust' in sys.modules:
@@ -53,7 +53,7 @@ else:
 import sys
 
 # First verify it's NOT loaded after importing main
-import hermes_cli.main
+import aro_cli.main
 assert 'cryptography.hazmat.bindings._rust' not in sys.modules, \\
     'cryptography already loaded before dispatch'
 
@@ -61,7 +61,7 @@ assert 'cryptography.hazmat.bindings._rust' not in sys.modules, \\
 # We can't easily run the actual dispatch without mocking argparse,
 # but we can at least verify the import inside _dispatch_secrets works
 # by checking that secrets_cli is not yet in sys.modules
-assert 'hermes_cli.secrets_cli' not in sys.modules, \\
+assert 'aro_cli.secrets_cli' not in sys.modules, \\
     'secrets_cli already loaded before dispatch'
 
 print('PASS: secrets_cli and cryptography not loaded until dispatch')
@@ -85,8 +85,8 @@ sys.exit(0)
 import sys
 sys.argv = ['hermes', 'update', '--check']
 
-import hermes_cli.main
-from hermes_cli.update_cmd import _cmd_update_check
+import aro_cli.main
+from aro_cli.update_cmd import _cmd_update_check
 
 assert 'cryptography.hazmat.bindings._rust' not in sys.modules, \\
     'cryptography._rust loaded during update path'

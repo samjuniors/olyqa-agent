@@ -36,7 +36,7 @@ from typing import List, Dict, Any, Optional, Callable
 from datetime import datetime
 from pathlib import Path
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 
 
 def _launch_cwd_for_session(source: str) -> Optional[str]:

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_repair import repair_state_db_schema
 
 _HOLDER = """
@@ -26,8 +26,8 @@ conn.close()
 
 @pytest.fixture
 def delete_mode_db(tmp_path, monkeypatch) -> Path:
-    import aro_state_wal as hermes_state_wal
-    monkeypatch.setattr(hermes_state_wal, "resolve_journal_mode", lambda: "delete")
+    import aro_state_wal as aro_state_wal
+    monkeypatch.setattr(aro_state_wal, "resolve_journal_mode", lambda: "delete")
     db = tmp_path / "state.db"
     handle = SessionDB(db_path=db)
     sid = handle.create_session(session_id=str(uuid.uuid4()), source="cli")

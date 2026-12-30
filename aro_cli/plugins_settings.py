@@ -2,7 +2,7 @@
 
 A ``plugin.yaml`` ``config_schema`` describes the keys under ``plugins.entries.<id>.settings``.
 This module turns that schema into renderable form fields (type, current value, choices) and
-writes edits back through :func:`hermes_cli.plugins_state.save_plugin_setting` — the same writer
+writes edits back through :func:`aro_cli.plugins_state.save_plugin_setting` — the same writer
 ``ctx.set_config`` uses, so the CLI, the plugin and the Desktop never disagree on where a
 setting lives. Secrets are declared with ``type: secret`` and never touch ``config.yaml``: the
 field carries the ``.env`` name (``env:`` or ``<PLUGIN>_<KEY>``) plus a presence flag, and the

@@ -242,7 +242,7 @@ for (const [product, out] of [['tui', 'ui-tui/dist'], ['web', 'aro_cli/web_dist'
     elif fault == "foreign-launcher":
         foreign = tmp_path / "foreign"
         shutil.copytree(root, foreign)
-        from hermes_cli._launchers import mint_launcher
+        from aro_cli._launchers import mint_launcher
         launcher = mint_launcher("hermes", foreign, root / ".hermes/bin", Path(sys.executable), None)
         assert launcher is not None
     elif fault == "missing-launcher":

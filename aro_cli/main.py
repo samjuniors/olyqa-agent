@@ -53,7 +53,7 @@ _startup_fast.normalize_hermes_home_env()
 # Startup-liveness watchdog: for gateway runs, arm BEFORE the heavy import
 # graph below — an import-time deadlock (native-extension init, contended
 # import lock) is exactly the "wedged before the event loop, no logs, live
-# PID" class it exists for. ``hermes_startup_watchdog`` is stdlib-only so it
+# PID" class it exists for. ``aro_startup_watchdog`` is stdlib-only so it
 # cannot itself wedge. The match requires the ADJACENT pair ``gateway run``
 # (wherever global flags like ``-p <profile>`` put it) so unrelated commands
 # mentioning both words never arm a 300s hard-exit timer. Foreground runs arm
@@ -65,7 +65,7 @@ def _argv_is_gateway_run(argv: list) -> bool:
 
 if _argv_is_gateway_run(sys.argv[1:]):
     try:
-        from hermes_startup_watchdog import arm_startup_watchdog as _arm_sw
+        from aro_startup_watchdog import arm_startup_watchdog as _arm_sw
 
         _arm_sw()
         del _arm_sw
@@ -234,7 +234,7 @@ def _set_process_title() -> None:
 
 # Cheap read of `display.interface` for the earliest hot-path decisions
 # (mouse-residue suppression, Termux fast launch) that run before
-# hermes_cli.config is importable. Cached per config path so early callers
+# aro_cli.config is importable. Cached per config path so early callers
 # don't re-parse YAML, and so the answer follows the home the process ends up
 # in: mouse-residue suppression reads this BEFORE `_apply_profile_override()`
 # sets HERMES_HOME, and a cache keyed on nothing pinned every later caller to
@@ -260,7 +260,7 @@ def _config_default_interface_early() -> str:
     value = "cli"
     try:
         if os.path.exists(cfg_path):
-            import hermes_yaml as _yaml_iface
+            import aro_yaml as _yaml_iface
 
             with open(cfg_path, encoding="utf-8-sig") as _f:
                 raw = _yaml_iface.safe_load(_f) or {}
@@ -426,7 +426,7 @@ _startup_fast.ensure_project_root_on_path()
 # cache HERMES_HOME at import time. --profile/-p is pre-parsed from sys.argv,
 # HERMES_HOME set, and the flag stripped so argparse never sees it. Falls back
 # to ~/.hermes/active_profile for the sticky default.
-_PROFILE_NAME_RE = r"^[a-z0-9][a-z0-9_-]{0,63}$"  # mirrors hermes_cli.profiles._PROFILE_ID_RE
+_PROFILE_NAME_RE = r"^[a-z0-9][a-z0-9_-]{0,63}$"  # mirrors aro_cli.profiles._PROFILE_ID_RE
 # Set only when -p/--profile was on argv. Sticky active_profile must not count:
 # `olyqa desktop` with no flag must not overwrite Desktop's stored profile.
 _explicit_cli_profile: str | None = None
@@ -522,7 +522,7 @@ def _resolve_sudo_user_profile_env(name: str) -> str | None:
     """
     if name == "default":
         return None
-    from hermes_constants import named_profile_is_live, sudo_invoker_default_home
+    from aro_constants import named_profile_is_live, sudo_invoker_default_home
 
     sudo_home = sudo_invoker_default_home()
     if sudo_home is None:
@@ -609,7 +609,7 @@ def _apply_profile_override() -> None:
             and not _startup_fast.is_desktop_ssh_backend_argv(argv)
             and not _s6_supervised_gateway_run(argv)):
         try:
-            from hermes_constants import get_default_hermes_root
+            from aro_constants import get_default_hermes_root
 
             active_path = get_default_hermes_root() / "active_profile"
             if active_path.exists():
@@ -664,7 +664,7 @@ _apply_profile_override()
 # ``-p``/active_profile re-homed the process after hermes_bootstrap ran: re-point the temp vars
 # at THIS home's scratch dir (a user-set TMPDIR is still left alone).
 try:
-    from hermes_constants import export_scratch_tmp_env as _export_scratch_tmp_env
+    from aro_constants import export_scratch_tmp_env as _export_scratch_tmp_env
 
     _export_scratch_tmp_env()
 except Exception:
@@ -720,7 +720,7 @@ def _ensure_cli_runtime_bootstrapped() -> None:
     # ``update`` skips external secret sources via _early_recovery._should_skip_external_secret_sources.
     ensure_profile_lease_and_dotenv(project_env=PROJECT_ROOT / ".env", loader=load_hermes_dotenv)
 
-    # Bridge security.redact_secrets -> HERMES_REDACT_SECRETS BEFORE hermes_logging
+    # Bridge security.redact_secrets -> HERMES_REDACT_SECRETS BEFORE aro_logging
     # imports agent.redact, which snapshots the flag once at import.
     try:
         from aro_cli.config_effective import load_user_config_effective as _load_effective_early
@@ -741,7 +741,7 @@ def _ensure_cli_runtime_bootstrapped() -> None:
         pass
 
     try:
-        from hermes_logging import setup_logging as _setup_logging
+        from aro_logging import setup_logging as _setup_logging
 
         _setup_logging(
             mode=(
@@ -756,7 +756,7 @@ def _ensure_cli_runtime_bootstrapped() -> None:
 
     if _FORCE_IPV4_EARLY:
         try:
-            from hermes_constants import apply_ipv4_preference as _apply_ipv4
+            from aro_constants import apply_ipv4_preference as _apply_ipv4
 
             _apply_ipv4(force=True)
         except Exception:
@@ -1097,7 +1097,7 @@ def _auth_store_logged_in(auth_file: Path, registry, strict_profile_scope: bool)
 
 def _has_any_provider_configured(*, strict_profile_scope: bool = False) -> bool:
     """Check if at least one inference provider is usable. Never creates one: the Nous free tier
-    counts only once its identity exists, and the boot bootstrap (``hermes_cli.free_tier_bootstrap``)
+    counts only once its identity exists, and the boot bootstrap (``aro_cli.free_tier_bootstrap``)
     is the only thing that creates it; ``cmd_chat`` runs the bootstrap before asking.
 
     ``strict_profile_scope``: the caller has bound a NAMED profile's home and
@@ -1308,14 +1308,14 @@ def _resolve_workspace_key() -> Optional[str]:
 
 @contextlib.contextmanager
 def _session_db():
-    """Yield a read-only ``SessionDB`` (lazy import, so test patches on ``hermes_state``
+    """Yield a read-only ``SessionDB`` (lazy import, so test patches on ``aro_state``
     intercept). Every caller is a lookup (last session, title → id, recorded cwd), so it
     never opens a writer beside the one the CLI acquires from the registry a moment later.
     Open failures yield None and any error raised by the ``with`` body is swallowed —
     callers fall through to their ``return None``."""
     db = None
     try:
-        from hermes_state import SessionDB
+        from aro_state import SessionDB
 
         db = SessionDB(read_only=True)
     except Exception:
@@ -1922,12 +1922,12 @@ def cmd_chat(args):
         print(f"Error: {e}")
         sys.exit(1)
     except ImportError as e:
-        # Mixed-version installs (new cli.py, older hermes_cli.config) crash
+        # Mixed-version installs (new cli.py, older aro_cli.config) crash
         # here — e.g. missing resolve_turn_limit / split_model_config_default
         # (#96900). The agent-setup mixin prints this hint too late: HermesCLI
         # construction already failed. Fast-chat launch also goes through
         # cmd_chat, so this one catch covers `olyqa` / `olyqa chat`.
-        from hermes_constants import emit_partial_update_hint
+        from aro_constants import emit_partial_update_hint
 
         if emit_partial_update_hint(e):
             sys.exit(1)
@@ -2623,7 +2623,7 @@ def _dashboard_lifecycle_flags(args, token_file) -> None:
     if getattr(args, "stop", False):
         # Scoped to the invoking home (`-p` applied by _apply_profile_override): another
         # install's or profile's backend on this machine is never a target (#113978).
-        from hermes_constants import get_hermes_home
+        from aro_constants import get_hermes_home
 
         own_home = str(get_hermes_home())
         if not _find_stale_dashboard_pids(scope_home=own_home):
@@ -2726,7 +2726,7 @@ def _dashboard_prepare_runtime(args, headless_backend) -> bool:
     # Attach gui.log early so dashboard startup/build failures are captured in
     # the same logs directory as every other Hermes surface.
     try:
-        from hermes_logging import setup_logging as _setup_logging_gui
+        from aro_logging import setup_logging as _setup_logging_gui
         _setup_logging_gui(mode="gui")
     except Exception:
         pass

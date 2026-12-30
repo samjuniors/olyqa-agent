@@ -1,7 +1,7 @@
 """Provider/model catalogs: discovery, caching, and identity helpers.
 
 Origin module; cohesive clusters live in siblings and are re-imported here so
-``hermes_cli.models.<name>`` stays the stable import/monkeypatch surface:
+``aro_cli.models.<name>`` stays the stable import/monkeypatch surface:
 ``models_catalog_static`` (curated tables, provider registry, aliases), ``models_reasoning_caps``,
 ``models_local`` (Ollama / LM Studio), ``models_pricing``, ``models_validate``.
 """
@@ -110,7 +110,7 @@ def _write_json_cache(path: Path, data: Any, **dump_kwargs: Any) -> None:
     """Atomically persist a cache file (creating parents). Raises on failure — callers decide
     whether a failed cache write is worth logging."""
     from utils import atomic_json_write
-    from hermes_constants import mkdir_under_hermes_home
+    from aro_constants import mkdir_under_hermes_home
 
     mkdir_under_hermes_home(path.parent)
     atomic_json_write(path, data, **dump_kwargs)
@@ -161,7 +161,7 @@ def _openrouter_catalog_disk_ttl() -> float:
 
 
 def _openrouter_catalog_disk_path() -> Path:
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     return get_hermes_home() / "cache" / "openrouter_curated_catalog.json"
 
@@ -287,7 +287,7 @@ _free_tier_cache: dict[str, tuple[bool, float]] = {}  # profile key -> (result, 
 
 def _pricing_profile_key() -> str:
     """Stable profile identity for process-local pricing caches."""
-    from hermes_constants import hermes_home_key
+    from aro_constants import hermes_home_key
 
     return hermes_home_key()
 
@@ -335,7 +335,7 @@ _nous_recommended_cache: dict[tuple[str, str], tuple[dict[str, Any], float]] = {
 
 
 def _nous_recommended_disk_path() -> "Path":
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     return get_hermes_home() / "cache" / "nous_recommended_cache.json"
 
 
@@ -469,7 +469,7 @@ def recommended_nous_default_model() -> dict[str, Any]:
     Contacts the Portal for a fresh tier read, so never call it on a hot path. Returns
     ``{"provider": "nous", "model": str, "free_tier": bool}``; ``model`` may be ``""`` when nothing
     is selectable (callers degrade). Shared by ``GET /api/model/recommended-default`` and the
-    sign-in completion in ``hermes_cli.anon_auth`` so both land on the same model.
+    sign-in completion in ``aro_cli.anon_auth`` so both land on the same model.
     """
     from aro_cli import models_pricing as mp
     from aro_cli.auth import get_provider_auth_state
@@ -677,7 +677,7 @@ def fetch_ai_gateway_models(
     if _ai_gateway_catalog_cache is not None and not force_refresh:
         return list(_ai_gateway_catalog_cache)
 
-    from hermes_constants import AI_GATEWAY_BASE_URL
+    from aro_constants import AI_GATEWAY_BASE_URL
 
     fallback = list(VERCEL_AI_GATEWAY_MODELS)
     live = _fetch_live_catalog_index(f"{AI_GATEWAY_BASE_URL.rstrip('/')}/models", timeout, _urlopen_model_catalog_request)
@@ -1128,7 +1128,7 @@ def _find_openrouter_slug(model_name: str) -> Optional[str]:
 
 def normalize_provider(provider: Optional[str]) -> str:
     """Normalize provider aliases to canonical ids. ``"auto"`` passes through — use
-    ``hermes_cli.auth.resolve_provider()`` to resolve it from credentials."""
+    ``aro_cli.auth.resolve_provider()`` to resolve it from credentials."""
     normalized = (provider or "openrouter").strip().lower()
     return _PROVIDER_ALIASES.get(normalized, normalized)
 
@@ -1843,7 +1843,7 @@ def _spawn_swr_refresh(cache_key: str, refresh_fn=None) -> None:
     # Under a routed profile the inflight key includes the home: the same provider slug names a
     # different disk cache and credential set per profile, so one profile's refresh must not
     # suppress another's. Unscoped keeps the bare key (tests inspect the set by slug).
-    from hermes_constants import get_hermes_home_override, hermes_home_key
+    from aro_constants import get_hermes_home_override, hermes_home_key
     inflight_key = cache_key if get_hermes_home_override() is None else (hermes_home_key(), cache_key)
     with _swr_refresh_lock:
         if inflight_key in _swr_refresh_inflight:
@@ -1877,7 +1877,7 @@ def _spawn_swr_refresh(cache_key: str, refresh_fn=None) -> None:
 
 
 def _provider_models_cache_path() -> Path:
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     return get_hermes_home() / "provider_models_cache.json"
 
 
@@ -1965,7 +1965,7 @@ def _credential_fingerprint(provider: str) -> str:
         parts.append(f"codex_identity={codex_catalog_credential_identity()}")
     else:
         try:
-            from hermes_constants import get_hermes_home
+            from aro_constants import get_hermes_home
             for rel in ("auth.json", "credentials.json"):
                 _mtime_part(rel, get_hermes_home() / rel)
         except Exception:
@@ -2793,7 +2793,7 @@ def _fetch_ai_gateway_models(timeout: float = 5.0) -> Optional[list[str]]:
         return None
     base_url = os.getenv("AI_GATEWAY_BASE_URL", "").strip()
     if not base_url:
-        from hermes_constants import AI_GATEWAY_BASE_URL
+        from aro_constants import AI_GATEWAY_BASE_URL
         base_url = AI_GATEWAY_BASE_URL
 
     headers = {"Authorization": f"Bearer {api_key}", "User-Agent": _HERMES_USER_AGENT}

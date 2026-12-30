@@ -109,7 +109,7 @@ def test_backup_restore_rollback_and_replacement_refuse_a_managed_home(profile_r
         create_profile("managed", no_alias=True)
     from aro_cli.agent_import import import_agent_command
     from aro_cli.profile_distribution import DistributionError, install_distribution
-    from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+    from aro_constants import set_hermes_home_override, reset_hermes_home_override
 
     dist = tmp_path / "distribution"
     dist.mkdir()

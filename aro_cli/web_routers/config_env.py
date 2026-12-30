@@ -1,6 +1,6 @@
 """Config, env var and provider custom-endpoint dashboard routes.
 
-Extracted from ``hermes_cli.web_server``; helpers/state that tests monkeypatch on
+Extracted from ``aro_cli.web_server``; helpers/state that tests monkeypatch on
 ``web_server`` stay there and are late-bound (cycle-safe).
 """
 
@@ -290,7 +290,7 @@ async def get_env_vars(profile: Optional[str] = None):
 
 
 def _get_env_vars_sync(profile: Optional[str] = None):
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, legacy_slot_revoked
 
     with _profile_scope(profile):
@@ -709,7 +709,7 @@ def _write_custom_endpoint(cfg: Dict[str, Any], body: CustomEndpointUpdate) -> T
     alias = details.get(model)
     canonical = (alias.canonical_model or "").strip() if alias is not None else ""
     if canonical and canonical != model:
-        from hermes_constants import parse_reasoning_effort
+        from aro_constants import parse_reasoning_effort
         effort = (alias.reasoning_effort or "").strip().lower()
         if parse_reasoning_effort(effort) is not None:
             agent_cfg = cfg.get("agent") if isinstance(cfg.get("agent"), dict) else {}
@@ -794,7 +794,7 @@ def upsert_custom_endpoint(body: CustomEndpointUpdate, profile: Optional[str] = 
             endpoint_id, _entry = _write_custom_endpoint(cfg, body)
             save_config(cfg)
             response = _custom_endpoint_response(cfg)
-            from hermes_constants import get_hermes_home
+            from aro_constants import get_hermes_home
             home = get_hermes_home()
         if created:  # editing an endpoint that exists sets nothing new up
             _record_custom_endpoint_setup(home)

@@ -89,7 +89,7 @@ _MAX_SAFE_MESSAGES = 20_000  # resume/export guard default
 def _configured_transcript_limit(key: str, fallback: int = _MAX_SAFE_MESSAGES) -> int:
     """``sessions.<key>`` from config.yaml (lazy import: circular at load), else *fallback*; 0 disables."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from aro_cli.config import load_config_readonly
         value = (load_config_readonly().get("sessions") or {}).get(key)
         if value is None:
             return fallback
@@ -195,7 +195,7 @@ def _default_db_path() -> Path:
 
 
 # Live-DB guard knobs live HERE (not in aro_state_guard): the hermetic conftest monkeypatches
-# ``hermes_state._STATE_DB_GUARD_BYPASS`` (``@pytest.mark.live_system_guard_bypass`` escape hatch)
+# ``aro_state._STATE_DB_GUARD_BYPASS`` (``@pytest.mark.live_system_guard_bypass`` escape hatch)
 # and ``_EXTRA_DENY_ROOTS`` (the pre-sandbox root, so custom-HERMES_HOME deployments are covered).
 _STATE_DB_GUARD_BYPASS = False
 _STATE_DB_GUARD_EXTRA_DENY_ROOTS: Tuple[Path, ...] = ()

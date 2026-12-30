@@ -279,7 +279,7 @@ def _write_channel_record_locked(sha16: str, path: str, channel: str,
     Persists through the shared comment-preserving atomic writer
     (:func:`utils.atomic_roundtrip_yaml_update` — the same ruamel round-trip
     path ``olyqa config set`` uses), fail-closed via
-    :func:`hermes_cli.config.require_readable_config_before_write`. Malformed
+    :func:`aro_cli.config.require_readable_config_before_write`. Malformed
     ``update`` / ``update.installs`` values are refused, never replaced —
     the dotted writer would otherwise turn a scalar into a mapping and
     destroy whatever the user had there.

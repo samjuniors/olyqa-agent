@@ -1,6 +1,6 @@
 """Plugin hook / middleware / event-bus / system-prompt-section dispatch.
 
-Mixed into :class:`hermes_cli.plugins.PluginManager`. ``_resolve_hook_callback_timeout`` stays on
+Mixed into :class:`aro_cli.plugins.PluginManager`. ``_resolve_hook_callback_timeout`` stays on
 the origin (tests patch it there) and is looked up lazily.
 """
 

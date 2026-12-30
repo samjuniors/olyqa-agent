@@ -1,6 +1,6 @@
 """Model assignment dashboard routes: model info/options/recommended default, auxiliary + MoA slots, /api/model/set.
 
-Extracted from ``hermes_cli.web_server``; helpers/state that tests monkeypatch on
+Extracted from ``aro_cli.web_server``; helpers/state that tests monkeypatch on
 ``web_server`` stay there and are resolved late at call time (cycle-safe).
 """
 
@@ -219,7 +219,7 @@ def _auxiliary_effort_for_display(value: object) -> Optional[str]:
     # A falsy YAML disable must not become the API's explicit inheritance choice.
     if value is None or value == "":
         return None
-    from hermes_constants import parse_reasoning_effort
+    from aro_constants import parse_reasoning_effort
     parsed = parse_reasoning_effort(value)
     if parsed is not None:
         return "none" if parsed.get("enabled") is False else parsed["effort"]

@@ -1,7 +1,7 @@
 """Qwen OAuth (qwen-cli token file) runtime credentials and status.
 
 Split out of ``hermes_cli/auth.py``; origin helpers are imported lazily per function so
-``hermes_cli.auth.<helper>`` patches still intercept and no cycle forms.
+``aro_cli.auth.<helper>`` patches still intercept and no cycle forms.
 """
 
 from __future__ import annotations

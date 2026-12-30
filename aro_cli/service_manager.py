@@ -100,15 +100,15 @@ def _s6_running() -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Host backends: thin facades over ``hermes_cli.gateway`` (systemd/launchd) and
-# ``hermes_cli.gateway_windows``. The protocol's ``name`` parameter is unused here — host backends
+# Host backends: thin facades over ``aro_cli.gateway`` (systemd/launchd) and
+# ``aro_cli.gateway_windows``. The protocol's ``name`` parameter is unused here — host backends
 # operate on the currently active profile (``olyqa -p <profile>``); the shape exists for s6 where
 # each profile maps to a distinct service directory.
 # ---------------------------------------------------------------------------
 
 
 class _HostServiceManager:
-    """``start``/``stop``/``restart`` resolve to ``<_fn_prefix><op>`` on ``hermes_cli.<_backend>``
+    """``start``/``stop``/``restart`` resolve to ``<_fn_prefix><op>`` on ``aro_cli.<_backend>``
     at call time (lazy import; tests monkeypatch the submodule or its functions). Runtime
     registration is unsupported on every host backend.
     """
@@ -121,7 +121,7 @@ class _HostServiceManager:
         import importlib
         import aro_cli
         importlib.import_module(f"aro_cli.{self._backend}")
-        return getattr(hermes_cli, self._backend)
+        return getattr(aro_cli, self._backend)
 
     def _call(self, op: str) -> None:
         getattr(self._backend_module(), f"{self._fn_prefix}{op}")()
@@ -156,7 +156,7 @@ class _HostServiceManager:
 
 
 class SystemdServiceManager(_HostServiceManager):
-    """Wraps the ``systemd_*`` functions in hermes_cli.gateway (host call sites still use those
+    """Wraps the ``systemd_*`` functions in aro_cli.gateway (host call sites still use those
     directly; this exists for backend-agnostic code such as the profile create/delete hooks)."""
 
     kind: ServiceManagerKind = "systemd"
@@ -169,7 +169,7 @@ class SystemdServiceManager(_HostServiceManager):
 
 
 class LaunchdServiceManager(_HostServiceManager):
-    """Wraps the ``launchd_*`` functions in hermes_cli.gateway."""
+    """Wraps the ``launchd_*`` functions in aro_cli.gateway."""
 
     kind: ServiceManagerKind = "launchd"
     _backend = "gateway"
@@ -180,7 +180,7 @@ class LaunchdServiceManager(_HostServiceManager):
 
 
 class WindowsServiceManager(_HostServiceManager):
-    """Wraps ``hermes_cli.gateway_windows`` (Scheduled Task / Startup-folder fallback).
+    """Wraps ``aro_cli.gateway_windows`` (Scheduled Task / Startup-folder fallback).
 
     Not a true init service but the lifecycle protocol is the same. ``install`` takes
     Windows-specific kwargs passed straight through — non-Windows callers must never call it.
@@ -436,7 +436,7 @@ class S6ServiceManager:
         both leave the port unset will both try to bind 8642 — give each profile a distinct
         ``API_SERVER_PORT`` in its ``.env``. Previously this method took a ``port`` parameter that was
         passed in but never substituted into the rendered script (carried for "API parity" with a
-        deterministic SHA-256 allocator in ``hermes_cli.profiles._allocate_gateway_port``). PR #30136 review
+        deterministic SHA-256 allocator in ``aro_cli.profiles._allocate_gateway_port``). PR #30136 review
         item I5 retired both the allocator and the parameter because they were dead code through the entire
         stack.
         """
@@ -454,7 +454,7 @@ class S6ServiceManager:
         # `gateway run --replace` → `gateway start` … (see the matching guard there).
         lines.append("export HERMES_S6_SUPERVISED_CHILD=1")
         # Generalized supervisor marker — same meaning for the profile-redirect guard in
-        # hermes_cli.main._apply_profile_override; kept alongside the s6 one for back-compat.
+        # aro_cli.main._apply_profile_override; kept alongside the s6 one for back-compat.
         lines.append("export HERMES_SUPERVISED_CHILD=1")
         # ``--replace`` makes the supervised gateway authoritative for its HERMES_HOME. Without it
         # a gateway started OUTSIDE s6 (stray ``olyqa gateway run``, an agent action, the Open

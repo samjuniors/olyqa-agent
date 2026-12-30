@@ -1,5 +1,5 @@
 """Post-``olyqa update`` config-schema migration for the active profile and every sibling.
-Names are re-imported by ``update_cmd`` (``hermes_cli.update_cmd.<name>`` resolves/monkeypatches);
+Names are re-imported by ``update_cmd`` (``aro_cli.update_cmd.<name>`` resolves/monkeypatches);
 origin helpers are imported lazily."""
 
 import logging
@@ -45,7 +45,7 @@ def _migrate_sibling_profile_configs() -> list[tuple[str, int, int]]:
     from aro_cli.config import check_config_version, migrate_config
     migrated: list[tuple[str, int, int]] = []
     with _best_effort('Sibling profile enumeration failed: %s'):
-        from hermes_constants import (
+        from aro_constants import (
             get_process_hermes_home, reset_hermes_home_override, set_hermes_home_override)
         from aro_cli.backup import _sibling_profile_homes
         active_home = Path(get_process_hermes_home())

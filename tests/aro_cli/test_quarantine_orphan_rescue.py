@@ -27,9 +27,9 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import _early_recovery as er
-from hermes_cli import main as cli_main
-from hermes_cli import main_install_repair
+from aro_cli import _early_recovery as er
+from aro_cli import main as cli_main
+from aro_cli import main_install_repair
 
 
 def _make_scripts_dir(tmp_path: Path) -> Path:

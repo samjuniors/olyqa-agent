@@ -15,7 +15,7 @@ from typing import Optional
 
 from utils import is_truthy_value
 from agent.i18n import t
-from hermes_constants import INDICATOR_STYLES
+from aro_constants import INDICATOR_STYLES
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,7 @@ class CommandDef:
     # "interrupt_then_dispatch" = interrupt first (/stop, /new, /reset; Guard 1, platforms/base.py).
     busy_policy: str = "reject"
     busy_handler: str | None = None  # key of a special mid-run handler in Guard-2 table
-    # Key in ``hermes_cli.slash_exec.EXECUTORS`` (a string, not a callable: keeps this module
+    # Key in ``aro_cli.slash_exec.EXECUTORS`` (a string, not a callable: keeps this module
     # import-light for the gateway).
     execute: str | None = None
     argument_mode: str | None = None  # desktop composer: options|text|mixed; None inferred

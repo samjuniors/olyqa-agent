@@ -1,7 +1,7 @@
 """Process and descriptor authority for state.db structural maintenance.
 
 This module owns the proof that no foreign process still holds the active or
-an unlinked SQLite DB/WAL/SHM generation.  ``hermes_state`` supplies only the
+an unlinked SQLite DB/WAL/SHM generation.  ``aro_state`` supplies only the
 SQLite connection factory needed by the final lock probe.
 """
 

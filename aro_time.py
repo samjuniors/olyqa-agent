@@ -91,7 +91,7 @@ def _resolve_timezone_name() -> str:
         # config.yaml costs ~100 ms and this ran inside the FIRST system prompt build. The bare
         # parse is the stdlib-safe fallback for bootstrap consumers without hermes_cli importable.
         try:
-            from hermes_cli.config_effective import load_user_config_effective
+            from aro_cli.config_effective import load_user_config_effective
             cfg = load_user_config_effective(get_config_path())
         except Exception:
             import aro_yaml as yaml

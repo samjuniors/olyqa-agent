@@ -20,7 +20,7 @@ def _cmd_memory_off():
 
 
 def _cmd_memory_reset(args):
-    from hermes_constants import get_hermes_home, display_hermes_home
+    from aro_constants import get_hermes_home, display_hermes_home
     mem_dir = get_hermes_home() / "memories"
     target = getattr(args, "target", "all")
     files_to_reset = []
@@ -109,7 +109,7 @@ def cmd_tools(args):
 def cmd_insights(args):
     db = None
     try:
-        from hermes_state import SessionDB, _default_db_path
+        from aro_state import SessionDB, _default_db_path
         from agent.insights import InsightsEngine
         if not _default_db_path().exists():
             print("No session data yet.")

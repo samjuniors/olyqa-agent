@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import gui_uninstall, main
-from hermes_constants import get_hermes_home
+from aro_cli import gui_uninstall, main
+from aro_constants import get_hermes_home
 
 
 @pytest.fixture(params=("complete", "record_only"))

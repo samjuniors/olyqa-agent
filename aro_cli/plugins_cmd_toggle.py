@@ -1,7 +1,7 @@
 """The interactive ``olyqa plugins`` composite UI: general-plugin checkboxes (saved through the one
 admission authority) and the memory-provider / context-engine category pickers.
 
-Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
+Sibling of :mod:`aro_cli.plugins_cmd` (the facade re-exports the names other modules use and is
 imported late here, never at module level).
 """
 

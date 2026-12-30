@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hermes_cli.models as models
+import aro_cli.models as models
 
 
 class _RecordingProfile:
@@ -21,8 +21,8 @@ class _RecordingProfile:
 
 @pytest.mark.parametrize("provider", ["openai-codex", "copilot", "nous", "opencode-zen", "openrouter"])
 def test_canonical_url_preserves_native_catalog_but_other_paths_stay_relays(monkeypatch, provider):
-    from hermes_cli.config import atomic_config_write
-    from hermes_constants import get_hermes_home
+    from aro_cli.config import atomic_config_write
+    from aro_constants import get_hermes_home
     from providers import get_provider_profile
 
     canonical = get_provider_profile(provider).base_url

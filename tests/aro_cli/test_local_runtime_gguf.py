@@ -5,9 +5,9 @@ from __future__ import annotations
 import re
 import struct
 
-from hermes_cli.local_runtime.context_policy import spill_overrides
-from hermes_cli.local_runtime.estimator import profile_from_gguf
-from hermes_cli.local_runtime.gguf import read_gguf_header
+from aro_cli.local_runtime.context_policy import spill_overrides
+from aro_cli.local_runtime.estimator import profile_from_gguf
+from aro_cli.local_runtime.gguf import read_gguf_header
 
 
 def _gguf_str(s: str) -> bytes:

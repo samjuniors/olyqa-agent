@@ -1,7 +1,7 @@
 """Session listing/rich rows, export, and import (portability) for SessionDB.
 
-Plain mixin for ``hermes_state.SessionDB`` (no ``__init__``/state of its own).
-Must never import hermes_state (cycle); shared constants live in aro_state_common.
+Plain mixin for ``aro_state.SessionDB`` (no ``__init__``/state of its own).
+Must never import aro_state (cycle); shared constants live in aro_state_common.
 """
 
 import logging
@@ -13,13 +13,13 @@ from typing import Any, Dict, List, Optional
 
 from agent.skill_commands import AUTO_LOAD_SCAFFOLD_SQL_LIKE, SKILL_SCAFFOLD_SQL_LIKE
 from utils import safe_json_loads
-from hermes_cli.timefmt import coerce_epoch
+from aro_cli.timefmt import coerce_epoch
 from aro_state_ids import new_session_id
 from aro_state_common import SCHEMA_SQL, _shape_preview, _sql_preview_raw, _sql_session_last_active
 from aro_state_messages import _parse_tool_calls, _tool_calls_count
 
 # Pre-split logger identity so log filtering/capture is unchanged.
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("aro_state")
 
 _IMPORT_SESSION_TEXT_FIELDS = (
     "source", "user_id", "model", "system_prompt", "end_reason", "cwd", "git_branch", "git_repo_root",

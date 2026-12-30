@@ -57,7 +57,7 @@ def _spawn(args: list[str], cwd: Path | None = None, python: str | None = None) 
 
 
 def _detect() -> list[tuple[int, str, str]]:
-    from hermes_cli.update_cmd import _detect_venv_python_processes
+    from aro_cli.update_cmd import _detect_venv_python_processes
 
     return _detect_venv_python_processes()
 
@@ -95,7 +95,7 @@ class TestDetection:
         7a94b1fbf77, so a ``sys.executable`` child IS a venv holder by design. The base
         interpreter the venv was created from is the foreign python."""
         
-        from hermes_constants import project_venv_dir
+        from aro_constants import project_venv_dir
 
         base = getattr(sys, "_base_executable", None) or sys.executable
         venv_dir = project_venv_dir(PROJECT_ROOT)
@@ -145,7 +145,7 @@ class TestAncestorExclusion:
         child_file.write_text(
             "import json, os, sys\n"
             f"sys.path.insert(0, {str(PROJECT_ROOT)!r})\n"
-            "from hermes_cli.update_cmd import _detect_venv_python_processes\n"
+            "from aro_cli.update_cmd import _detect_venv_python_processes\n"
             "import psutil\n"
             "from gateway.status import looks_like_gateway_command_line\n"
             "# The venv shim makes every spawn a launcher/worker CHAIN, so the\n"

@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import _early_recovery as er
-from hermes_cli import update_cmd
+from aro_cli import _early_recovery as er
+from aro_cli import update_cmd
 
 
 def _git(root: Path, *args: str) -> str:
@@ -33,7 +33,7 @@ _MULTI = "top = 1\nx = 0\ny = 0\nz = 0\nend = 1\n"
 _ENTRY_SPY = """
 import importlib, json, os, sys
 import hermes_bootstrap
-from hermes_cli import _early_recovery as er
+from aro_cli import _early_recovery as er
 
 venv, entry = os.path.realpath(sys.prefix), sys.argv[1]
 importlib.import_module(entry.rpartition(".")[0] or "aro_cli")
@@ -78,7 +78,7 @@ def checkout(tmp_path, monkeypatch):
     root = tmp_path / "install"
     _git(tmp_path, "clone", "-q", str(origin), str(root))
     _git(root, "reset", "-q", "--hard", "HEAD~1")
-    monkeypatch.setattr("hermes_cli.main.PROJECT_ROOT", root)
+    monkeypatch.setattr("aro_cli.main.PROJECT_ROOT", root)
     return root, _git(root, "rev-parse", "HEAD"), _git(root, "rev-parse", "origin/main")
 
 
@@ -217,7 +217,7 @@ def test_restore_never_touches_user_work_when_git_wrote_nothing(checkout, capsys
 _RACER = """
 import sys
 from pathlib import Path
-from hermes_cli import _early_recovery as er
+from aro_cli import _early_recovery as er
 print("ready", flush=True)
 sys.stdin.readline()
 print(er.restore_interrupted_pull(Path(sys.argv[1])))

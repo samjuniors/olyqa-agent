@@ -19,7 +19,7 @@ def _ok(payload):
 def _assert_hermes_identity_headers(headers):
     """Both Perplexity endpoints carry the OLYQA identity headers (same set as Kimi/OpenCode)
     plus Perplexity's integration header."""
-    from hermes_cli.version_info import get_version_info
+    from aro_cli.version_info import get_version_info
 
     assert headers["HTTP-Referer"] == "https://github.com/samjuniors/OLYQA"
     assert headers["X-Title"] == "OLYQA"

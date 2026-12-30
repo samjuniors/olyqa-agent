@@ -1,7 +1,7 @@
 """Gateway launchd (macOS LaunchAgent) backend: plist generation/refresh, bootstrap, start/stop/restart/status.
 
 Extracted from ``hermes_cli/gateway.py``. Bodies read facade helpers through ``_gw()`` (late
-binding on ``hermes_cli.gateway``) so the seams tests and callers patch on the facade keep
+binding on ``aro_cli.gateway``) so the seams tests and callers patch on the facade keep
 intercepting the moved code.
 """
 from __future__ import annotations
@@ -59,7 +59,7 @@ def _launchd_domain() -> str:
 
     See #40831, #23387.
     """
-    # The cache lives on the facade: tests and callers reset ``hermes_cli.gateway._resolved_launchd_domain``.
+    # The cache lives on the facade: tests and callers reset ``aro_cli.gateway._resolved_launchd_domain``.
     gw = _gw()
     if gw._resolved_launchd_domain is None:
         gw._resolved_launchd_domain = _probe_launchd_domain_for_label(gw.get_launchd_label())
@@ -284,7 +284,7 @@ def _spawn_detached_gateway() -> bool:
     file that `run_gateway` writes, so stop/status/restart keep working.
     """
     from aro_cli._subprocess_compat import windows_detach_popen_kwargs
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     from tools.environments.local import served_profile_child_env
     log_dir = _gw().get_hermes_home() / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -308,7 +308,7 @@ def _spawn_detached_gateway() -> bool:
 def _launchd_fallback_to_detached(reason: str, *, exit_on_failure: bool = True) -> bool:
     """Start the gateway detached when launchd can't manage it; on failure print the manual workaround
     and (by default) exit 1."""
-    from hermes_constants import display_hermes_home as _dhh
+    from aro_constants import display_hermes_home as _dhh
     _gw()._write_launchd_unsupported_marker()
     print(f"⚠ launchd cannot manage the gateway on this macOS version ({reason}).")
     if _gw()._spawn_detached_gateway():
@@ -618,7 +618,7 @@ def launchd_install(force: bool = False, *, start_now: bool = True):
             else:
                 # The plist was rewritten but launchd never registered it (or the write was refused):
                 # a success line here would hide an unloaded service with no KeepAlive.
-                from hermes_constants import display_hermes_home
+                from aro_constants import display_hermes_home
                 print(
                     "⚠ Service definition could not be reloaded with launchd. "
                     "Run 'olyqa gateway install --force' or check "
@@ -660,7 +660,7 @@ def launchd_install(force: bool = False, *, start_now: bool = True):
     print()
     print("Next steps:")
     print("  olyqa gateway status             # Check status")
-    from hermes_constants import display_hermes_home as _dhh
+    from aro_constants import display_hermes_home as _dhh
     print(f"  tail -f {_dhh()}/logs/gateway.log  # View logs")
 
 

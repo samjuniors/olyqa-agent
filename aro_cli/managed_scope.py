@@ -1,6 +1,6 @@
 """Managed scope — IT-pushed, user-immutable config & env layer.
 
-DISTINCT from ``hermes_cli.config.is_managed()`` / ``HERMES_MANAGED`` (a coarse package-manager
+DISTINCT from ``aro_cli.config.is_managed()`` / ``HERMES_MANAGED`` (a coarse package-manager
 write-lock that blocks all mutation); this layer injects specific immutable values. The two are
 independent and may coexist. v1 enforcement is filesystem permissions only (see
 ``docs/design/managed-scope.md`` §7); ``get_managed_dir()`` is the single seam for adding
@@ -18,7 +18,7 @@ from typing import Dict, Optional
 
 # Stale-module bridge: this module binds ``utils.file_signature`` at import time, so a fresh
 # import in a post-pull updater process (pre-handoff purge keeps root modules cached) dies
-# unless the stale ``utils`` is dropped first. See hermes_cli.stale_modules.
+# unless the stale ``utils`` is dropped first. See aro_cli.stale_modules.
 from aro_cli.stale_modules import drop_stale_root_modules
 
 drop_stale_root_modules()

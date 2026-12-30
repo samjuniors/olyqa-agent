@@ -254,7 +254,7 @@ def test_name_portability_warns_only_where_open_spec_rejects():
 def test_open_format_skill_lints_clean_of_errors_and_is_listed():
     import json
 
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     from tools.skills_tool import skills_list
 
     skill_dir = get_hermes_home() / "skills" / "pdf-processing"

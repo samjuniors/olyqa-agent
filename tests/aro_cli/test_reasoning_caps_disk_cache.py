@@ -16,9 +16,9 @@ import json
 
 import pytest
 
-import hermes_cli.models as models_mod
-from hermes_cli import models_pricing
-from hermes_cli import models_reasoning_caps
+import aro_cli.models as models_mod
+from aro_cli import models_pricing
+from aro_cli import models_reasoning_caps
 
 
 _CATALOG = json.dumps({

@@ -6,7 +6,7 @@ Telegram and Slack on the next gateway restart. Drives the real ``cmd_toggle`` (
 real admission.
 """
 import pytest
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
 from tests.aro_cli.plugin_worker_support import (
     plugin_world as plugin_world,
@@ -16,14 +16,14 @@ from tests.aro_cli.plugin_worker_support import (
 
 @pytest.fixture
 def run_picker(plugin_world, monkeypatch):
-    from hermes_cli import plugins_cmd
+    from aro_cli import plugins_cmd
 
     world = plugin_world
     for leaf in ("telegram", "slack"):
         platform = world.core / "plugins" / "platforms" / leaf
         platform.mkdir(parents=True)
         (platform / "plugin.yaml").write_text(f"name: {leaf}-platform\nkind: platform\n", encoding="utf-8")
-    monkeypatch.setattr("hermes_cli.plugins.get_bundled_plugins_dir", lambda: world.core / "plugins")
+    monkeypatch.setattr("aro_cli.plugins.get_bundled_plugins_dir", lambda: world.core / "plugins")
     monkeypatch.setattr(plugins_cmd, "_provider_categories", lambda: [])
     monkeypatch.setattr(plugins_cmd.sys.stdin, "isatty", lambda: True)
     monkeypatch.setitem(plugins_cmd.sys.modules, "curses", None)

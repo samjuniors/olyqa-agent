@@ -78,7 +78,7 @@ class ValidationReport:
 def _requires_hermes_spec_valid(spec: str) -> bool:
     """Strictly validate a ``requires_hermes`` spec.
 
-    Unlike :func:`hermes_cli.plugins_manifest.version_satisfies` (permissive at load
+    Unlike :func:`aro_cli.plugins_manifest.version_satisfies` (permissive at load
     time), validation REJECTS clauses whose version segment doesn't parse —
     a typo'd spec should fail admission, not silently gate nothing.
     """
@@ -494,7 +494,7 @@ def validate_plugin_dir(plugin_dir: Path) -> ValidationReport:
         )
         return report
 
-    import hermes_yaml as yaml
+    import aro_yaml as yaml
 
     try:
         manifest = yaml.safe_load(

@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 
 from agent.conversation_compression import recover_rotated_compression_session
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_errors import CompressionSessionClosedError
 
 

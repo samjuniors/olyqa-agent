@@ -12,7 +12,7 @@ from urllib.parse import urlencode, urlsplit
 
 import httpx
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from aro_cli.active_sessions import active_session_registry_snapshot, session_owner_details
 
 

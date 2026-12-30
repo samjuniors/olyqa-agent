@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import _early_recovery as er
+from aro_cli import _early_recovery as er
 from pm import recovery
 
 REPO_ROOT = Path(__file__).resolve().parents[2]

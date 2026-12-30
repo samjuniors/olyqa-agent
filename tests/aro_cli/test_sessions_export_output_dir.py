@@ -3,8 +3,8 @@
 import json
 import sys
 
-import hermes_state
-import hermes_cli.main as main_mod
+import aro_state
+import aro_cli.main as main_mod
 
 
 class _FakeDB:
@@ -22,7 +22,7 @@ class _FakeDB:
 
 
 def _export(monkeypatch, *argv):
-    monkeypatch.setattr(hermes_state, "SessionDB", lambda *args, **kwargs: _FakeDB())
+    monkeypatch.setattr(aro_state, "SessionDB", lambda *args, **kwargs: _FakeDB())
     monkeypatch.setattr(sys, "argv", ["hermes", "sessions", "export", "--session-id", "sess", *argv])
     main_mod.main()
 

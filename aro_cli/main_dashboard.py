@@ -404,7 +404,7 @@ def _respawn_dashboard_processes(commands: list[list[str]]) -> list[list[str]]:
 
     See #78821.
     """
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     respawned: list[list[str]] = []
     spawned: list[tuple[list[str], list[str], "subprocess.Popen"]] = []
     failed: list[tuple[list[str], list[str], str]] = []
@@ -516,7 +516,7 @@ def _install_hangup_protection(gateway_mode: bool = False):
     # Any failure here is non-fatal; we just skip the wrap.
     try:
         # Late-bound import so tests can monkeypatch
-        # hermes_cli.config.get_hermes_home to simulate setup failure.
+        # aro_cli.config.get_hermes_home to simulate setup failure.
         from aro_cli.config import get_hermes_home as _get_hermes_home
         logs_dir = _get_hermes_home() / "logs"
         logs_dir.mkdir(parents=True, exist_ok=True)
@@ -997,7 +997,7 @@ def _route_named_profile_dashboard(
     # empty auto-seeded home with only the default profile and no install stamp.
     # get_default_hermes_root() strips a trailing profiles/<name> for both layouts.
     try:
-        from hermes_constants import get_default_hermes_root
+        from aro_constants import get_default_hermes_root
         env["HERMES_HOME"] = str(get_default_hermes_root())
     except Exception:
         env.pop("HERMES_HOME", None)  # prior behaviour rather than blocking the reroute

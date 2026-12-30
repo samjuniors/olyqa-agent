@@ -1,7 +1,7 @@
 """Gateway fleet restart + post-update verification for ``olyqa update``.
 
 Split out of ``hermes_cli/update_cmd.py``; every name is re-imported there so
-``hermes_cli.update_cmd.<name>`` keeps resolving/monkeypatching. Origin helpers are
+``aro_cli.update_cmd.<name>`` keeps resolving/monkeypatching. Origin helpers are
 imported lazily inside each function (no import cycle; test patches stay effective).
 """
 
@@ -1050,7 +1050,7 @@ def _restart_macos_launchd_gateways(
 def _surviving_gateway_pids_after_failed_restart():
     """Best-effort PIDs of gateways still running after the restart phase died.
 
-    ``None`` when undeterminable (notably ``hermes_cli.gateway`` no longer importing
+    ``None`` when undeterminable (notably ``aro_cli.gateway`` no longer importing
     under the replaced checkout). Callers treat ``None`` and non-empty as "assume
     stale"; only a positive empty result proves nothing needs restarting.
     """
@@ -1089,7 +1089,7 @@ _LAUNCHD_SERVE_SKIP_REASON = (
 def _gateway_recovery_partition(plan, *, skip_profiles: set[str] | None = None) -> tuple[dict[str, str], list[dict]]:
     """Partition pre-update runtimes into fresh-restart candidates and skips.
 
-    Uses only the pre-checkout inventory: re-importing ``hermes_cli.gateway`` in the
+    Uses only the pre-checkout inventory: re-importing ``aro_cli.gateway`` in the
     failing interpreter is what raises the original ``ImportError``. Returns
     ``(candidates, skipped)``: profile → supervisor for supervised gateways the fresh
     process may restart; every other inventoried runtime with an explicit reason so
@@ -1137,7 +1137,7 @@ def _warn_gateway_restart_phase_aborted(exc: BaseException, pids) -> None:
     modules and died on the next turn with an ImportError.
 
     Issue #78574: the gateway auto-restart phase was wrapped in a blanket ``except Exception`` that only
-    logged at debug level, so an early failure (e.g. importing ``hermes_cli.gateway`` from the freshly
+    logged at debug level, so an early failure (e.g. importing ``aro_cli.gateway`` from the freshly
     pulled checkout) erased every drain/restart line from the update output.
     """
     print()
@@ -2079,7 +2079,7 @@ def _restart_phase_failure_is_incomplete(surviving, pre_restart_pids) -> bool:
     (``pre_restart_pids`` non-empty or None) now gone was stopped unverified.
 
     * ``surviving is None`` — the survivor probe could not determine state (typically the freshly-pulled
-    ``hermes_cli.gateway`` no longer imports, one of the ways the phase aborts). That is proof-of-safety
+    ``aro_cli.gateway`` no longer imports, one of the ways the phase aborts). That is proof-of-safety
     ONLY when nothing was running before we touched anything. If a gateway was discovered pre-restart
     (``pre_restart_pids`` non-empty, or ``None`` meaning the pre-state could not be read), it was stopped
     without a verified replacement, so we still fail closed (#78574).

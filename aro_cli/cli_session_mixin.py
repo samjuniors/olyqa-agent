@@ -13,7 +13,7 @@ import shutil
 import sys
 
 from agent.i18n import t
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from aro_state_ids import new_session_id
 from pathlib import Path
 from rich.console import Console
@@ -112,7 +112,7 @@ def _reset_model_to_config_default(cli, silent: bool) -> None:
 def _apply_new_session_title(cli, title: str) -> Optional[str]:
     """Sanitize + persist a /new title; returns the stored title or None (untitled)."""
     from cli import _cprint
-    from hermes_state import SessionDB
+    from aro_state import SessionDB
     try:
         sanitized = SessionDB.sanitize_title(title)
     except ValueError as e:
@@ -171,7 +171,7 @@ class CLISessionMixin:
         says so — the in-memory ``tools.approval._session_yolo`` set starts empty in a fresh
         process. No-op when already active or when the process was launched with ``--yolo``."""
         try:
-            from hermes_state import SessionDB
+            from aro_state import SessionDB
             from tools.approval import (
                 _YOLO_MODE_FROZEN, enable_session_yolo, is_session_yolo_enabled)
         except Exception:
@@ -457,7 +457,7 @@ class CLISessionMixin:
         if getattr(self, "conversation_history", None):
             return False
         try:
-            from hermes_constants import get_hermes_home as _ghh
+            from aro_constants import get_hermes_home as _ghh
             return self._session_db.delete_session_if_empty(
                 session_id, sessions_dir=_ghh() / "sessions")
         except Exception:

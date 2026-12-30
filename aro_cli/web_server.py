@@ -105,7 +105,7 @@ def _start_desktop_cron_ticker(stop_event: "threading.Event", interval: int = 60
     ("tasks on the sleeping profile could be idle" — community report, Aug 2026).
     """
     from cron.scheduler_provider import InProcessCronScheduler, resolve_cron_scheduler
-    from hermes_constants import get_hermes_home, profile_name_for_home
+    from aro_constants import get_hermes_home, profile_name_for_home
 
     provider = resolve_cron_scheduler()
     own_home = Path(get_hermes_home())
@@ -131,7 +131,7 @@ def _start_desktop_cron_ticker(stop_event: "threading.Event", interval: int = 60
                 # Desktop races its dedicated gateway for the same cron store.
                 start_kwargs["profile_homes"] = profile_homes
                 start_kwargs["profile_gate"] = profile_gate
-                from hermes_logging import enable_profile_log_routing
+                from aro_logging import enable_profile_log_routing
 
                 enable_profile_log_routing(initial_profile_homes)
                 _log.info(
@@ -203,7 +203,7 @@ async def _lifespan(app: "FastAPI"):
     )
     eager_reconcile_thread.start()
 
-    # Import hermes_cli.gateway *before* the yield: on Windows + 3.11 the
+    # Import aro_cli.gateway *before* the yield: on Windows + 3.11 the
     # import holds the GIL, so run_in_executor still froze the loop 15-22s and
     # the Desktop's 10s ready-probe timed out (GH-73083).
     _warm_gateway_module()
@@ -271,7 +271,7 @@ async def _lifespan(app: "FastAPI"):
         # one that would race the same credential (#77276). When messaging
         # gateways are optional and no gateway.pid exists, skip importing the
         # messaging gateway stack altogether.
-        from hermes_constants import get_hermes_home
+        from aro_constants import get_hermes_home
 
         home_dir = Path(get_hermes_home())
         has_gateway_state = any(

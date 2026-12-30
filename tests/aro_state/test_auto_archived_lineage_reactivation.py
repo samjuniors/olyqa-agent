@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 
 
 @pytest.fixture

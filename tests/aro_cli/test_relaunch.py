@@ -1,10 +1,10 @@
-"""Tests for hermes_cli.relaunch — unified self-relaunch utility."""
+"""Tests for aro_cli.relaunch — unified self-relaunch utility."""
 
 import sys
 
 import pytest
 
-from hermes_cli import relaunch as relaunch_mod
+from aro_cli import relaunch as relaunch_mod
 
 
 class TestResolveHermesBin:

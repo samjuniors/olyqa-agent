@@ -8,7 +8,7 @@ from contextlib import closing
 
 import pytest
 
-from hermes_cli import backup
+from aro_cli import backup
 
 # Unescaped in a file: URI, '#' truncates the path and '%23' decodes to a different one.
 HOME_NAMES = ["x#y", "x%23y", "x y"]
@@ -29,7 +29,7 @@ def _assert_no_decoy(tmp_path, home_name):
 
 @pytest.fixture(params=HOME_NAMES)
 def home(tmp_path, monkeypatch, request):
-    import hermes_cli.gateway as gateway
+    import aro_cli.gateway as gateway
 
     home = tmp_path / request.param
     home.mkdir()
@@ -57,7 +57,7 @@ def _restore(entry, home, snapshot_id, source):
 def test_restore_uses_literal_paths_and_preserves_live_connection(
     tmp_path, capsys, home, entry
 ):
-    from hermes_cli.sqlite_safe_read import connect_tracked
+    from aro_cli.sqlite_safe_read import connect_tracked
 
     target = home / "state.db"
     _database(target, 3)

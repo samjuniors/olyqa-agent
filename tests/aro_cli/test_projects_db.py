@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from hermes_cli import projects_db as pdb
+from aro_cli import projects_db as pdb
 
 
 @pytest.fixture

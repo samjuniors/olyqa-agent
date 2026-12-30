@@ -298,8 +298,8 @@ class TestDevGate:
             lambda **kw: {"api_key": token, "base_url": "https://x"}, raising=False,
         )
         # patch the lazily-imported symbol used inside resolve_identity
-        import hermes_cli.auth as auth_mod
-        import hermes_cli.auth_nous as auth_nous
+        import aro_cli.auth as auth_mod
+        import aro_cli.auth_nous as auth_nous
         monkeypatch.setattr(auth_mod, "resolve_nous_runtime_credentials",
                             lambda **kw: {"api_key": token, "base_url": "https://x"})
         monkeypatch.setattr(auth_nous, "resolve_nous_runtime_credentials",
@@ -310,8 +310,8 @@ class TestDevGate:
 
     def test_gate_closed_without_claim(self, monkeypatch):
         token = _jwt({"sub": "user1"})  # no tool_gateway_admin
-        import hermes_cli.auth as auth_mod
-        import hermes_cli.auth_nous as auth_nous
+        import aro_cli.auth as auth_mod
+        import aro_cli.auth_nous as auth_nous
         monkeypatch.setattr(auth_mod, "resolve_nous_runtime_credentials",
                             lambda **kw: {"api_key": token, "base_url": "https://x"})
         monkeypatch.setattr(auth_nous, "resolve_nous_runtime_credentials",
@@ -321,8 +321,8 @@ class TestDevGate:
 
     def test_gate_closed_when_claim_false(self, monkeypatch):
         token = _jwt({"sub": "u", "tool_gateway_admin": False})
-        import hermes_cli.auth as auth_mod
-        import hermes_cli.auth_nous as auth_nous
+        import aro_cli.auth as auth_mod
+        import aro_cli.auth_nous as auth_nous
         monkeypatch.setattr(auth_mod, "resolve_nous_runtime_credentials",
                             lambda **kw: {"api_key": token, "base_url": "https://x"})
         monkeypatch.setattr(auth_nous, "resolve_nous_runtime_credentials",
@@ -331,8 +331,8 @@ class TestDevGate:
 
     def test_maybe_push_inert_when_gate_closed(self, monkeypatch):
         token = _jwt({"sub": "u"})
-        import hermes_cli.auth as auth_mod
-        import hermes_cli.auth_nous as auth_nous
+        import aro_cli.auth as auth_mod
+        import aro_cli.auth_nous as auth_nous
         monkeypatch.setattr(auth_mod, "resolve_nous_runtime_credentials",
                             lambda **kw: {"api_key": token})
         monkeypatch.setattr(auth_nous, "resolve_nous_runtime_credentials",
@@ -342,8 +342,8 @@ class TestDevGate:
         assert ssc.maybe_push_skills() is None
 
     def test_maybe_pull_inert_when_not_logged_in(self, monkeypatch):
-        import hermes_cli.auth as auth_mod
-        import hermes_cli.auth_nous as auth_nous
+        import aro_cli.auth as auth_mod
+        import aro_cli.auth_nous as auth_nous
 
         def _raise(**kw):
             raise RuntimeError("not logged in")
@@ -461,11 +461,11 @@ class TestMergeDecision:
 @pytest.fixture
 def synced_env(tmp_path, monkeypatch):
     """A HERMES_HOME with two opted-in skills + a token-carrying identity."""
-    import hermes_constants
+    import aro_constants
     home = tmp_path / "hermes"
     skills = home / "skills"
     skills.mkdir(parents=True)
-    monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: home)
+    monkeypatch.setattr(aro_constants, "get_hermes_home", lambda: home)
     monkeypatch.setattr(ssc, "_skills_dir", lambda: skills)
 
     _write_skill(skills, "alpha", body="alpha v1\n")
@@ -728,7 +728,7 @@ class TestEnvConfig:
     def test_base_url_defaults_to_none_when_unconfigured(self, monkeypatch):
         # OLYQA does not dial any external Hermes/Nous sync server by default.
         monkeypatch.delenv("HERMES_SYNC_BASE_URL", raising=False)
-        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {}, raising=False)
+        monkeypatch.setattr("aro_cli.config.load_config", lambda: {}, raising=False)
         assert ssc.resolve_sync_base_url() is None
 
     def test_default_sync_base_url_is_empty(self):
@@ -737,7 +737,7 @@ class TestEnvConfig:
     def test_config_overrides_default(self, monkeypatch):
         monkeypatch.delenv("HERMES_SYNC_BASE_URL", raising=False)
         monkeypatch.setattr(
-            "hermes_cli.config.load_config",
+            "aro_cli.config.load_config",
             lambda: {"sync": {"base_url": "https://cfg.example/"}},
             raising=False,
         )
@@ -746,7 +746,7 @@ class TestEnvConfig:
     def test_feature_enabled_env(self, monkeypatch):
         # Default off.
         monkeypatch.delenv("HERMES_SYNC_ENABLED", raising=False)
-        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {}, raising=False)
+        monkeypatch.setattr("aro_cli.config.load_config", lambda: {}, raising=False)
         assert ssc.sync_feature_enabled() is False
         for truthy in ("1", "true", "YES", "on"):
             monkeypatch.setenv("HERMES_SYNC_ENABLED", truthy)
@@ -757,7 +757,7 @@ class TestEnvConfig:
 
     def test_default_opt_in_env(self, monkeypatch):
         monkeypatch.delenv("HERMES_SYNC_DEFAULT_OPT_IN", raising=False)
-        monkeypatch.setattr("hermes_cli.config.load_config", lambda: {}, raising=False)
+        monkeypatch.setattr("aro_cli.config.load_config", lambda: {}, raising=False)
         assert ssc.sync_default_opt_in() is False
         monkeypatch.setenv("HERMES_SYNC_DEFAULT_OPT_IN", "true")
         assert ssc.sync_default_opt_in() is True
@@ -765,7 +765,7 @@ class TestEnvConfig:
     def test_config_yaml_fallback_when_no_env(self, monkeypatch):
         monkeypatch.delenv("HERMES_SYNC_ENABLED", raising=False)
         monkeypatch.setattr(
-            "hermes_cli.config.load_config",
+            "aro_cli.config.load_config",
             lambda: {"sync": {"enabled": True}},
             raising=False,
         )
@@ -775,7 +775,7 @@ class TestEnvConfig:
         # Env wins over config.yaml (operator override precedence).
         monkeypatch.setenv("HERMES_SYNC_ENABLED", "false")
         monkeypatch.setattr(
-            "hermes_cli.config.load_config",
+            "aro_cli.config.load_config",
             lambda: {"sync": {"enabled": True}},
             raising=False,
         )
@@ -868,8 +868,8 @@ class TestOrgIdentityGate:
     def test_org_identity_requires_role_claim(self, monkeypatch):
         # Personal org: NAS stamps NO org_role -> inert, not an error path.
         token = _jwt({"sub": "u", "org_id": "org-1"})
-        import hermes_cli.auth as auth_mod
-        import hermes_cli.auth_nous as auth_nous
+        import aro_cli.auth as auth_mod
+        import aro_cli.auth_nous as auth_nous
         monkeypatch.setattr(auth_mod, "resolve_nous_runtime_credentials",
                             lambda **kw: {"api_key": token, "base_url": "https://x"})
         monkeypatch.setattr(auth_nous, "resolve_nous_runtime_credentials",
@@ -879,8 +879,8 @@ class TestOrgIdentityGate:
 
     def test_org_identity_with_role(self, monkeypatch):
         token = _jwt({"sub": "u", "org_id": "org-9", "org_role": "MEMBER"})
-        import hermes_cli.auth as auth_mod
-        import hermes_cli.auth_nous as auth_nous
+        import aro_cli.auth as auth_mod
+        import aro_cli.auth_nous as auth_nous
         monkeypatch.setattr(auth_mod, "resolve_nous_runtime_credentials",
                             lambda **kw: {"api_key": token, "base_url": "https://x"})
         monkeypatch.setattr(auth_nous, "resolve_nous_runtime_credentials",
@@ -1000,8 +1000,8 @@ class TestOrgEndToEnd:
     def test_maybe_pull_org_inert_without_role(self, monkeypatch):
         # Personal org: no org_role claim -> None, never raises.
         token = _jwt({"sub": "u", "org_id": "org-1"})
-        import hermes_cli.auth as auth_mod
-        import hermes_cli.auth_nous as auth_nous
+        import aro_cli.auth as auth_mod
+        import aro_cli.auth_nous as auth_nous
         monkeypatch.setattr(auth_mod, "resolve_nous_runtime_credentials",
                             lambda **kw: {"api_key": token})
         monkeypatch.setattr(auth_nous, "resolve_nous_runtime_credentials",

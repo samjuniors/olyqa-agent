@@ -26,9 +26,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import update_abort_recovery as abort_recovery
-from hermes_cli import update_cmd
-from hermes_cli import update_restart_recovery as recovery
+from aro_cli import update_abort_recovery as abort_recovery
+from aro_cli import update_cmd
+from aro_cli import update_restart_recovery as recovery
 
 
 class _Completed:
@@ -59,7 +59,7 @@ def _serve_runtime(pid, *, create_time=None, kind="serve", profile="default"):
 
 
 def _identity_module():
-    return __import__("hermes_cli.process_identity", fromlist=["ledger_entries"])
+    return __import__("aro_cli.process_identity", fromlist=["ledger_entries"])
 
 
 # ---------------------------------------------------------------------------
@@ -809,14 +809,14 @@ def test_spawn_failure_reports_empty_serve_coverage(monkeypatch):
 
 
 def test_serve_coverage_reaches_the_persisted_receipt(tmp_path, monkeypatch):
-    from hermes_cli import update_receipt
+    from aro_cli import update_receipt
 
     monkeypatch.setattr(update_receipt, "_receipt_dir", lambda: tmp_path)
     update_receipt.begin_update_receipt()
     update_receipt.record_gateway_restart(
         restarted_services=[],
         incomplete=True,
-        phase_error="cannot import name 'line_input' from 'hermes_cli.cli_output'",
+        phase_error="cannot import name 'line_input' from 'aro_cli.cli_output'",
         fresh_recovery={
             "requested": ["default"],
             "verified": ["default"],
@@ -878,7 +878,7 @@ def test_no_survivors_prints_nothing(capsys):
 def test_recovery_module_reports_serve_units_in_a_real_process():
     """The protocol survives a genuine subprocess round-trip."""
     result = subprocess.run(
-        [sys.executable, "-m", "hermes_cli.update_restart_recovery", "--stdin"],
+        [sys.executable, "-m", "aro_cli.update_restart_recovery", "--stdin"],
         input=json.dumps(
             {"profiles": [], "serve_units": {"recover": True, "skip": []}}
         ),
@@ -898,8 +898,8 @@ def test_recovery_module_reports_serve_units_in_a_real_process():
 
 
 def _stub_dashboard_helpers(monkeypatch, **helpers):
-    """Stub the ``hermes_cli.main_dashboard`` helpers the dashboard-cleanup path reads at call time."""
-    from hermes_cli import main_dashboard
+    """Stub the ``aro_cli.main_dashboard`` helpers the dashboard-cleanup path reads at call time."""
+    from aro_cli import main_dashboard
 
     for name, value in helpers.items():
         monkeypatch.setattr(main_dashboard, name, value)
@@ -907,7 +907,7 @@ def _stub_dashboard_helpers(monkeypatch, **helpers):
 
 def test_restarted_dashboard_unit_is_not_killed_by_the_continued_scan(monkeypatch):
     """Continuing the scan must not undo the restart it just performed."""
-    from hermes_cli import dashboard_procs
+    from aro_cli import dashboard_procs
 
     killed: list[int] = []
     _stub_dashboard_helpers(
@@ -934,7 +934,7 @@ def test_restarted_dashboard_unit_is_not_killed_by_the_continued_scan(monkeypatc
 @pytest.mark.platforms("posix")
 def test_serve_backend_survives_selection_when_the_dashboard_unit_restarts(monkeypatch):
     """A serve PID owned by a DIFFERENT unit is still selected for recovery."""
-    from hermes_cli import dashboard_procs
+    from aro_cli import dashboard_procs
 
     signalled: list[int] = []
     restarted: list[str] = []

@@ -97,7 +97,7 @@ class NousPortalAdapter(UpstreamAdapter):
             ).rstrip("/")
             return UpstreamCredential(bearer=runtime_key, base_url=base_url, expires_at=refreshed.get("expires_at"))
 
-    # auth.json access — kept local so hermes_cli.auth's public surface does not grow.
+    # auth.json access — kept local so aro_cli.auth's public surface does not grow.
 
     def _read_state(self) -> Optional[Dict[str, Any]]:
         try:

@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.gui_uninstall as gui_uninstall
-import hermes_cli.uninstall as uninstall
+import aro_cli.gui_uninstall as gui_uninstall
+import aro_cli.uninstall as uninstall
 
 
 @pytest.fixture

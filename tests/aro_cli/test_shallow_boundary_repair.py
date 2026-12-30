@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.gitlock as gitlock
+import aro_cli.gitlock as gitlock
 
 
 def git(repo, *args, check=True):

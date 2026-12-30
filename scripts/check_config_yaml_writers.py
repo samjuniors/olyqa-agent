@@ -2,7 +2,7 @@
 """Fail when a ``config.yaml`` is written by anything but the comment-preserving writer.
 
 Every writer of ``~/.hermes/config.yaml`` (and ``profiles/*/config.yaml``) must go through
-``hermes_cli.config.atomic_config_write`` (safe) or ``atomic_config_replace`` (explicit full-state)
+``aro_cli.config.atomic_config_write`` (safe) or ``atomic_config_replace`` (explicit full-state)
 → ``utils.atomic_roundtrip_yaml_save`` (ruamel
 round-trip). A PyYAML dump (``yaml.dump`` / ``yaml.safe_dump`` / ``utils.atomic_yaml_write``)
 of a config path re-serialises the parsed dict and destroys every user comment — the #92554
@@ -74,7 +74,7 @@ def scan_file(path: Path) -> list[str]:
         if SUPPRESS in line:
             return
         problems.append(
-            f"{rel}:{node.lineno}: {why} — route it through the hermes_cli.config writer seam")
+            f"{rel}:{node.lineno}: {why} — route it through the aro_cli.config writer seam")
 
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):

@@ -66,7 +66,7 @@ def _plugin_scope(source_dir: Optional[Path]):
     if source_dir is None:
         yield
         return
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from aro_constants import reset_hermes_home_override, set_hermes_home_override
     token = set_hermes_home_override(str(source_dir))
     try:
         yield
@@ -441,7 +441,7 @@ def clone_channels_refusal(source_dir: Path, source_label: str) -> Optional[str]
     """Why ``--clone-channels`` must be refused for ``source_dir``: a live multiplexer already serves
     the source, so the copied bot would be parked as a duplicate credential at once (the same finding
     the migrate preflight reports). ``None`` when the copy is allowed. Shared by CLI, REST and TUI
-    through :func:`hermes_cli.profiles.create_profile`."""
+    through :func:`aro_cli.profiles.create_profile`."""
     from aro_cli.gateway_multiplex_served import recorded_served_profiles
     from aro_cli.profiles import normalize_profile_name
     served = recorded_served_profiles()

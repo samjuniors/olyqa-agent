@@ -222,7 +222,7 @@ def _title_pin_may_share_endpoint(pinned_provider: str, main_provider: str, main
     Hosted pins (``openrouter``…) multiplex and never share the slot. A pin to ``custom``/``lmstudio``/``local``/any
     ``custom:<name>`` is assumed to share until the caller compares ``base_url``, and a bare ``<name>`` /
     display-name pin is the same endpoint when it aliases the main ``custom:<name>`` route
-    (``hermes_cli.providers.custom_provider_aliases`` — the resolver's own identity set) or resolves to a
+    (``aro_cli.providers.custom_provider_aliases`` — the resolver's own identity set) or resolves to a
     configured custom entry serving ``main_base_url`` (a keyed ``providers:`` entry's display name does not
     alias its ``custom:<key>`` id).
     """
@@ -718,7 +718,7 @@ def _kanban_task_title() -> Optional[str]:
         return None
     try:
         from aro_cli import kanban_db, kanban_db_connect
-        from hermes_state import SessionDB
+        from aro_state import SessionDB
         with kanban_db_connect.connect_closing() as conn:
             task = kanban_db.get_task(conn, task_id)
         title = " ".join((task.title or "").split()) if task is not None else ""

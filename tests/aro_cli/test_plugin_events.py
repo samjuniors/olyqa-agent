@@ -1,14 +1,14 @@
 """Public event bridge for plugin backends (#116305 item 8, salvage of #116419).
 
 A plugin backend pushes events to its own desktop half through
-``hermes_cli.plugin_events`` instead of importing
+``aro_cli.plugin_events`` instead of importing
 ``tui_gateway.server._broadcast_global_event``.
 """
 from __future__ import annotations
 
 import pytest
 
-from hermes_cli import plugin_events
+from aro_cli import plugin_events
 
 
 class _Peer:

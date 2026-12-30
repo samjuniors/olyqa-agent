@@ -1,7 +1,7 @@
 """``olyqa plugins`` catalog surface: resolution, provenance sidecar, search/browse/info/validate,
 catalog-aware update, plus the dashboard/TUI-facing catalog payload helpers.
 
-Sibling of :mod:`hermes_cli.plugins_cmd` (the installer core, enable/disable state and console helpers
+Sibling of :mod:`aro_cli.plugins_cmd` (the installer core, enable/disable state and console helpers
 live there and are imported late — this module is imported BY ``plugins_cmd``).
 """
 

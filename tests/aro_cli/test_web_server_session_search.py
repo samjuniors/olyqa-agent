@@ -1,7 +1,7 @@
 import asyncio
 
-from hermes_cli import web_server
-import hermes_cli.web_routers.sessions as _rt_sessions
+from aro_cli import web_server
+import aro_cli.web_routers.sessions as _rt_sessions
 
 
 class _FakeSessionDB:
@@ -110,7 +110,7 @@ class _FakeSessionDB:
 def test_desktop_session_search_merges_id_matches_before_content_matches(monkeypatch):
     _FakeSessionDB.opened_read_only = None
     _FakeSessionDB.requested_fields = None
-    monkeypatch.setattr("hermes_state.SessionDB", _FakeSessionDB)
+    monkeypatch.setattr("aro_state.SessionDB", _FakeSessionDB)
 
     response = asyncio.run(_rt_sessions.search_sessions(q="20260603", limit=2))
 
@@ -193,8 +193,8 @@ def test_desktop_session_search_attaches_profile_to_rich_results(monkeypatch):
                 "archived": False,
             }
 
-    monkeypatch.setattr("hermes_state.SessionDB", _RichFakeSessionDB)
-    monkeypatch.setattr("hermes_cli.profiles.profile_exists", lambda name: True)
+    monkeypatch.setattr("aro_state.SessionDB", _RichFakeSessionDB)
+    monkeypatch.setattr("aro_cli.profiles.profile_exists", lambda name: True)
     response = asyncio.run(_rt_sessions.search_sessions(q="20260603", limit=1, profile="personal"))
     assert response["results"][0]["profile"] == "personal"
     assert response["results"][0]["title"] == "Custom Title"
@@ -252,7 +252,7 @@ class _DeepLineageSessionDB(_FakeSessionDB):
 
 
 def test_deep_lineage_search_resolves_tip_from_matched_id(monkeypatch):
-    monkeypatch.setattr("hermes_state.SessionDB", _DeepLineageSessionDB)
+    monkeypatch.setattr("aro_state.SessionDB", _DeepLineageSessionDB)
 
     response = asyncio.run(_rt_sessions.search_sessions(q="content", limit=2))
 

@@ -1,5 +1,5 @@
 """Terminal-backend setup wizard (local/docker/singularity/modal/daytona/vercel/ssh/plugin).
-setup.py names are resolved through the module object so test patches on ``hermes_cli.setup.<name>``
+setup.py names are resolved through the module object so test patches on ``aro_cli.setup.<name>``
 take effect; setup.py re-exports the public entry points."""
 
 import json
@@ -325,4 +325,4 @@ def setup_terminal_backend(config: dict):
     _setup.print_success(f"Terminal backend set to: {selected_backend}")
 
 
-import aro_cli.setup as _setup  # noqa: E402  (bottom: hermes_cli.setup imports this module)
+import aro_cli.setup as _setup  # noqa: E402  (bottom: aro_cli.setup imports this module)

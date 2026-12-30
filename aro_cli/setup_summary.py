@@ -1,5 +1,5 @@
 """Setup-completion summary (tool availability + "Setup Complete!" banner). setup.py names are
-resolved through the module object so test patches on ``hermes_cli.setup.<name>`` take effect."""
+resolved through the module object so test patches on ``aro_cli.setup.<name>`` take effect."""
 
 import logging
 from tools import tool_backend_helpers
@@ -212,7 +212,7 @@ def _print_section_header(title):
 
 def _print_setup_summary(config: dict, hermes_home):
     """Print the setup completion summary."""
-    from hermes_constants import display_hermes_home as _dhh
+    from aro_constants import display_hermes_home as _dhh
     # Provider readiness — the one thing setup must produce. A user who cancelled the API-key
     # prompt mid-wizard used to exit "successfully" with NO working model; say so loudly.
     try:
@@ -271,4 +271,4 @@ def _print_setup_summary(config: dict, hermes_home):
     print()
 
 
-import aro_cli.setup as _setup  # noqa: E402  (bottom: hermes_cli.setup imports this module)
+import aro_cli.setup as _setup  # noqa: E402  (bottom: aro_cli.setup imports this module)

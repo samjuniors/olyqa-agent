@@ -12,8 +12,8 @@ import ssl
 import httpx
 import pytest
 
-from hermes_cli import auth_codex
-from hermes_cli.auth import AuthError
+from aro_cli import auth_codex
+from aro_cli.auth import AuthError
 
 
 _SSL_EOF_MESSAGE = (

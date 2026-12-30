@@ -660,7 +660,7 @@ class CompressionCommitFence:
             release()
 
 
-# Defaults for the in-agent progress-aware wrap; mirror hermes_cli.config.DEFAULT_CONFIG["compression"] keys.
+# Defaults for the in-agent progress-aware wrap; mirror aro_cli.config.DEFAULT_CONFIG["compression"] keys.
 DEFAULT_CONTEXT_TIMEOUT_SECONDS = 120.0
 DEFAULT_CONTEXT_TOTAL_CEILING_SECONDS = 600.0
 
@@ -1428,10 +1428,10 @@ def _warn_checkpoint_required_without_capable_provider(agent: Any) -> None:
 
 def _lock_api_is_absent_on_session_db(lock_db: Any) -> bool:
     """Whether the live in-memory SessionDB class structurally predates locks.
-    Only the exact old ``hermes_state.SessionDB`` class (hot-reload skew) may fail open; proxies, lookalikes,
+    Only the exact old ``aro_state.SessionDB`` class (hot-reload skew) may fail open; proxies, lookalikes,
     non-callables and descriptor failures fail closed."""
     try:
-        from hermes_state import SessionDB
+        from aro_state import SessionDB
         missing = object()
         return (
             type(lock_db) is SessionDB
@@ -1655,7 +1655,7 @@ def _rebind_session_context(session_id: str) -> None:
     except Exception:
         os.environ["HERMES_SESSION_ID"] = session_id
     with contextlib.suppress(Exception):
-        from hermes_logging import set_session_context
+        from aro_logging import set_session_context
         set_session_context(session_id)
 
 

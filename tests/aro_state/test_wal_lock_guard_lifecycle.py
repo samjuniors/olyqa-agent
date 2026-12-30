@@ -14,7 +14,7 @@ import sys
 import pytest
 
 import aro_state_lockguard as lg
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from tests.aro_state._wal_generation_harness import make_db, pin_wal, require_wal
 
 pytestmark = pytest.mark.platforms("linux")

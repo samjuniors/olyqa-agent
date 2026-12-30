@@ -1,7 +1,7 @@
 """Capability consent (#64228): declared-vs-granted reads, the consent screen, ``olyqa plugins
 capabilities`` and the legacy ``allow_tool_override`` grant.
 
-Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
+Sibling of :mod:`aro_cli.plugins_cmd` (the facade re-exports the names other modules use and is
 imported late here, never at module level).
 """
 

@@ -33,7 +33,7 @@ def has_xai_credentials() -> bool:
     if (get_secret("XAI_API_KEY", "") or "").strip():
         return True
     try:
-        from hermes_constants import get_hermes_home
+        from aro_constants import get_hermes_home
         auth_path = get_hermes_home() / "auth.json"
         if not auth_path.exists():
             return False
@@ -146,7 +146,7 @@ def maybe_mark_xai_storage_notice_seen(section_name: str) -> Optional[str]:
     if not notice:
         return None
     try:
-        from hermes_constants import get_hermes_home
+        from aro_constants import get_hermes_home
         marker_dir = get_hermes_home() / "state"
         marker_dir.mkdir(parents=True, exist_ok=True)
         marker = marker_dir / f"{section_name}_xai_storage_notice_seen"
@@ -188,7 +188,7 @@ def resolve_xai_http_credentials(
     entry, not whichever its strategy selects first.
 
     Prefers Hermes-managed xAI OAuth credentials when available, then falls back to ``XAI_API_KEY`` resolved
-    via ``hermes_cli.config.get_env_value`` so keys stored in ``~/.hermes/.env`` (the standard OLYQA
+    via ``aro_cli.config.get_env_value`` so keys stored in ``~/.hermes/.env`` (the standard OLYQA
     location) are honored — not just ones already exported into ``os.environ``. This keeps direct xAI
     endpoints (images, TTS, STT, etc.) aligned with the main runtime auth model and preserves the regression
     contract from PR #17140 / #17163.

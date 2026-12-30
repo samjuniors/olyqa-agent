@@ -3,7 +3,7 @@ persist, confirmation — one copy of each step. Prompt strings and the config k
 their insertion order = config.yaml key order) are behavior; keep them byte-identical.
 
 main_provider_setup / auth / config imports are lazy on purpose: main.py imports the flows (import
-cycle) and tests patch ``hermes_cli.config.load_config`` etc. at call time.
+cycle) and tests patch ``aro_cli.config.load_config`` etc. at call time.
 """
 
 from __future__ import annotations

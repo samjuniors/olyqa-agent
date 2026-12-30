@@ -1,7 +1,7 @@
 """Shared device-code / loopback-PKCE / browser / TLS helpers for interactive OAuth logins.
 
 Split out of ``hermes_cli/auth.py`` and re-exported there; origin helpers are imported lazily
-inside each function so ``hermes_cli.auth.<name>`` patches still intercept (and no import cycle).
+inside each function so ``aro_cli.auth.<name>`` patches still intercept (and no import cycle).
 """
 
 from __future__ import annotations
@@ -411,7 +411,7 @@ def _print_login_success(
     print()
     print("Login successful!")
     if show_auth_state:
-        from hermes_constants import display_hermes_home as _dhh
+        from aro_constants import display_hermes_home as _dhh
         print(f"  Auth state: {_dhh()}/auth.json")
     print(f"  Config updated: {config_path} (model.provider={provider_id})")
 

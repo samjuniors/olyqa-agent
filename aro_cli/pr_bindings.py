@@ -28,7 +28,7 @@ _MAX_BODY_CHARS = 4000
 
 
 def _path() -> Path:
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     return get_hermes_home() / _FILENAME
 
 

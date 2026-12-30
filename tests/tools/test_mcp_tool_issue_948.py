@@ -210,11 +210,11 @@ def _toolchain_bin(root, *names):
 
 
 def _pm_ships(monkeypatch, *, node_dirs=(), uv=None):
-    import hermes_constants
+    import aro_constants
     import pm
 
     monkeypatch.setattr(pm, "ensure", lambda name, **kw: None)
-    monkeypatch.setattr(hermes_constants, "with_hermes_node_path",
+    monkeypatch.setattr(aro_constants, "with_hermes_node_path",
                         lambda env: {**env, "PATH": os.pathsep.join(map(str, node_dirs))})
     monkeypatch.setattr(pm, "uv_launcher", lambda name: uv.with_name(name) if uv else None)
 

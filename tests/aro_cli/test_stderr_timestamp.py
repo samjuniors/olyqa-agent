@@ -1,4 +1,4 @@
-"""Tests for hermes_cli.stderr_timestamp."""
+"""Tests for aro_cli.stderr_timestamp."""
 
 import os
 import re
@@ -15,7 +15,7 @@ from gateway.restart import (
     GATEWAY_SERVICE_RESTART_EXIT_CODE,
     LAUNCHD_LABEL_ENV,
 )
-from hermes_cli import stderr_timestamp
+from aro_cli import stderr_timestamp
 
 
 def _script(tmp_path, name: str, source: str) -> str:
@@ -89,7 +89,7 @@ def test_wrapper_timestamps_child_stdout_into_its_own_stdout(tmp_path):
 
     with open(stdout_log, "ab") as out:
         rc = subprocess.run(
-            [sys.executable, "-m", "hermes_cli.stderr_timestamp", "--error-log", str(error_log), "--",
+            [sys.executable, "-m", "aro_cli.stderr_timestamp", "--error-log", str(error_log), "--",
              sys.executable, "-c", code],
             stdout=out,
             timeout=30,
@@ -314,7 +314,7 @@ def test_wrapper_forwards_sigusr1_restart_request_to_child(tmp_path):
         "sys.exit(1)\n"
     )
     wrapper = subprocess.Popen(
-        [sys.executable, "-m", "hermes_cli.stderr_timestamp", "--error-log", str(log_path), "--",
+        [sys.executable, "-m", "aro_cli.stderr_timestamp", "--error-log", str(log_path), "--",
          sys.executable, "-c", child],
         stderr=subprocess.DEVNULL,
         start_new_session=True,

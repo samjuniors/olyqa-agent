@@ -20,10 +20,10 @@ import pytest
 
 from fastapi.testclient import TestClient
 
-from hermes_cli import web_server
-import hermes_cli.web_server_chat as _web_server_chat
-from hermes_cli.dashboard_auth import clear_providers, register_provider
-from hermes_cli.dashboard_auth.ws_tickets import (
+from aro_cli import web_server
+import aro_cli.web_server_chat as _web_server_chat
+from aro_cli.dashboard_auth import clear_providers, register_provider
+from aro_cli.dashboard_auth.ws_tickets import (
     _reset_for_tests,
     consume_internal_credential,
     internal_ws_credential,
@@ -319,7 +319,7 @@ class TestWsAuthOkGated:
     def test_session_token_audit_logs(self, gated_app, tmp_path, monkeypatch):
         """Accept and reject of a session token both audit."""
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-        from hermes_cli.dashboard_auth import audit as audit_mod
+        from aro_cli.dashboard_auth import audit as audit_mod
 
         if hasattr(audit_mod, "_LOGGER"):
             monkeypatch.setattr(audit_mod, "_LOGGER", None, raising=False)
@@ -346,7 +346,7 @@ class TestWsAuthOkGated:
     def test_rejection_audit_logs(self, gated_app, tmp_path, monkeypatch):
         # Point the audit log at a tmp dir so we can read what got written.
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-        from hermes_cli.dashboard_auth import audit as audit_mod
+        from aro_cli.dashboard_auth import audit as audit_mod
 
         # The log path is resolved lazily on the first audit_log() call;
         # bust any cached handler so it re-resolves.

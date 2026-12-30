@@ -1,6 +1,6 @@
 """Dashboard theme/font and dashboard-plugin (discovery, hub, install/enable, asset serving) routes.
 
-Extracted from ``hermes_cli.web_server``; helpers/state that tests monkeypatch on
+Extracted from ``aro_cli.web_server``; helpers/state that tests monkeypatch on
 ``web_server`` stay there and are resolved late at call time (cycle-safe).
 """
 
@@ -293,14 +293,14 @@ async def delete_agent_plugin(request: Request, name: str):
 async def post_agent_plugin_activate(request: Request):
     """``olyqa plugins install`` / ``enable`` in another process asks this backend to load the plugin
     for ``home`` and hand its MCP servers and skills to that profile's open chats
-    (``hermes_cli.plugins_activation.load_and_go_live``). ``home`` must be a profile this host serves."""
+    (``aro_cli.plugins_activation.load_and_go_live``). ``home`` must be a profile this host serves."""
     _require_token(request)
     try:
         body = await request.json()
     except Exception:
         body = {}
     name = _validate_plugin_name(str((body or {}).get("name") or ""))
-    from hermes_constants import get_hermes_home, hermes_home_key, profile_name_for_home
+    from aro_constants import get_hermes_home, hermes_home_key, profile_name_for_home
     home = Path(str((body or {}).get("home") or "")).expanduser()
     profile = profile_name_for_home(home) if str(home) not in ("", ".") else None
     if profile is None:

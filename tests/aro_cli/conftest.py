@@ -15,7 +15,7 @@ def all_assignees_spawnable(monkeypatch):
     those tasks into ``skipped_nonspawnable`` instead of spawning, which
     would break tests that assert spawn behavior.
     """
-    from hermes_cli import profiles
+    from aro_cli import profiles
     monkeypatch.setattr(profiles, "profile_exists", lambda name: True)
 
 
@@ -38,7 +38,7 @@ def _suppress_concurrent_hermes_gate(request, monkeypatch):
     if request.node.get_closest_marker("real_concurrent_gate"):
         return
     try:
-        from hermes_cli import main as _cli_main
+        from aro_cli import main as _cli_main
     except Exception:
         return
     # raising=False: under pytest's per-test spawn isolation, a concurrent
@@ -66,8 +66,8 @@ def _source_channels_resolve_locally(request, monkeypatch):
     """
     if request.node.get_closest_marker("real_release_channels"):
         return
-    from hermes_cli import source_releases
-    from hermes_cli.release_channels import ChannelResolution
+    from aro_cli import source_releases
+    from aro_cli.release_channels import ChannelResolution
 
     def resolve(name, repository):
         record = {"schema": 1, "name": name, "repository": repository, "policy": "source-branch",
@@ -92,7 +92,7 @@ def _discharge_host_update_obligation():
 
     def _clear() -> None:
         try:
-            from hermes_cli.update_host_obligation import clear_host_obligation
+            from aro_cli.update_host_obligation import clear_host_obligation
 
             clear_host_obligation()
         except Exception:
@@ -107,10 +107,10 @@ def _discharge_host_update_obligation():
 @pytest.fixture
 def isolated_source_completion(monkeypatch):
     """Unit-test the completion tail in-process; real transport is tested separately."""
-    from hermes_cli import update_cmd, update_completion
+    from aro_cli import update_cmd, update_completion
 
-    monkeypatch.setattr("hermes_cli.source_build.build_update_products", lambda *a, **kw: None)
-    monkeypatch.setattr("hermes_cli.venv_sync.publish_launchers", lambda *a: None)
+    monkeypatch.setattr("aro_cli.source_build.build_update_products", lambda *a, **kw: None)
+    monkeypatch.setattr("aro_cli.venv_sync.publish_launchers", lambda *a: None)
 
     def complete(request):
         update_completion._complete_selected(request)

@@ -1,8 +1,8 @@
 """Custom-provider entry normalization and per-route lookups (TLS, headers, context length, capabilities).
 
 Split out of ``hermes_cli/config.py``; every name is re-imported there, so
-``hermes_cli.config.<name>`` keeps resolving (and monkeypatching) as before. Functions that call
-``get_compatible_custom_providers`` / ``load_config*`` import them lazily from ``hermes_cli.config``
+``aro_cli.config.<name>`` keeps resolving (and monkeypatching) as before. Functions that call
+``get_compatible_custom_providers`` / ``load_config*`` import them lazily from ``aro_cli.config``
 so tests patching that module still intercept the call.
 """
 

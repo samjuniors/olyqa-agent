@@ -2,7 +2,7 @@
 
 Ollama (native ``/api/tags`` probe, request headers, base-url resolution), LM Studio
 (``/api/v1/models``, load-on-demand) and Ollama Cloud (live + models.dev merged catalog with a
-disk cache). Split out of ``hermes_cli.models``; helpers still defined there are looked up on
+disk cache). Split out of ``aro_cli.models``; helpers still defined there are looked up on
 ``hermes_cli.models`` at call time so ``patch("aro_cli.models.<name>")`` mocks keep intercepting.
 """
 
@@ -627,7 +627,7 @@ def _strip_ollama_cloud_suffix(model_id: str) -> str:
 
 
 def _ollama_cloud_cache_path() -> Path:
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     return get_hermes_home() / "ollama_cloud_models_cache.json"
 
 

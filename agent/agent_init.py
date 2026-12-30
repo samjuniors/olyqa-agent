@@ -41,7 +41,7 @@ from agent.tool_guardrails import (
 from aro_cli.config import DEFAULT_CONFIG, cfg_get
 from aro_cli.route_identity import normalize_route_base_url
 from aro_cli.timeouts import get_provider_request_timeout
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from aro_state_ids import new_session_id
 from utils import base_url_host_matches, is_truthy_value
 
@@ -56,7 +56,7 @@ _warned_unavailable_providers: set[tuple[str, str]] = set()
 def _unavailable_warning_key(name: str) -> tuple[str, str]:
     """Once per profile home and provider: one multiplexed gateway/Desktop backend serves several
     profiles, and each one running without its memory must be told."""
-    from hermes_constants import get_hermes_home, hermes_home_key
+    from aro_constants import get_hermes_home, hermes_home_key
     return hermes_home_key(get_hermes_home()), name
 
 
@@ -712,7 +712,7 @@ def _init_turn_state(agent, run_budget_seconds):
 def _setup_logging(agent):
     # agent.log (INFO+) + errors.log (WARNING+); idempotent so per-message gateway agents
     # don't duplicate handlers.
-    from hermes_logging import setup_logging, setup_verbose_logging
+    from aro_logging import setup_logging, setup_verbose_logging
     # The ACTIVE home, not run_agent's import-time freeze: a Desktop serve backend builds agents
     # for several profiles inside set_hermes_home_override(), and the frozen launch home made
     # setup_logging() see a home it already served, so it never adopted the profile and every
@@ -723,7 +723,7 @@ def _setup_logging(agent):
         setup_verbose_logging()
         _ra().logger.info("Verbose logging enabled (third-party library logs suppressed)")
     # Quiet mode must NOT raise per-logger levels: isEnabledFor() runs before propagation and
-    # would starve the root file handlers. Noise reduction belongs in hermes_logging.
+    # would starve the root file handlers. Noise reduction belongs in aro_logging.
 
 
 def _print_key_banner(key, label: str, warn_missing: bool = False) -> None:
@@ -942,7 +942,7 @@ def _routed_client_kwargs(agent, fallback_model, _provider_timeout) -> Optional[
         # Explicit non-OpenRouter provider with no creds and no usable fallback: fail fast.
         from agent.auxiliary_unavailable import ProviderNotConfiguredError, missing_provider_credentials_message
         raise ProviderNotConfiguredError(missing_provider_credentials_message(_explicit))
-    from hermes_constants import profile_cli_selector
+    from aro_constants import profile_cli_selector
     from agent.auxiliary_unavailable import ProviderNotConfiguredError
     _sel = profile_cli_selector()
     raise ProviderNotConfiguredError(
@@ -1058,7 +1058,7 @@ _HOST_DEFAULT_HEADERS: List[tuple[str, Callable[[Any, str], Dict[str, str]]]] = 
     ("integrate.api.nvidia.com",
      _lazy_headers("agent.auxiliary_client", "build_nvidia_nim_headers", pass_base=True)),
     ("api.routermint.com", _lazy_headers("agent.client_lifecycle", "_routermint_headers")),
-    ("githubcopilot.com", _lazy_headers("hermes_cli.models", "copilot_default_headers")),
+    ("githubcopilot.com", _lazy_headers("aro_cli.models", "copilot_default_headers")),
     ("api.kimi.com", lambda _k, _b: {"User-Agent": "claude-code/0.1.0"}),
     ("portal.qwen.ai", _lazy_headers("agent.client_lifecycle", "_qwen_portal_headers")),
     ("chatgpt.com", _lazy_headers("agent.codex_headers", "codex_cloudflare_headers", pass_key=True)),

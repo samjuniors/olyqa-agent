@@ -90,7 +90,7 @@ def reconcile_profile_gateways(
     """Recreate s6 service registrations for every persistent profile.
 
     Always registers a ``gateway-default`` slot for the root profile (the implicit profile at
-    the top of ``$HERMES_HOME``): ``hermes_cli.gateway`` maps an empty profile suffix to it,
+    the top of ``$HERMES_HOME``): ``aro_cli.gateway`` maps an empty profile suffix to it,
     so it is what ``olyqa gateway start`` (no ``-p``) targets.
 
     Without it, bare ``olyqa gateway start`` inside the container would land on ``s6-svc -u

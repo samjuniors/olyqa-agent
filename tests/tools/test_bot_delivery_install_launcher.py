@@ -61,7 +61,7 @@ def test_real_delivery_launcher_imports_new_generation(tmp_path, monkeypatch):
     import json
     import os
     import subprocess
-    from hermes_cli import _launchers
+    from aro_cli import _launchers
     from pm.environments import runtime_facts_path, site_packages
 
     real_python = Path(sys.executable)

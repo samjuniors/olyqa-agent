@@ -84,7 +84,7 @@ class TestBuildAnthropicClient:
             headers = kwargs["default_headers"]
             assert headers["HTTP-Referer"] == "https://github.com/samjuniors/OLYQA"
             assert headers["X-Title"] == "OLYQA"
-            from hermes_cli.version_info import get_version_info
+            from aro_cli.version_info import get_version_info
             assert headers["User-Agent"] == f"HermesAgent/{get_version_info().base_version}"
             # Auth branch is unchanged: x-api-key via api_key, betas kept.
             assert kwargs["api_key"] == "sk-opencode-secret"

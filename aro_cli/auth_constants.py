@@ -1,6 +1,6 @@
 """Shared constants, the lazy ``httpx`` proxy and :class:`AuthError` for the auth package.
 
-Pure leaf: imports nothing from ``hermes_cli.auth`` so the per-provider modules
+Pure leaf: imports nothing from ``aro_cli.auth`` so the per-provider modules
 (``auth_nous``, ``auth_codex``, ...) can import it at module scope without cycles."""
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from typing import Any, Callable, Dict, Optional
 
 from aro_cli.version_info import get_version_info
 
-# httpx is imported lazily (~30ms) because hermes_cli.auth is on the interactive-CLI startup path
+# httpx is imported lazily (~30ms) because aro_cli.auth is on the interactive-CLI startup path
 # (credential_pool -> auxiliary_client -> cli_commands_mixin). The proxy resolves on first attribute
 # access; ``from __future__ import annotations`` keeps ``httpx.Client`` annotations unevaluated.
 import importlib as _importlib

@@ -19,7 +19,7 @@ import pytest
 
 from acp_adapter.server import HermesACPAgent
 from acp_adapter.session import SessionManager, SessionState
-from hermes_cli import mcp_startup
+from aro_cli import mcp_startup
 
 
 # ---------------------------------------------------------------------------
@@ -90,15 +90,15 @@ def test_acp_background_discovery_does_not_block_startup(monkeypatch):
         sys.modules,
         "aro_cli.config",
         _mod(
-            "hermes_cli.config",
+            "aro_cli.config",
             read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
         ),
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         _mod(
-            "hermes_cli.config",
+            "aro_cli.config",
             read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
         ),
     )
@@ -147,15 +147,15 @@ def test_acp_late_refresh_adds_tools_when_discovery_lands_after_build(monkeypatc
         sys.modules,
         "aro_cli.config",
         _mod(
-            "hermes_cli.config",
+            "aro_cli.config",
             read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
         ),
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         _mod(
-            "hermes_cli.config",
+            "aro_cli.config",
             read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
         ),
     )
@@ -232,15 +232,15 @@ def test_acp_late_refresh_skips_after_first_turn(monkeypatch):
         sys.modules,
         "aro_cli.config",
         _mod(
-            "hermes_cli.config",
+            "aro_cli.config",
             read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
         ),
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         _mod(
-            "hermes_cli.config",
+            "aro_cli.config",
             read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
         ),
     )
@@ -307,15 +307,15 @@ def test_acp_late_refresh_skips_while_turn_running(monkeypatch):
         sys.modules,
         "aro_cli.config",
         _mod(
-            "hermes_cli.config",
+            "aro_cli.config",
             read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
         ),
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         _mod(
-            "hermes_cli.config",
+            "aro_cli.config",
             read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
         ),
     )

@@ -18,7 +18,7 @@ import sqlite3
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_common import FTS_STORAGE_VERSION, FTS_TOOL_CONTENT_PREFIX_CHARS
 
 LONG_TOOL_ROW = "prefix " + ("padding " * ((FTS_TOOL_CONTENT_PREFIX_CHARS // 8) + 64)) + " tailtoken"

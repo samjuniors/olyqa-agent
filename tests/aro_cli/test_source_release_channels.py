@@ -9,9 +9,9 @@ from urllib.parse import urlsplit
 
 import pytest
 
-from hermes_cli import main, update_cmd
-from hermes_cli.source_releases import resolve_source_release
-from hermes_cli.update_channel import set_install_channel
+from aro_cli import main, update_cmd
+from aro_cli.source_releases import resolve_source_release
+from aro_cli.update_channel import set_install_channel
 
 
 def git(root, *args):
@@ -92,7 +92,7 @@ def releases(tmp_path, monkeypatch, request):
     monkeypatch.setattr(urllib.request, "urlopen", local_urlopen)
     # Legacy pointer tests below retain their HTTP/tag boundary. New CLI callers
     # consume the protocol reader, whose complete schema is tested independently.
-    from hermes_cli import source_releases
+    from aro_cli import source_releases
     def resolve_channel(name, repository):
         record = {"name": name, "repository": repository, "state": "active",
                   "policy": "source-branch" if name == "main" else "preview"}
@@ -190,7 +190,7 @@ def test_fork_origin_uses_its_own_published_release_not_the_official_pointer(rel
 
 
 def test_zip_fallback_keeps_selected_repository_and_commit(releases, monkeypatch):
-    from hermes_cli import update_cmd_zip
+    from aro_cli import update_cmd_zip
 
     seen = []
     monkeypatch.setattr(update_cmd_zip, "_abort_zip_update_if_dirty_tree", lambda: None)
@@ -249,7 +249,7 @@ def test_missing_pointers_fall_back_only_to_published_releases(releases, channel
 
 
 def test_default_update_sources_never_contact_nous(monkeypatch):
-    from hermes_cli import source_releases
+    from aro_cli import source_releases
 
     # conftest stubs _resolve_channel; an empty base is what makes the real one refuse offline.
     assert source_releases._PUBLIC_BASE == ""

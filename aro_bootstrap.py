@@ -260,7 +260,7 @@ _ENABLE_VIRTUAL_TERMINAL_PROCESSING = 0x0004
 def enable_windows_vt(streams=None) -> bool:
     """Opt the console behind stdout/stderr in to ANSI escape processing.
 
-    ``hermes_cli.colors`` and the skins emit raw SGR codes whenever stdout is a TTY. A
+    ``aro_cli.colors`` and the skins emit raw SGR codes whenever stdout is a TTY. A
     conhost console (PowerShell 5.1, cmd.exe, the installer's ``olyqa setup``) prints
     them as ``←[35m`` until the output handle has ENABLE_VIRTUAL_TERMINAL_PROCESSING, and
     shells hand native children a console with it off. The mode belongs to the console
@@ -304,7 +304,7 @@ def suppress_platform_ver_console() -> None:
     and Python 3.11.0/3.11.1 (no ``encoding="locale"`` fix) strict-utf-8-decodes the OEM
     code page output under PEP 540 mode and raises (#69413). Returning the inputs makes
     ``win32_ver()`` fall back to ``sys.getwindowsversion()`` — same data, no subprocess.
-    Mirrors ``hermes_cli._subprocess_compat.suppress_platform_ver_console`` for callers
+    Mirrors ``aro_cli._subprocess_compat.suppress_platform_ver_console`` for callers
     that never import ``hermes_cli.main``; double application is harmless.
     """
     if not _IS_WINDOWS:
@@ -459,7 +459,7 @@ def export_scratch_tmp_env() -> None:
 
     System temp is tmpfs on most Linux hosts and containers; OLYQA's browser profiles, PTY
     probes and every ``tempfile`` default a child script makes would eat RAM there. Runs at
-    import so every entry point and every child they spawn inherits it; ``hermes_cli.main``
+    import so every entry point and every child they spawn inherits it; ``aro_cli.main``
     re-runs it after ``--profile`` re-homes the process. Never raises.
     """
     try:

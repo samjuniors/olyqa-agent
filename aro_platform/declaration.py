@@ -7,7 +7,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Mapping, Optional
 
-from hermes_platform.resolver.app import AppDef
+from aro_platform.resolver.app import AppDef
 
 __all__ = [
     "AppSpec",
@@ -48,7 +48,7 @@ class RequiresSpec:
 
 @dataclass(frozen=True)
 class Declaration:
-    """A parsed declaration; satisfies ``hermes_platform.resolver.availability._HasRequirements``."""
+    """A parsed declaration; satisfies ``aro_platform.resolver.availability._HasRequirements``."""
 
     name: str
     app: Optional[AppSpec]

@@ -1,7 +1,7 @@
 """Plugin install metadata (``.install-metadata.json`` source/revision/pin records) and the git plumbing
 behind clone, exact-revision checkout, credential scrubbing and the autostashing ``git pull``.
 
-Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
+Sibling of :mod:`aro_cli.plugins_cmd` (the facade re-exports the names other modules use and is
 imported late here, never at module level).
 """
 
@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Callable, Optional
 
 from aro_cli._subprocess_compat import noninteractive_git_env
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from utils import atomic_write_text
 
 

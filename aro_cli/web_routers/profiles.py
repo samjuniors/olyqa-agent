@@ -5,7 +5,7 @@ projects/tree, pull-requests) was registered long before the generic
 ``/api/profiles/{name}`` routes on ``router``; the original global registration order is
 preserved rather than relying on Starlette's literal-before-param matching.
 
-Shared helpers are reached via the late-binding seam in :mod:`hermes_cli.web_deps`
+Shared helpers are reached via the late-binding seam in :mod:`aro_cli.web_deps`
 so a test's ``monkeypatch.setattr(<owning module>, "_helper", ...)`` keeps working.
 """
 
@@ -111,7 +111,7 @@ def _scope_profile_name(path: Path) -> Optional[str]:
     ``"default"`` for the default root (its basename -- ``.hermes`` or a custom root -- is not a
     profile name; launched from ``profiles/<name>`` the root is a *different* profile), the
     directory name for ``profiles/<name>``."""
-    from hermes_constants import get_default_hermes_root
+    from aro_constants import get_default_hermes_root
     resolved = path.resolve()
     if resolved == get_process_hermes_home().resolve():
         return None
@@ -174,7 +174,7 @@ _MISSING = object()
 @contextlib.contextmanager
 def _profile_errors(log_msg: str, *args, not_found=(FileNotFoundError,),
                     bad_request=(ValueError,)):
-    """Map hermes_cli.profiles exceptions to HTTP: ``not_found`` -> 404, ``bad_request`` -> 400
+    """Map aro_cli.profiles exceptions to HTTP: ``not_found`` -> 404, ``bad_request`` -> 400
     (in that order), anything else is logged with ``log_msg`` -> 500. HTTPException passes, and so
     does ``ProfileIdentitySettlementPending`` — a typed partial success the calling endpoint (the
     delete route) owns; it must not flatten into the generic 500."""
@@ -285,7 +285,7 @@ def _read_profile_db(name: str, home, errors: Optional[List[Dict[str, str]]],
 
 def _corrupt_profile_stores(targets) -> Dict[str, str]:
     """``{profile: "corrupt"}`` for every scanned profile whose state.db this process has latched
-    as structurally corrupt (``hermes_state_health``). Lets Desktop tell an empty or partial list
+    as structurally corrupt (``aro_state_health``). Lets Desktop tell an empty or partial list
     from a damaged store, including when some reads still succeed (#72046)."""
     return {name: STORAGE_CORRUPT for name, home in targets
             if storage_state(Path(home) / "state.db") == STORAGE_CORRUPT}
@@ -1079,7 +1079,7 @@ async def describe_profile_auto_endpoint(name: str, body: ProfileDescribeAuto):
             "description_auto": bool(outcome.ok)}
 
 
-# ── Export / Import ── wraps hermes_cli.profiles.export_profile / import_profile. Paths are
+# ── Export / Import ── wraps aro_cli.profiles.export_profile / import_profile. Paths are
 # exchanged, not bytes — the desktop backends share the filesystem with the native dialogs.
 
 

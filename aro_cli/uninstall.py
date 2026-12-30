@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 
 from aro_cli.colors import Colors, color
 
@@ -565,7 +565,7 @@ def remove_windows_bin_launchers(*, windows: bool | None = None) -> list[Path]:
     if not windows:
         return []
     try:
-        from hermes_constants import get_default_hermes_root
+        from aro_constants import get_default_hermes_root
         bin_dir = get_default_hermes_root() / "bin"
     except Exception as e:
         log_warn(f"Could not locate the managed binary dir: {e}")
@@ -601,7 +601,7 @@ def _is_windows() -> bool:
 def _is_default_hermes_home(hermes_home: Path) -> bool:
     """Return True when ``hermes_home`` points at the default (non-profile) root."""
     try:
-        from hermes_constants import get_default_hermes_root
+        from aro_constants import get_default_hermes_root
         return hermes_home.resolve() == get_default_hermes_root().resolve()
     except Exception:
         return False
@@ -957,7 +957,7 @@ def remove_dashboard_launchd_jobs() -> "list[Path]":
 
     The gateway uninstall only reaches the gateway label, so a dashboard/serve
     LaunchAgent survives a full uninstall and launchd keeps respawning its backend.
-    Mirrors the enumeration ``hermes_cli.main_dashboard`` uses to find those jobs
+    Mirrors the enumeration ``aro_cli.main_dashboard`` uses to find those jobs
     (``_launchd_plist_dirs`` + ``_parse_dashboard_runtime``): read each plist, match the
     arguments, ``launchctl bootout`` the job's domains (launchd takes the process down;
     booting out an already-unloaded job is fine and never checked), then delete the
@@ -1179,7 +1179,7 @@ class _UninstallArgs:
 
 
 def main(argv=None) -> int:
-    """Module entrypoint: ``python -m hermes_cli.uninstall --mode <gui|lite|full|data>``.
+    """Module entrypoint: ``python -m aro_cli.uninstall --mode <gui|lite|full|data>``.
 
     Exists so the desktop app can run the uninstall under a Python interpreter
     OUTSIDE the venv being deleted. On Windows, ``lite``/``full`` rmtree the
@@ -1197,7 +1197,7 @@ def main(argv=None) -> int:
     environment being removed.
     """
     import argparse
-    parser = argparse.ArgumentParser(prog="python -m hermes_cli.uninstall")
+    parser = argparse.ArgumentParser(prog="python -m aro_cli.uninstall")
     parser.add_argument(
         "--mode",
         choices=["gui", "lite", "full", "data"],

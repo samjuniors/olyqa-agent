@@ -3,8 +3,8 @@ import argparse
 import json
 import shutil
 
-from hermes_cli import update_completion
-from hermes_cli.subcommands.update import build_update_parser
+from aro_cli import update_completion
+from aro_cli.subcommands.update import build_update_parser
 from tests.aro_cli.test_update_completion_process import transition  # noqa: F401
 
 

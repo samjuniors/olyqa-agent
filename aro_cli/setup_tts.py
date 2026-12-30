@@ -1,5 +1,5 @@
 """Text-to-speech provider setup (provider picker, API-key prompts, local engine installs, xAI OAuth).
-setup.py names are resolved through the module object so test patches on ``hermes_cli.setup.<name>``
+setup.py names are resolved through the module object so test patches on ``aro_cli.setup.<name>``
 take effect; setup.py re-exports the public entry points."""
 
 import logging
@@ -198,7 +198,7 @@ def _xai_api_key_path():
         _setup.save_env_value("XAI_API_KEY", api_key)
         _setup.print_success("xAI TTS API key saved")
         return None
-    from hermes_constants import display_hermes_home as _dhh
+    from aro_constants import display_hermes_home as _dhh
     return ("No xAI API key provided for TTS. Configure XAI_API_KEY via olyqa setup model "
             f"or {_dhh()}/.env to use xAI TTS. Falling back to Edge TTS.")
 
@@ -274,4 +274,4 @@ def setup_tts(config: dict):
     _setup_tts_provider(config)
 
 
-import aro_cli.setup as _setup  # noqa: E402  (bottom: hermes_cli.setup imports this module)
+import aro_cli.setup as _setup  # noqa: E402  (bottom: aro_cli.setup imports this module)

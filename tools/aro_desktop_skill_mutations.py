@@ -33,7 +33,7 @@ _plans: dict[str, dict[str, Any]] = {}
 
 
 def _home() -> str:
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     return str(Path(get_hermes_home()).resolve())
 
 

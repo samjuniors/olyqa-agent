@@ -1,6 +1,6 @@
 """Azure Foundry wizard (OpenAI-style or Anthropic-style transport, API-key or Entra ID auth).
 
-Imports of hermes_cli.config / azure_detect stay lazy (tests patch them at call time).
+Imports of aro_cli.config / azure_detect stay lazy (tests patch them at call time).
 Prompt strings and config write order are behavior.
 """
 

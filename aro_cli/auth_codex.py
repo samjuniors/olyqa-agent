@@ -5,7 +5,7 @@ separate from the Codex CLI / VS Code extension so one app's refresh-token rotat
 invalidate the other's session.
 
 Split out of ``hermes_cli/auth.py``; origin helpers are imported lazily inside each function
-so ``hermes_cli.auth.<name>`` patches still intercept (and no import cycle).
+so ``aro_cli.auth.<name>`` patches still intercept (and no import cycle).
 """
 
 from __future__ import annotations

@@ -12,7 +12,7 @@ setting and goes to ``.env`` — the file every runtime reader (``os.getenv``, t
 of the ~700 documented variables (``TELEGRAM_GROUP_ALLOWED_USERS``, ``HERMES_TIMEZONE``, ...) are
 read straight from the environment without being registered in ``OPTIONAL_ENV_VARS``, so a registry
 check alone kept landing them in ``config.yaml``. Provider credentials keep their own rotation
-lifecycle in ``hermes_cli.credential_lifecycle``.
+lifecycle in ``aro_cli.credential_lifecycle``.
 """
 
 import re

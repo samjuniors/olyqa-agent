@@ -6,8 +6,8 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli.dashboard_procs import _is_desktop_local_serve_cmdline
-from hermes_cli.update_cmd_windows import _hermes_holder_subcommand, _is_backend_argv
+from aro_cli.dashboard_procs import _is_desktop_local_serve_cmdline
+from aro_cli.update_cmd_windows import _hermes_holder_subcommand, _is_backend_argv
 
 LOOPBACK = "--host 127.0.0.1 --port 0"
 
@@ -55,7 +55,7 @@ def test_profile_liveness_is_the_shared_ladder(tmp_path, monkeypatch):
     """``_check_gateway_running`` is ``resolve_gateway_liveness`` scoped to the profile dir, with the
     PID rung reading (never cleaning) THAT profile's ``gateway.pid``."""
     import gateway.status as gw_status
-    from hermes_cli.profiles import _check_gateway_running
+    from aro_cli.profiles import _check_gateway_running
 
     seen: dict = {}
 
@@ -83,8 +83,8 @@ BACKENDS = [
 
 
 def test_dashboard_scan_selects_entrypoint_plus_subcommand_tokens_never_substrings(monkeypatch):
-    import hermes_cli.dashboard_procs as dashboard_procs
-    import hermes_cli.process_identity as process_identity
+    import aro_cli.dashboard_procs as dashboard_procs
+    import aro_cli.process_identity as process_identity
 
     monkeypatch.setattr(dashboard_procs, "_iter_process_table",
                         lambda: [(4242, DECOY), *((5000 + i, cmd) for i, cmd in enumerate(BACKENDS))])
@@ -93,7 +93,7 @@ def test_dashboard_scan_selects_entrypoint_plus_subcommand_tokens_never_substrin
 
 
 def test_dashboard_runtime_parse_refuses_the_decoy_and_reads_a_real_backend():
-    from hermes_cli.main_dashboard import _parse_dashboard_runtime
+    from aro_cli.main_dashboard import _parse_dashboard_runtime
 
     assert _parse_dashboard_runtime(DECOY) is None
     assert _parse_dashboard_runtime(BACKENDS[0]) == ("serve", "127.0.0.1", 0)

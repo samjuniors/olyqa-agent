@@ -3,7 +3,7 @@
 
 def _pipe_request_openai() -> str | None:
     from tui_gateway.provider_key_pipe import ProviderKeyUnavailable, current_provider_key_pipe
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     pipe = current_provider_key_pipe()
     if pipe is None:
@@ -36,7 +36,7 @@ def resolve_protected_openai(model, requested, overrides):
     from aro_cli.config import load_config
     from agent.protected_openai_http import OPENAI_DIRECT_BASE, ProtectedOpenAIKey
     from agent.secret_scope import get_secret_str
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     _raise_if_provider_disabled("openai-api")
     cfg = load_config()

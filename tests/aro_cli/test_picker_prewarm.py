@@ -11,8 +11,8 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-import hermes_cli.model_switch as ms
-from hermes_cli import model_switch_providers
+import aro_cli.model_switch as ms
+from aro_cli import model_switch_providers
 
 
 def _reset_guard():
@@ -60,8 +60,8 @@ def test_prewarm_warms_the_active_custom_endpoint_for_the_next_open(monkeypatch)
     ever probed live at most once, and every open after that first probe is
     served from the disk cache with zero additional network calls.
     """
-    import hermes_cli.inventory as inventory_mod
-    import hermes_cli.models as models_mod
+    import aro_cli.inventory as inventory_mod
+    import aro_cli.models as models_mod
 
     _reset_guard()
 

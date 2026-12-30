@@ -22,7 +22,7 @@ import aro_cli.auth as auth_mod
 from aro_cli.auth import PROVIDER_REGISTRY
 from aro_cli.auth_plugin_providers import (
     dispatch_plugin_auth, is_refreshable_oauth_provider, plugin_missing_auth_handler_error)
-from hermes_constants import OPENROUTER_BASE_URL
+from aro_constants import OPENROUTER_BASE_URL
 from aro_cli.secret_prompt import masked_secret_prompt
 
 

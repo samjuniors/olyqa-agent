@@ -15,7 +15,7 @@ from unittest.mock import MagicMock, patch
 
 from agent.context_compressor import SUMMARY_PREFIX
 from agent.prompt_builder import STEER_MARKER_OPEN, steer_user_row
-from hermes_state import SessionDB
+from aro_state import SessionDB
 
 STEER = "Stop the audit; fix the login bug instead."
 

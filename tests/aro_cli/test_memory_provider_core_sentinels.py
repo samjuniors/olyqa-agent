@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import doctor, doctor_state
-from hermes_cli import memory_provider_migration as mig
+from aro_cli import doctor, doctor_state
+from aro_cli import memory_provider_migration as mig
 
 
 @pytest.mark.parametrize("sentinel", ["builtin", "Default", "none"])

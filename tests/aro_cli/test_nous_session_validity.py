@@ -4,8 +4,8 @@ import base64
 import json
 import time
 
-import hermes_cli.auth as auth
-import hermes_cli.auth_nous as auth_nous
+import aro_cli.auth as auth
+import aro_cli.auth_nous as auth_nous
 
 
 def _invoke_jwt(*, seconds: int = 3600) -> str:

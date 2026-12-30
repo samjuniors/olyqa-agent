@@ -1,14 +1,14 @@
 """Raw-YAML config and token/cost analytics dashboard routes.
 
-Extracted from ``hermes_cli.web_server``; app state and helpers are late-bound through
-:mod:`hermes_cli.web_deps` (cycle-safe, monkeypatch-friendly).
+Extracted from ``aro_cli.web_server``; app state and helpers are late-bound through
+:mod:`aro_cli.web_deps` (cycle-safe, monkeypatch-friendly).
 """
 
 import asyncio
 import time
 from typing import Any, Dict, List, Optional
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 from fastapi import APIRouter, HTTPException, Query
 
 from aro_cli.config import get_config_path, read_raw_config

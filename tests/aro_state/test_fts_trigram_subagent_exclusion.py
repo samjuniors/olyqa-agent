@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_common import SCHEMA_VERSION
 
 @pytest.fixture

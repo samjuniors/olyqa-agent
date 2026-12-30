@@ -14,9 +14,9 @@ unsubscribe) and ``_format_kanban_event_text``.
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import kanban_db_notify as kbn
+from aro_cli import kanban_db as kb
+from aro_cli import kanban_db_connect as kbc
+from aro_cli import kanban_db_notify as kbn
 from tui_gateway.server import (
     _collect_kanban_notifications,
     _format_kanban_event_text,
@@ -202,7 +202,7 @@ class TestCollectKanbanNotifications:
         have its subscription claimed from the one shared board — the poller
         needs no per-profile home binding.
         """
-        from hermes_constants import (
+        from aro_constants import (
             reset_hermes_home_override,
             set_hermes_home_override,
         )

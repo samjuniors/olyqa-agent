@@ -4,8 +4,8 @@
 work on a file several Hermes processes share (gateway service, the Desktop
 app's `hermes serve` backend, CLI sessions, the TUI slash worker):
 
-* `hermes_state_common.fts_rebuild_admission` — full structural FTS rebuilds
-* `hermes_state_repair._cross_process_repair_lock`   — writable_schema surgery / VACUUM
+* `aro_state_common.fts_rebuild_admission` — full structural FTS rebuilds
+* `aro_state_repair._cross_process_repair_lock`   — writable_schema surgery / VACUUM
 
 Both document themselves as fail-closed, and both honoured that only for a
 *timed-out* acquire. When the lock file could not be `open()`ed at all they
@@ -33,10 +33,10 @@ from pathlib import Path
 
 import pytest
 
-import hermes_state
-import aro_state_repair as hermes_state_repair
-import aro_state_common as hermes_state_common
-from hermes_state import SessionDB
+import aro_state
+import aro_state_repair as aro_state_repair
+import aro_state_common as aro_state_common
+from aro_state import SessionDB
 from aro_state_repair import repair_state_db_schema
 
 
@@ -62,7 +62,7 @@ def test_fts_admission_fails_closed_when_lock_file_is_unopenable(tmp_path):
     db_path = tmp_path / "state.db"
     _make_unopenable(db_path.with_name(db_path.name + ".fts_rebuild.lock"))
 
-    with hermes_state_common.fts_rebuild_admission(db_path) as admitted:
+    with aro_state_common.fts_rebuild_admission(db_path) as admitted:
         assert admitted is False
 
 
@@ -71,7 +71,7 @@ def test_fts_admission_still_admits_a_pathless_db(tmp_path):
 
     The fix must not turn the legitimate no-op case into a permanent deferral.
     """
-    with hermes_state_common.fts_rebuild_admission(None) as admitted:
+    with aro_state_common.fts_rebuild_admission(None) as admitted:
         assert admitted is True
 
 
@@ -132,7 +132,7 @@ def test_repair_lock_fails_closed_when_lock_file_is_unopenable(tmp_path):
     db_path = tmp_path / "state.db"
     _make_unopenable(db_path.with_name(db_path.name + ".repair.lock"))
 
-    with hermes_state_repair._cross_process_repair_lock(db_path) as holding:
+    with aro_state_repair._cross_process_repair_lock(db_path) as holding:
         assert holding is False
 
 
@@ -147,7 +147,7 @@ def test_repair_skips_surgery_when_lock_file_is_unopenable(tmp_path):
     db_path = tmp_path / "state.db"
     _build_healthy_db(db_path)
     _corrupt_duplicate_fts(db_path)
-    assert hermes_state_repair._db_opens_cleanly(db_path) is not None
+    assert aro_state_repair._db_opens_cleanly(db_path) is not None
     before = db_path.read_bytes()
 
     _make_unopenable(db_path.with_name(db_path.name + ".repair.lock"))

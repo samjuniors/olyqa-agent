@@ -45,7 +45,7 @@ def stamp_product(root, product, out):
 
 
 def test_source_build_uses_selected_python_for_isolated_icon_child(tmp_path, monkeypatch):
-    from hermes_cli.source_build import source_build_env
+    from aro_cli.source_build import source_build_env
     from pm import paths
     from pm.environments import site_packages, venv_python
 
@@ -66,7 +66,7 @@ def test_source_build_uses_selected_python_for_isolated_icon_child(tmp_path, mon
 
 
 def test_automatic_build_preserves_pm_admission_intent(monkeypatch):
-    from hermes_cli.source_build import source_build_env
+    from aro_cli.source_build import source_build_env
 
     intent = []
     def acquire(name, *, base_env, explicit):
@@ -78,7 +78,7 @@ def test_automatic_build_preserves_pm_admission_intent(monkeypatch):
 
 
 def test_installed_npm_does_not_authorize_missing_workspace_dependencies(source_checkout, monkeypatch):
-    from hermes_cli.source_build import prepare_source_dependencies, source_build_env
+    from aro_cli.source_build import prepare_source_dependencies, source_build_env
 
     root, _ = source_checkout
     env = source_build_env()
@@ -210,7 +210,7 @@ def _events(root):
 
 @pytest.mark.platforms("posix")
 def test_preparation_reuses_only_the_exact_completed_workspace_union(source_checkout):
-    from hermes_cli.source_build import prepare_source_dependencies, source_build_env
+    from aro_cli.source_build import prepare_source_dependencies, source_build_env
 
     root, acquired = source_checkout
     before = (root / "package-lock.json").read_bytes()
@@ -255,8 +255,8 @@ def test_preparation_reuses_only_the_exact_completed_workspace_union(source_chec
 @pytest.mark.platforms("linux")
 @pytest.mark.parametrize("desktop", [False, True])
 def test_update_builds_selected_products_after_one_union_preparation(source_products, desktop):
-    from hermes_cli.source_build import build_update_products
-    from hermes_cli.main_web_build import _web_ui_build_needed
+    from aro_cli.source_build import build_update_products
+    from aro_cli.main_web_build import _web_ui_build_needed
 
     root, acquired = source_products
     app = root / "apps/desktop/release/linux-unpacked/hermes"
@@ -277,7 +277,7 @@ def test_update_builds_selected_products_after_one_union_preparation(source_prod
 
 @pytest.mark.platforms("linux")
 def test_update_recompiles_only_products_whose_inputs_changed(source_products):
-    from hermes_cli.source_build import build_update_products
+    from aro_cli.source_build import build_update_products
 
     root, _ = source_products
 
@@ -299,7 +299,7 @@ def test_update_recompiles_only_products_whose_inputs_changed(source_products):
 @pytest.mark.platforms("linux")
 @pytest.mark.parametrize("step", ["tui", "web", "desktop"])
 def test_update_failure_raises_without_retries_or_replacing_live_app(source_products, step):
-    from hermes_cli.source_build import build_update_products
+    from aro_cli.source_build import build_update_products
 
     root, acquired = source_products
     app = root / "apps/desktop/release/linux-unpacked/hermes"
@@ -324,8 +324,8 @@ def test_module_cli_builds_the_requested_products(source_products, desktop, monk
     root, acquired = source_products
     monkeypatch.setattr(sys, "argv", ["source_build", "--source", str(root)] + (["--desktop"] if desktop else []))
     # run_module exercises __main__ while substituting only tool acquisition.
-    monkeypatch.delitem(sys.modules, "hermes_cli.source_build", raising=False)
-    runpy.run_module("hermes_cli.source_build", run_name="__main__")
+    monkeypatch.delitem(sys.modules, "aro_cli.source_build", raising=False)
+    runpy.run_module("aro_cli.source_build", run_name="__main__")
     assert acquired == ["npm"]
     assert (root / "aro_cli/web_dist/index.html").is_file()
     assert (root / "apps/desktop/release/linux-unpacked/hermes").exists() == desktop
@@ -335,7 +335,7 @@ def test_module_cli_builds_the_requested_products(source_products, desktop, monk
 def test_packaged_desktop_is_reused_only_while_it_names_head(tmp_path, monkeypatch):
     """The update skips the desktop build only when the shipped app's baked commit is HEAD
     and its receipt is current; a moved HEAD or an unreadable stamp means build."""
-    import hermes_cli.main_desktop as main_desktop
+    import aro_cli.main_desktop as main_desktop
 
     root = tmp_path / "checkout"
     root.mkdir()

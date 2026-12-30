@@ -11,7 +11,7 @@ import json
 import pytest
 
 from gateway import status
-import hermes_constants
+import aro_constants
 
 _LIVE_PID = 4242
 
@@ -20,9 +20,9 @@ _LIVE_PID = 4242
 def fake_root(tmp_path, monkeypatch):
     root = tmp_path / ".hermes"
     root.mkdir()
-    monkeypatch.setattr(hermes_constants.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(aro_constants.Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr(hermes_constants, "_default_hermes_root_memo", None, raising=False)
+    monkeypatch.setattr(aro_constants, "_default_hermes_root_memo", None, raising=False)
     return root
 
 

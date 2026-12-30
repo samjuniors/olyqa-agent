@@ -427,7 +427,7 @@ def _structured_spec(
 class PluginLlm:
     """Host-owned LLM access for one trusted plugin.
 
-    Constructed by :class:`hermes_cli.plugins.PluginContext` and exposed as
+    Constructed by :class:`aro_cli.plugins.PluginContext` and exposed as
     ``ctx.llm``; the constructor binds plugin identity for trust enforcement, so
     plugins should not instantiate it directly. Every public method is ``_gate``
     (trust checks → call kwargs) → ``_invoke_*`` (host ``call_llm`` or injected

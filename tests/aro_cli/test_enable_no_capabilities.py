@@ -2,7 +2,7 @@
 from unittest.mock import MagicMock
 
 import pytest
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
 from tests.aro_cli.plugin_worker_support import (
     isolated_python as isolated_python,
@@ -34,7 +34,7 @@ def test_enable_consent(plugin_world, monkeypatch, caps, flag, existing, answer,
         "plugins": {"entries": {"hook-only-probe": {"allow_tool_override": existing}}}
     }
     (home / "config.yaml").write_text(yaml.safe_dump(initial), encoding="utf-8")
-    from hermes_cli import plugins_cmd
+    from aro_cli import plugins_cmd
 
     console = MagicMock()
     console.input.return_value = answer

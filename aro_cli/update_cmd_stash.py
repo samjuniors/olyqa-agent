@@ -1,6 +1,6 @@
 """Autostash handling for ``olyqa update``: stash before the pull, restore/park/discard afterwards, warn about orphans.
 
-Split out of ``update_cmd.py``; names are re-imported there so ``hermes_cli.update_cmd.<name>`` still resolves/monkeypatches.
+Split out of ``update_cmd.py``; names are re-imported there so ``aro_cli.update_cmd.<name>`` still resolves/monkeypatches.
 Origin helpers are imported lazily per function (no cycle; test patches on the origin stay effective).
 """
 

@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from hermes_constants import (
+from aro_constants import (
     LOCAL_RUNTIME_ROOT_DIRS, _get_platform_default_hermes_home, get_default_hermes_root, get_hermes_home,
     display_hermes_home,
 )
@@ -1073,7 +1073,7 @@ def _extract_backup_members(
                         print('  Add to your shell config (~/.bashrc or ~/.zshrc):')
                         print('    export PATH="$HOME/.local/bin:$PATH"')
             except ImportError:
-                # hermes_cli.profiles might not be available (fresh install)
+                # aro_cli.profiles might not be available (fresh install)
                 if any(profiles_dir.iterdir()):
                     print("\n  Profiles detected but aliases could not be created.")
                     print("  Run: olyqa profile list  (after installing hermes)")
@@ -2080,7 +2080,7 @@ def _read_raw_yaml_dict(path: Path) -> Optional[Dict[str, Any]]:
     if not path.is_file():
         return None
     try:
-        import hermes_yaml as yaml
+        import aro_yaml as yaml
 
         with open(path, "r", encoding="utf-8-sig") as f:
             data = yaml.safe_load(f)

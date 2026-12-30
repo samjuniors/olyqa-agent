@@ -16,7 +16,7 @@ import tui_gateway.server as srv
 
 @pytest.fixture
 def db(tmp_path, monkeypatch):
-    from hermes_state import SessionDB
+    from aro_state import SessionDB
 
     home = tmp_path / ".hermes"
     home.mkdir()

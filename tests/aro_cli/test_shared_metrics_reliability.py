@@ -12,11 +12,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import update_receipt
-from hermes_cli.observability import relay_shared_metrics
-from hermes_cli.observability import shared_metrics_contract as contract
-from hermes_cli.observability import shared_metrics_process as process_metrics
-from hermes_cli.observability import shared_metrics_update as update_metrics
+from aro_cli import update_receipt
+from aro_cli.observability import relay_shared_metrics
+from aro_cli.observability import shared_metrics_contract as contract
+from aro_cli.observability import shared_metrics_process as process_metrics
+from aro_cli.observability import shared_metrics_update as update_metrics
 
 
 @pytest.fixture
@@ -26,7 +26,7 @@ def marks(tmp_path, monkeypatch):
     policy = {"on": True}
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(
-        "hermes_cli.config.read_raw_config_readonly",
+        "aro_cli.config.read_raw_config_readonly",
         lambda: {"telemetry": {"shared_metrics": {"enabled": policy["on"]}}},
     )
     monkeypatch.setattr(relay_shared_metrics, "enabled", lambda: policy["on"])
@@ -146,7 +146,7 @@ def test_turn_watchdog_abort_counts_once_per_turn_in_the_turn_profile(marks, tmp
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "other"))  # the watchdog thread's ambient home
     seen: list[str] = []
     monkeypatch.setattr(relay_shared_metrics, "record_process_mark", lambda mark, data: (
-        marks.rows.append((mark, data)), seen.append(str(__import__("hermes_constants").get_hermes_home()))))
+        marks.rows.append((mark, data)), seen.append(str(__import__("aro_constants").get_hermes_home()))))
     process_metrics.record_watchdog_turn_abort(agent)
     process_metrics.record_watchdog_turn_abort(agent)  # the second watchdog on the same turn
     assert [data["exit_kind"] for _, data in marks.rows] == ["watchdog"]
@@ -169,7 +169,7 @@ def test_begin_process_marks_then_stamps_clean_and_crash(marks, monkeypatch):
 
 
 def test_opted_out_start_purges_markers_left_while_opted_in(marks, monkeypatch):
-    from hermes_cli.observability import shared_metrics_setup as setup_metrics
+    from aro_cli.observability import shared_metrics_setup as setup_metrics
 
     left = [process_metrics.markers_dir(marks.home) / "cli-1.json", setup_metrics.markers_dir(marks.home) / "tui-1-1.json",
             marks.home / "telemetry" / "shared_metrics" / "desktop_onboarding" / "provider.completed"]  # CLI opt-out
@@ -185,7 +185,7 @@ def test_opted_out_start_purges_markers_left_while_opted_in(marks, monkeypatch):
 def test_v3_schema_accepts_exactly_the_contract_values():
     from pathlib import Path
 
-    import hermes_cli.observability as observability
+    import aro_cli.observability as observability
 
     schema = json.loads((Path(observability.__file__).parent / "schemas/hermes.shared_metrics.v3.schema.json").read_text())
     by_name = {d["properties"]["name"]["const"]: d for d in schema["$defs"].values() if "properties" in d}

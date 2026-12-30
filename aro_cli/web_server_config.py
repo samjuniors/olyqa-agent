@@ -512,7 +512,7 @@ def _validated_main_model_selection(
 
 def _apply_main_model_assignment(model_cfg: "Any", result: "ModelSwitchResult", api_key: str = "") -> dict:
     """Apply a main-slot selection to a ``model`` config dict via the canonical /model shape
-    (``hermes_cli.model_switch.apply_model_selection``). An explicit key for a custom endpoint is
+    (``aro_cli.model_switch.apply_model_selection``). An explicit key for a custom endpoint is
     the one inline credential the runtime reads (``model.api_key``); the legacy ``api`` alias is
     dropped so a stale secret cannot shadow it.
 
@@ -735,10 +735,10 @@ def _normalize_aux_reasoning_effort(value: Optional[str]) -> Optional[str]:
     canonical level (``none`` for a disable), 400 on an unknown level."""
     if value is None:
         return None
-    from hermes_constants import parse_reasoning_effort
+    from aro_constants import parse_reasoning_effort
     parsed = parse_reasoning_effort(value)
     if parsed is None:
-        from hermes_constants import VALID_REASONING_EFFORTS
+        from aro_constants import VALID_REASONING_EFFORTS
         raise HTTPException(status_code=400,
                             detail=f"reasoning_effort must be one of: none, {', '.join(VALID_REASONING_EFFORTS)}")
     return "none" if parsed.get("enabled") is False else parsed["effort"]

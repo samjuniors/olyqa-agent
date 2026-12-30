@@ -22,13 +22,13 @@ def _project_root() -> Path:
 def _is_sealed(project_root: Path) -> bool:
     """A sealed tree ships its interpreter; only checkouts own a venv.
 
-    The stamp file is the authority (shared with hermes_cli.steward).
+    The stamp file is the authority (shared with aro_cli.steward).
     A tree with BOTH a stamp and .git is a dev tree — treat as checkout.
 
     A stamp without a valid ``updateMechanism`` is a build-lane bug and
     must not be silently read as "not sealed" (that is exactly the
     misclassification that made sealed trees look updatable) — same
-    guard as hermes_cli.version_info._stamp_version_info.
+    guard as aro_cli.version_info._stamp_version_info.
     """
     if (project_root / ".git").exists():
         return False

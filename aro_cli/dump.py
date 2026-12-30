@@ -9,7 +9,7 @@ from pathlib import Path
 
 from aro_cli.config import get_hermes_home, get_env_path, get_project_root, load_config
 from aro_cli.env_loader import load_hermes_dotenv
-from hermes_constants import display_hermes_home
+from aro_constants import display_hermes_home
 from agent.skill_utils import is_excluded_skill_path
 
 
@@ -55,7 +55,7 @@ def _get_git_commit(project_root: Path) -> str:
 
     The requested *project_root* is authoritative: when it has no git,
     the install-stamp fallback is only valid for the RUNNING install
-    (``hermes_cli.version_info`` has no per-root API — it reads
+    (``aro_cli.version_info`` has no per-root API — it reads
     HERMES_INSTALL_ROOT / the running code root, never an arbitrary
     directory). For any other root the provenance is unknown.
     """

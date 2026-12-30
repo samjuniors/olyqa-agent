@@ -91,13 +91,13 @@ from tests.compat.old_updater_support import (
         ("_write_update_incomplete_marker", (), {}),
         ("_reload_updated_runtime_modules", (), {}),
     ] for cached in (False, True)),
-        ("hermes_cli.main_web_build", "_run_with_idle_timeout", (["npm", "ci"], Path("web")), {}, None),
-        ("hermes_cli.main_web_build", "_run_npm_install_deterministic", ("npm", Path("web")), {}, None),
-        ("hermes_cli.main_web_build", "_nixos_build_env", (), {}, None),
+        ("aro_cli.main_web_build", "_run_with_idle_timeout", (["npm", "ci"], Path("web")), {}, None),
+        ("aro_cli.main_web_build", "_run_npm_install_deterministic", ("npm", Path("web")), {}, None),
+        ("aro_cli.main_web_build", "_nixos_build_env", (), {}, None),
         ("hermes_cli.main", "_reexec_dependency_sync_off_windows_shim", (), {}, None),
-        ("hermes_cli.update_cmd", "get_default_hermes_root", (), {}, None),
-        ("hermes_cli.tools_config", "_pip_install", (["--quiet", "honcho-ai"],), {}, None),
-        ("hermes_cli.tools_config", "_pip_install", (["--quiet", "honcho-ai"],), {"timeout": 120, "capture_output": False}, None),
+        ("aro_cli.update_cmd", "get_default_hermes_root", (), {}, None),
+        ("aro_cli.tools_config", "_pip_install", (["--quiet", "honcho-ai"],), {}, None),
+        ("aro_cli.tools_config", "_pip_install", (["--quiet", "honcho-ai"],), {"timeout": 120, "capture_output": False}, None),
     ],
 )
 def test_retired_dependency_entrypoints_handoff_without_fallback(module, name, args, kwargs, cached, fresh_child, monkeypatch):
@@ -121,9 +121,9 @@ def test_retired_dependency_entrypoints_handoff_without_fallback(module, name, a
 
 @pytest.mark.parametrize("module,name,specs,declares_version", [
     ("hermes_cli.main", "cmd_update", [], True),
-    ("hermes_cli.update_cmd", "_cmd_update_impl", ["honcho-ai"], True),
+    ("aro_cli.update_cmd", "_cmd_update_impl", ["honcho-ai"], True),
     # 2026-07-26..08-16 updaters predate the pre_update_version local
-    ("hermes_cli.update_cmd", "_cmd_update_impl", [], False),
+    ("aro_cli.update_cmd", "_cmd_update_impl", [], False),
 ])
 def test_lazy_installer_inside_historical_update_hands_off(module, name, specs, declares_version, fresh_child):
     from tools.lazy_deps import install_specs
@@ -156,8 +156,8 @@ def test_current_updater_entrypoints_declare_the_handoff_sentinel():
     # hermes_cli.main probes the checkout's payload manifest, which the
     # in-process home-I/O guard refuses for worktrees under ~/.hermes.
     code = (
-        "from hermes_cli import main as hermes_main\n"
-        "from hermes_cli import update_cmd\n"
+        "from aro_cli import main as hermes_main\n"
+        "from aro_cli import update_cmd\n"
         "print('_hermes_current_updater_frame' in "
         "update_cmd._cmd_update_impl.__code__.co_varnames)\n"
         "print('_hermes_current_updater_frame' in "
@@ -172,7 +172,7 @@ def test_current_updater_entrypoints_declare_the_handoff_sentinel():
 @pytest.mark.parametrize("unpack", [False, True], ids=["path-era", "tuple-era"])
 @pytest.mark.parametrize("status", [0, 19])
 def test_ensure_uv_stops_both_historical_return_contracts(unpack, status, fresh_child):
-    from hermes_cli.managed_uv import ensure_uv
+    from aro_cli.managed_uv import ensure_uv
 
     fresh_child.returncode = status
     with fresh_child.exits():
@@ -185,7 +185,7 @@ def test_ensure_uv_stops_both_historical_return_contracts(unpack, status, fresh_
 
 
 def test_retired_probes_and_refreshes_do_no_work(no_external_work, tmp_path):
-    from hermes_cli import _install_repair, backup, banner, config, main, update_cmd
+    from aro_cli import _install_repair, backup, banner, config, main, update_cmd
     from tools import browser_tool
 
     assert _install_repair._sync_windows_cli_launchers(tmp_path) == []
@@ -260,7 +260,7 @@ def test_old_updater_retains_its_code_but_loads_new_managed_uv(old_updater, fres
 
 
 def test_live_windows_scan_does_not_use_the_retired_main_alias(monkeypatch, no_external_work):
-    from hermes_cli import main, process_identity, update_cmd_windows
+    from aro_cli import main, process_identity, update_cmd_windows
 
     # Routing, not OS emulation: lifecycle fallback accepts rows on any host.
     monkeypatch.setattr(main, "_detect_venv_python_processes", no_external_work)

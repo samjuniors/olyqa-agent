@@ -360,18 +360,18 @@ class TestRunJobScript:
         (deps / "snapshot.pth").write_text(f"{snapshot}\n", encoding="utf-8")
 
         monkeypatch.setattr(
-            "hermes_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable)
+            "aro_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable)
         )
         monkeypatch.setattr("pm.environments.selected_venv", lambda repo: venv)
         monkeypatch.delenv("PYTHONPATH", raising=False)
 
         script = cron_env / "scripts" / "probe.py"
         script.write_text(
-            "import atexit, os, pickle, sys, probe_pkg, hermes_constants\n"
+            "import atexit, os, pickle, sys, probe_pkg, aro_constants\n"
             "class Probe: pass\n"
             "atexit.register(lambda: print('pickled', bool(pickle.dumps(Probe()))))\n"
             "print(probe_pkg.VALUE)\n"
-            "print(hermes_constants.__file__)\n"
+            "print(aro_constants.__file__)\n"
             "print(sys.path[0])\n"
             "print('PYTHONPATH=' + (os.environ.get('PYTHONPATH') or ''))\n",
             encoding="utf-8",
@@ -401,7 +401,7 @@ class TestRunJobScript:
             raise RuntimeError("dependency environment is missing or outside this install")
 
         monkeypatch.setattr(
-            "hermes_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable)
+            "aro_cli._launchers.resolve_store_python", lambda repo: Path(sys.executable)
         )
         monkeypatch.setattr(
             "pm.environments.selected_venv",

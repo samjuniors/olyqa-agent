@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Dict, Optional
 
 from aro_cli._subprocess_compat import kill_process_tree, noninteractive_git_env
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from utils import atomic_json_write
 
 logger = logging.getLogger("cli")

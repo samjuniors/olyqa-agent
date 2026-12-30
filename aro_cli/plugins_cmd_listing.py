@@ -1,6 +1,6 @@
 """Read-only presentation: ``olyqa plugins list``, ``show`` and ``compat``.
 
-Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
+Sibling of :mod:`aro_cli.plugins_cmd` (the facade re-exports the names other modules use and is
 imported late here, never at module level).
 """
 

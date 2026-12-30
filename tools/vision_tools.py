@@ -33,7 +33,7 @@ def _load_auxiliary_client() -> None:
         extract_content_or_reasoning = extract_content_or_reasoning or _aux.extract_content_or_reasoning
 
 
-from hermes_constants import get_hermes_dir
+from aro_constants import get_hermes_dir
 from tools.debug_helpers import DebugSession
 from tools.website_policy import check_website_access
 from tools.vision_tools_history_budget import (
@@ -152,7 +152,7 @@ _DOWNLOAD_USER_AGENT = (
 def _managed_install() -> bool:
     """True when a package manager (NixOS) owns this install's modes.
 
-    Mirrors the check ``hermes_cli.config._secure_dir`` makes internally, read
+    Mirrors the check ``aro_cli.config._secure_dir`` makes internally, read
     here so the *creation* mode honours the same carve-out as reconciliation.
     Import is local and failure means "not managed": an unimportable config
     module is the single-user source-install case, where 0700 is correct.
@@ -179,7 +179,7 @@ def _secure_cache_dir(new_subpath: str, old_name: str) -> Path:
 
     The mode is passed to ``mkdir`` so it is set *at creation*, leaving no
     window where the directory sits world-readable before a follow-up chmod.
-    Policy is then reconciled through ``hermes_cli.config._secure_dir`` — the
+    Policy is then reconciled through ``aro_cli.config._secure_dir`` — the
     house helper — rather than a hand-rolled chmod, which is what keeps this
     correct off a single-user desktop: managed/NixOS installs are skipped,
     ``HERMES_HOME_MODE`` stays honoured, and ``HERMES_UID``/``HERMES_GID``

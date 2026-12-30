@@ -10,7 +10,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from hermes_cli.gitlock import heal_shallow_history
+from aro_cli.gitlock import heal_shallow_history
 
 
 def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess:

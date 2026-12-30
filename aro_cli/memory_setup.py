@@ -7,7 +7,7 @@ import sys
 import shlex
 from pathlib import Path
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from aro_cli.secret_prompt import masked_secret_prompt
 
 _CANCELLED = -1
@@ -322,7 +322,7 @@ def _write_env_vars(
     env_writes: dict, hermes_home: str | os.PathLike[str] | None = None) -> None:
     """Persist memory-provider env vars through the canonical ``.env`` writer.
 
-    Delegates to ``hermes_cli.config.save_env_value`` so every key flows
+    Delegates to ``aro_cli.config.save_env_value`` so every key flows
     through the same input-validation gate as every other ``.env`` writer:
     the ``_ENV_VAR_NAME_RE`` regex (no malformed identifiers), the
     ``_ENV_VAR_NAME_DENYLIST`` (no ``LD_PRELOAD`` / ``PYTHONPATH`` /
@@ -344,7 +344,7 @@ def _write_env_vars(
     atomic-write path without mutating global ``os.environ``.
     """
     from aro_cli.config import save_env_value
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from aro_constants import reset_hermes_home_override, set_hermes_home_override
 
     token = set_hermes_home_override(hermes_home) if hermes_home is not None else None
     try:

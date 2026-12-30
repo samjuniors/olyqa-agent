@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from agent.proxy_bypass import is_loopback_host
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 
 logger = logging.getLogger(__name__)
 
@@ -765,7 +765,7 @@ def _managed_install() -> bool:
     """True when a package manager (NixOS) owns this install's modes.
 
     Read once per creation so the *creation* mode honours the same carve-out
-    ``hermes_cli.config._secure_dir`` applies to reconciliation. Import is
+    ``aro_cli.config._secure_dir`` applies to reconciliation. Import is
     local and failure means "not managed": an unimportable config module is
     the single-user source-install case, where 0700 is the right default.
     """
@@ -790,7 +790,7 @@ def _ensure_chrome_debug_data_dir(data_dir: str) -> None:
 
     The mode is passed to ``os.makedirs`` so it is set *at creation* — no
     window where the profile sits world-readable before a follow-up chmod.
-    Policy is then reconciled by ``hermes_cli.config._secure_dir``, the house
+    Policy is then reconciled by ``aro_cli.config._secure_dir``, the house
     helper, rather than a hand-rolled chmod: it skips managed/NixOS installs,
     honours ``HERMES_HOME_MODE``, and applies ``HERMES_UID``/``HERMES_GID``
     ownership so a root-created dir does not lock out uid-mapped Docker
@@ -848,7 +848,7 @@ def _open_launch_stderr_log(path: str):
       file it actually creates, so the inode keeps whatever it had. An older
       OLYQA left this file at 0644 on disk, so creation-time hardening alone
       would leave every *upgrading* install exposed at the one path in this
-      change with a guessable name. ``hermes_cli.config._secure_file``
+      change with a guessable name. ``aro_cli.config._secure_file``
       reconciles it, for the same reason ``_ensure_chrome_debug_data_dir``
       delegates to ``_secure_dir``: that helper is the single owner of the
       owner-only file policy — it skips managed/NixOS installs and containers

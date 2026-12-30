@@ -5,7 +5,7 @@ Recognition uses OS-reported CPU or PCI identity without environment-variable in
 
 from __future__ import annotations
 
-from hermes_platform.host import facts
+from aro_platform.host import facts
 
 # Match the CPU string because the chassis vendor does not identify the SoC.
 _NVIDIA_SOC_VENDOR = "NVIDIA"

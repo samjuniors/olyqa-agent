@@ -1,6 +1,6 @@
 """Plugin-registered TTS providers for ``tools.tts_tool``: routes ``tts.provider: <name>`` values
 that are neither built-in nor ``type: command`` to a plugin :class:`agent.tts_provider.TTSProvider`.
-Discovery goes through ``hermes_cli.plugins._ensure_plugins_discovered`` (imported lazily so the
+Discovery goes through ``aro_cli.plugins._ensure_plugins_discovered`` (imported lazily so the
 tool module stays importable without the plugin machinery).
 """
 

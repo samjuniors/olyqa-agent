@@ -1,4 +1,4 @@
-"""Shared constants and helpers for the SessionDB family of modules.  Lives outside hermes_state so
+"""Shared constants and helpers for the SessionDB family of modules.  Lives outside aro_state so
 the mixin modules can import it without a cycle."""
 
 import contextlib
@@ -10,7 +10,7 @@ import sys
 import time
 from typing import Any
 
-from hermes_cli.timefmt import EPOCH_MAX, EPOCH_MIN
+from aro_cli.timefmt import EPOCH_MAX, EPOCH_MIN
 from agent.skill_commands import AUTO_LOAD_SCAFFOLD_SQL_LIKE, SKILL_EXCERPT_JOINT, SKILL_SCAFFOLD_SQL_LIKE, describe_skill_invocation
 from agent.context_compressor import (LEGACY_SUMMARY_PREFIX, SUMMARY_PREFIX, _MERGED_PRIOR_CONTEXT_HEADER,
     _MERGED_SUMMARY_DELIMITER, _SUMMARY_END_MARKER)
@@ -43,7 +43,7 @@ def routed_sessions_setting(key: str, env_var: str) -> Any:
 
     if get_hermes_home_override():
         try:
-            from hermes_cli.config import load_config_readonly
+            from aro_cli.config import load_config_readonly
             return (load_config_readonly().get("sessions") or {}).get(key)
         except Exception:
             return None
@@ -1048,7 +1048,7 @@ END;
 # claims progress under SQLite transaction authority).  Mirrors `aro_state_repair._cross_process_repair_lock`:
 # portable (msvcrt/flock), bounded wait, FAIL CLOSED; orphaned-fd holders (see `_acquire_db_flock`) are broken
 # only when provably dead, indeterminate liveness defers.  `<db>.fts_rebuild.lock` is distinct from
-# `<db>.repair.lock` (offline schema surgery, minutes in VACUUM).  Lives here: mixins cannot import hermes_state.
+# `<db>.repair.lock` (offline schema surgery, minutes in VACUUM).  Lives here: mixins cannot import aro_state.
 
 # ── Cross-process full-FTS-rebuild admission (single authority) ────────────── Several independent Hermes
 # processes routinely share one state.db (gateway service, the Desktop app's `olyqa serve` backend,
@@ -1067,12 +1067,12 @@ END;
 # fork() duplicates), in which case the orphaned descriptor holds the lock forever (issue #100108).
 # `_acquire_db_flock` therefore records the holder's pid + start time under the lock and, when the recorded
 # holder is provably dead, breaks the orphaned lock by unlinking and retaking it on a fresh inode;
-# indeterminate liveness still defers. It lives here (not hermes_state) because the search/schema mixins
-# cannot import hermes_state (cycle). The lock file is `<db>.fts_rebuild.lock`, distinct from
+# indeterminate liveness still defers. It lives here (not aro_state) because the search/schema mixins
+# cannot import aro_state (cycle). The lock file is `<db>.fts_rebuild.lock`, distinct from
 # `<db>.repair.lock`: schema surgery runs on an EXCLUSIVE offline connection and can legitimately take
 # minutes in VACUUM, while runtime rebuilds run on live connections. The timeout is sized for a full
 # 'rebuild' of both indexes on a large DB.
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("aro_state")
 
 _FTS_REBUILD_LOCK_TIMEOUT_SECONDS = 120.0
 _FTS_REBUILD_LOCK_POLL_SECONDS = 0.1

@@ -14,7 +14,7 @@ These tests drive the REAL functions against a temp HERMES_HOME config
 """
 import pytest
 
-import hermes_cli.config as hc
+import aro_cli.config as hc
 from tools.approval import check_all_command_guards, load_permanent_allowlist
 from tools.approval_context import _get_approval_config
 from tools.approval_context import _get_cron_approval_mode

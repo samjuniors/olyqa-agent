@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from hermes_cli.heartbeat import (
+from aro_cli.heartbeat import (
     HeartbeatManager,
     HeartbeatState,
     MIN_INTERVAL_SECONDS,

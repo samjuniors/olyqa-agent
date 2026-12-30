@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import httpx
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
 from tests.fakes.fake_llm_provider import FakeLLMServer
 
@@ -219,7 +219,7 @@ def make_sandbox(root: Path, names: tuple[str, ...] = ("default",),
 def _assert_profiles_root_under(sb: Sandbox) -> None:
     """The profile root is HOME-anchored: prove it resolves inside the sandbox before any write."""
     probe = subprocess.run(
-        [sys.executable, "-c", "from hermes_cli.profiles import _get_profiles_root as r; print(r())"],
+        [sys.executable, "-c", "from aro_cli.profiles import _get_profiles_root as r; print(r())"],
         env=sb.env(), cwd=str(sb.home), capture_output=True, text=True, timeout=120, stdin=subprocess.DEVNULL,
     )
     assert probe.returncode == 0, probe.stderr[-2000:]
@@ -338,7 +338,7 @@ def run_py(sb: Sandbox, code: str, *args: str, hermes_home: Path | None = None,
 
 SEED_SESSIONS = """
 import sys
-from hermes_state import SessionDB
+from aro_state import SessionDB
 prefix, n = sys.argv[1], int(sys.argv[2])
 db = SessionDB()
 for i in range(n):

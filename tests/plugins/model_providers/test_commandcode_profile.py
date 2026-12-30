@@ -148,7 +148,7 @@ class TestCommandCodeFetchModelsPickerContract:
         "Unknown provider" on /model switches even though the picker listed
         them.
         """
-        from hermes_cli.providers import resolve_provider_full
+        from aro_cli.providers import resolve_provider_full
 
         # Plugin-only path: live models.dev later listed its own "commandcode" entry.
         monkeypatch.setattr("agent.models_dev.get_provider_info", lambda *a, **k: None)

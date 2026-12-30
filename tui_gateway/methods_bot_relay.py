@@ -37,7 +37,7 @@ def _run_delivery(profile: str, tmp: str, env: dict | None = None, *,
     child that exits under the cap is booked from its streams as before; one still lingering at the
     cap is booked from its turn report — its answer and outcome, never a timeout — and left to finish
     the linger that protects its own handoff. Only a turn that never ends is a timeout."""
-    from hermes_cli.quiet_single_query import run_reported_turn
+    from aro_cli.quiet_single_query import run_reported_turn
     from tools.bot_relay import local_delivery_command
     report = f"{tmp}.turn.json"
     try:

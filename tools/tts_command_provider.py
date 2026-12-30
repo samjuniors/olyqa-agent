@@ -142,7 +142,7 @@ def provider_popen_group_kwargs(os_name: str) -> Dict[str, Any]:
     On Windows the shell=True spawn routes through cmd.exe, a console-subsystem
     shim: with only CREATE_NEW_PROCESS_GROUP it allocates a *visible* console
     window flash on every provider run from a windowless host (pythonw gateway,
-    TUI, Desktop). The shared detach bundle (hermes_cli._subprocess_compat.
+    TUI, Desktop). The shared detach bundle (aro_cli._subprocess_compat.
     windows_detach_flags_without_breakaway) adds CREATE_NO_WINDOW so the child
     owns a hidden console its descendants inherit instead — deliberately without
     CREATE_BREAKAWAY_FROM_JOB: this child is foreground-owned and killed by us on

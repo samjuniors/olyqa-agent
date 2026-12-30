@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli.plugins import get_plugin_manager
+from aro_cli import kanban_db as kb
+from aro_cli import kanban_db_connect as kbc
+from aro_cli.plugins import get_plugin_manager
 
 @pytest.fixture
 def kanban_home(tmp_path, monkeypatch):

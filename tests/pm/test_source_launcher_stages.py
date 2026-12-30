@@ -8,7 +8,7 @@ import subprocess
 import pytest
 
 from aro_cli import _launchers
-from hermes_platform.host.facts import native_arch
+from aro_platform.host.facts import native_arch
 from pm.environments import install_state_dir, site_packages
 from pm.lock import Lockfile
 from tests.aro_cli.test_source_launcher_publication import fixture_tree

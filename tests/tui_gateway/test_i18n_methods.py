@@ -3,7 +3,7 @@ surface and nothing bundled; both answer for the requested profile's home."""
 
 from __future__ import annotations
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 import pytest
 
 from agent import i18n, i18n_layers
@@ -24,8 +24,8 @@ def _call(server, method, params):
 
 def test_languages_and_catalog_serve_pack_layers_per_surface(tmp_path, monkeypatch, clean_layers):
     import tui_gateway.server as server
-    from hermes_cli.plugins import PluginContext, PluginManager
-    from hermes_cli.plugins_manifest import PluginManifest
+    from aro_cli.plugins import PluginContext, PluginManager
+    from aro_cli.plugins_manifest import PluginManifest
 
     home = tmp_path / "home"
     (home / "locales").mkdir(parents=True)

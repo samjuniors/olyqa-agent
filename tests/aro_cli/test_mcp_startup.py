@@ -11,8 +11,8 @@ import types
 
 import pytest
 
-from hermes_cli import main as main_mod
-from hermes_cli import mcp_startup
+from aro_cli import main as main_mod
+from aro_cli import mcp_startup
 
 
 @pytest.fixture(autouse=True)
@@ -59,7 +59,7 @@ def test_prepare_agent_startup_backgrounds_blocking_mcp_for_chat(monkeypatch):
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.plugins",
+        "aro_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
     monkeypatch.setitem(
@@ -72,7 +72,7 @@ def test_prepare_agent_startup_backgrounds_blocking_mcp_for_chat(monkeypatch):
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         types.SimpleNamespace(
             read_raw_config=lambda: {"mcp_servers": {"demo": {"transport": "stdio"}}},
             load_config=lambda: {},
@@ -139,7 +139,7 @@ def test_prepare_agent_startup_skips_discovery_when_chat_resolves_to_tui(
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.plugins",
+        "aro_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
     monkeypatch.setitem(
@@ -152,7 +152,7 @@ def test_prepare_agent_startup_skips_discovery_when_chat_resolves_to_tui(
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         types.SimpleNamespace(
             read_raw_config=lambda: {"mcp_servers": {"demo": {"transport": "stdio"}}},
             load_config=lambda: {},
@@ -194,7 +194,7 @@ def test_prepare_agent_startup_keeps_discovery_for_non_chat_commands(
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.plugins",
+        "aro_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
     monkeypatch.setitem(
@@ -207,7 +207,7 @@ def test_prepare_agent_startup_keeps_discovery_for_non_chat_commands(
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         types.SimpleNamespace(
             read_raw_config=lambda: {"mcp_servers": {"demo": {"transport": "stdio"}}},
             load_config=lambda: {},
@@ -253,7 +253,7 @@ def test_background_mcp_discovery_suppresses_interactive_oauth(monkeypatch):
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         types.SimpleNamespace(
             read_raw_config=lambda: {"mcp_servers": {"demo": {"url": "https://mcp.example.test/mcp"}}},
         ),
@@ -297,7 +297,7 @@ def test_background_mcp_discovery_propagates_profile_secret_scope(monkeypatch):
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         types.SimpleNamespace(
             read_raw_config=lambda: {"mcp_servers": {"demo": {"url": "https://mcp.example.test/mcp"}}},
         ),
@@ -339,7 +339,7 @@ def test_portable_only_mcp_configuration_opens_startup_gate(monkeypatch):
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         types.SimpleNamespace(read_raw_config=lambda: {}),
     )
     monkeypatch.setitem(
@@ -351,7 +351,7 @@ def test_portable_only_mcp_configuration_opens_startup_gate(monkeypatch):
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.agent_plugins",
+        "aro_cli.agent_plugins",
         types.SimpleNamespace(
             has_enabled_agent_plugin_mcp=lambda _config: True,
         ),
@@ -383,7 +383,7 @@ def _install_retry_stubs(monkeypatch, *, connected: bool, calls: dict, status: s
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.config",
+        "aro_cli.config",
         types.SimpleNamespace(
             read_raw_config=lambda: {"mcp_servers": {"demo": {"transport": "stdio"}}},
         ),
@@ -509,7 +509,7 @@ def test_prepare_agent_startup_installs_server_filter(monkeypatch, _reset_mcp_se
     )
     monkeypatch.setitem(
         sys.modules,
-        "hermes_cli.plugins",
+        "aro_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
     monkeypatch.setattr(main_mod, "_should_background_mcp_startup", lambda args: False)

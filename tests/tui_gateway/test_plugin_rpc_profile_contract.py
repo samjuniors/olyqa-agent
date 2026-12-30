@@ -36,7 +36,7 @@ def homes(tmp_path, monkeypatch):
 
 
 def rpc(profile, action, **params):
-    from hermes_constants import get_hermes_home_override
+    from aro_constants import get_hermes_home_override
 
     before = get_hermes_home_override()
     response = server.handle_request({

@@ -4,12 +4,12 @@ from queue import SimpleQueue
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
-import hermes_cli.plugins as plugins_mod
+import aro_cli.plugins as plugins_mod
 from agent import secret_scope
-from hermes_constants import reset_hermes_home_override, set_hermes_home_override
-from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+from aro_constants import reset_hermes_home_override, set_hermes_home_override
+from aro_cli.plugins import PluginContext, PluginManager, PluginManifest
 
 
 def _context(name: str = "notify-plugin") -> tuple[PluginContext, PluginManager]:
@@ -111,7 +111,7 @@ def test_gateway_injection_fails_closed_when_config_cannot_be_read():
     manager.set_gateway_message_injector(object(), injector)
 
     with patch(
-        "hermes_cli.plugins.load_config_readonly",
+        "aro_cli.plugins.load_config_readonly",
         side_effect=OSError("config unavailable"),
     ):
         assert (

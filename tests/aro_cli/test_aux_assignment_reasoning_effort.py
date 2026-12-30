@@ -7,17 +7,17 @@ override is left alone; explicit null → cleared (inherit); a level → set. Ru
 
 from pathlib import Path
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 import pytest
 from fastapi import HTTPException
 
-from hermes_cli.web_server_config import _UNSET, _apply_aux_assignment_sync
+from aro_cli.web_server_config import _UNSET, _apply_aux_assignment_sync
 
 
 def test_auxiliary_read_apply_preserves_effort_semantics_and_profile_isolation(tmp_path, monkeypatch):
     from agent import secret_scope
     from starlette.testclient import TestClient
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     root = tmp_path / ".hermes"
     cases = {
@@ -39,7 +39,7 @@ def test_auxiliary_read_apply_preserves_effort_semantics_and_profile_isolation(t
         (home / ".env").write_text("", encoding="utf-8")
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("HERMES_HOME", str(root))
-    from hermes_cli import web_server
+    from aro_cli import web_server
 
     previous = secret_scope.is_multiplex_active()
     secret_scope.set_multiplex_active(True)
@@ -83,7 +83,7 @@ def test_auxiliary_read_apply_preserves_effort_semantics_and_profile_isolation(t
 @pytest.fixture
 def saved(monkeypatch):
     store: dict = {}
-    monkeypatch.setattr("hermes_cli.config.save_config", lambda cfg: store.update(cfg))
+    monkeypatch.setattr("aro_cli.config.save_config", lambda cfg: store.update(cfg))
     return store
 
 

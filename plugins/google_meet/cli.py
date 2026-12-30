@@ -20,8 +20,8 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from hermes_cli.browser_runtime import chromium_executable
-from hermes_constants import get_hermes_home
+from aro_cli.browser_runtime import chromium_executable
+from aro_constants import get_hermes_home
 
 from plugins.google_meet import process_manager as pm
 from plugins.google_meet.meet_bot import _is_safe_meet_url

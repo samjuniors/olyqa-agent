@@ -1,6 +1,6 @@
 """Custom-provider resolution: ``providers:`` / ``custom_providers:`` lookup, identity recovery,
 custom credential pools, and the named-custom runtime builder. Extracted from
-:mod:`hermes_cli.runtime_provider`; origin-internal collaborators
+:mod:`aro_cli.runtime_provider`; origin-internal collaborators
 (``load_config``, ``_get_model_config``, ``load_pool``, ``has_usable_secret``, …) are looked up on
 the origin module AT CALL TIME via :func:`_rp` so ``monkeypatch.setattr(runtime_provider, name, …)``
 keeps working for moved bodies."""
@@ -21,7 +21,7 @@ _LLAMACPP_ALIASES = ("llamacpp", "llama.cpp", "llama-cpp")
 
 
 def _rp():
-    """Origin module, late-bound so test patches on ``hermes_cli.runtime_provider.*`` apply."""
+    """Origin module, late-bound so test patches on ``aro_cli.runtime_provider.*`` apply."""
     import aro_cli.runtime_provider as origin
     return origin
 

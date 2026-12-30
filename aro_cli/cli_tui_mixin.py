@@ -1071,7 +1071,7 @@ class CLITuiMixin:
     def _tui_handle_ignored_terminal_sequence(self, event):
         """Consume parser-level ignored terminal sequences before self-insert.
 
-        hermes_cli.pt_input_extras registers focus reports (CSI I / CSI O) as Keys.Ignore at the
+        aro_cli.pt_input_extras registers focus reports (CSI I / CSI O) as Keys.Ignore at the
         VT100 parser; without this no-op binding the default self-insert would still land the
         bytes in the buffer. Focus-in additionally schedules a rate-limited full repaint: while
         hidden, the emulator may have coalesced output or repainted, so prompt_toolkit's

@@ -190,7 +190,7 @@ class LSPService:
 
     @classmethod
     def create_from_config(cls) -> Optional["LSPService"]:
-        """Build a service from ``hermes_cli.config``; ``None`` if config can't load."""
+        """Build a service from ``aro_cli.config``; ``None`` if config can't load."""
         try:
             from aro_cli.config import load_config_readonly
             cfg = load_config_readonly()

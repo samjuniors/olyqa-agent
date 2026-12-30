@@ -3,7 +3,7 @@
 Config migration owns backup/rollback; skills sync owns content merging; the
 SQLite guard detects damage without repairing it. Boot bounds these home
 steps per revision. The explicit scope CLI also provisions runtimes through
-PM. Launcher publication belongs to hermes_cli._launchers.
+PM. Launcher publication belongs to aro_cli._launchers.
 """
 from __future__ import annotations
 
@@ -131,7 +131,7 @@ def step_state_db_guard() -> dict:
     surfaced loudly in the log instead of the user silently losing session
     search. Read-only, idempotent.
     """
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     from aro_cli.backup import verify_sqlite_integrity
 
     state_path = get_hermes_home() / "state.db"
@@ -156,7 +156,7 @@ def step_drop_live_plugin_catalog() -> dict:
     so without this a pre-update snapshot out-votes the newer in-tree catalog
     for the rest of its TTL (#119340). Per home, like the boot record.
     """
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     from aro_cli.plugin_catalog import invalidate_live_cache_for_home
 
     invalidate_live_cache_for_home(get_hermes_home())
@@ -175,7 +175,7 @@ def step_adopt_blessed_checkout(project_root: Path | None = None) -> dict:
 
     The blessed-root table lives HERE and only here — it is a one-time
     birth certificate for shipped installs, not a classification rung
-    (hermes_cli.steward never path-matches). Once pre-stamp installs
+    (aro_cli.steward never path-matches). Once pre-stamp installs
     are extinct this step and the table can be deleted.
 
     * ``.git`` anywhere else → never adopted.
@@ -188,7 +188,7 @@ def step_adopt_blessed_checkout(project_root: Path | None = None) -> dict:
     import json
     import tempfile
 
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     root = install_root() if project_root is None else Path(project_root)
 

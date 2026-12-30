@@ -3,7 +3,7 @@
 ``cmd_sessions`` routes ``args.sessions_action`` through ``_PRE_DB_HANDLERS`` (repair / recover /
 import — must run without opening ``SessionDB()``, which a malformed schema prevents) and
 ``_DB_HANDLERS`` (everything else, sharing one ``SessionDB``). ``get_hermes_home`` is resolved through
-``hermes_cli.main`` at call time so monkeypatches keep working. Picker: :mod:`hermes_cli.sessions_cmd_browse`.
+``hermes_cli.main`` at call time so monkeypatches keep working. Picker: :mod:`aro_cli.sessions_cmd_browse`.
 """
 
 import json
@@ -100,7 +100,7 @@ def _write_output(output, text, summary) -> None:
 # -- handlers that must run BEFORE SessionDB() is opened ----------------------
 
 def _cmd_repair(args):
-    from hermes_state import DEFAULT_DB_PATH as db_path, SessionDB
+    from aro_state import DEFAULT_DB_PATH as db_path, SessionDB
     from aro_state_repair import _db_opens_cleanly, repair_state_db_schema
     if not db_path.exists():
         print(f"No session database at {db_path} (nothing to repair).")
@@ -352,7 +352,7 @@ def _cmd_export(db, args):
         """The transfer projection holds every stored row in memory: the console export's per-session
         ``sessions.max_export_messages`` guard (0 disables) runs before any is loaded. ``None`` = the
         sessions a bare export loads."""
-        from hermes_state import SessionExportTooLargeError, resolved_max_export_messages
+        from aro_state import SessionExportTooLargeError, resolved_max_export_messages
         if shown:
             return False
         limit = resolved_max_export_messages()
@@ -1225,7 +1225,7 @@ def cmd_sessions(args, sessions_parser=None):
     if pre is not None:
         return pre(args)
     observational = action in _OBSERVATIONAL_DB_ACTIONS
-    from hermes_state import SessionDB, _default_db_path
+    from aro_state import SessionDB, _default_db_path
     try:
         db = SessionDB(read_only=observational)
     except Exception as e:

@@ -1,6 +1,6 @@
 """Plugin manifest model and parsing (``plugin.yaml`` v1/v2, portable ``plugin.json``).
 
-Split out of :mod:`hermes_cli.plugins`; validation warns and never fails a load.
+Split out of :mod:`aro_cli.plugins`; validation warns and never fails a load.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from utils import fast_safe_load
 from aro_cli.plugin_capabilities import parse_declared_capabilities as _parse_declared_capabilities
 
 try:
-    import hermes_yaml as yaml
+    import aro_yaml as yaml
 except ImportError:  # pragma: no cover – yaml is optional at import time
     yaml = None  # type: ignore[assignment]
 
@@ -45,7 +45,7 @@ _CONFIG_SCHEMA_TYPES: Dict[str, tuple] = {
     "str": (str,), "string": (str,), "int": (int,), "integer": (int,), "float": (int, float),
     "number": (int, float), "bool": (bool,), "boolean": (bool,), "list": (list,), "array": (list,),
     "dict": (dict,), "object": (dict,),
-    # ``secret`` values live in ``.env`` (see hermes_cli.plugins_settings), so a config.yaml copy is
+    # ``secret`` values live in ``.env`` (see aro_cli.plugins_settings), so a config.yaml copy is
     # only ever a stray string.
     "secret": (str,),
 }

@@ -743,7 +743,7 @@ class CLIAgentSetupMixin:
             console = ChatConsole()
             from aro_cli.cli_chat_error_copy import agent_init_failure_message
             console.print(f"[bold red]{_escape(agent_init_failure_message(e))}[/]")
-            from hermes_constants import partial_update_hint
+            from aro_constants import partial_update_hint
             for line in partial_update_hint(e):
                 console.print(line)
             return False
@@ -757,7 +757,7 @@ class CLIAgentSetupMixin:
         if not self._session_db:
             return None
         from cli import logger
-        from hermes_state import SessionResumeTooLargeError
+        from aro_state import SessionResumeTooLargeError
         try:
             safety_check = getattr(self._session_db, "assert_resume_safe", None)
             if not callable(safety_check):

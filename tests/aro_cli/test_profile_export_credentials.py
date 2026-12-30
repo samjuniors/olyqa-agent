@@ -13,7 +13,7 @@ import tarfile
 
 import pytest
 
-from hermes_cli.profiles import export_profile
+from aro_cli.profiles import export_profile
 from plugins.teams_pipeline.store import DEFAULT_TEAMS_PIPELINE_STORE_FILENAME
 
 # Long enough to match agent.redact prefix patterns (sk- + 10+ chars).
@@ -21,9 +21,9 @@ _LEAKED_KEY = "sk-or-v1-reallyLongSecretKeyValue12345678"
 
 
 def _patch_named_profile(monkeypatch, profiles_root, profile_dir):
-    monkeypatch.setattr("hermes_cli.profiles._get_profiles_root", lambda: profiles_root)
-    monkeypatch.setattr("hermes_cli.profiles.get_profile_dir", lambda n: profile_dir)
-    monkeypatch.setattr("hermes_cli.profiles.validate_profile_name", lambda n: None)
+    monkeypatch.setattr("aro_cli.profiles._get_profiles_root", lambda: profiles_root)
+    monkeypatch.setattr("aro_cli.profiles.get_profile_dir", lambda n: profile_dir)
+    monkeypatch.setattr("aro_cli.profiles.validate_profile_name", lambda n: None)
 
 
 # Stores named here as well as in PROFILE_CREDENTIAL_PATHS, so dropping one from the list fails a test:
@@ -43,7 +43,7 @@ _DOTLESS_FILES = {"npmrc"}
 
 def _seed_stores(root):
     """Lay every credential store into a profile-shaped tree at *root*; returns their paths."""
-    from hermes_cli.profiles import PROFILE_CREDENTIAL_PATHS
+    from aro_cli.profiles import PROFILE_CREDENTIAL_PATHS
 
     stores = _EXTRA_STORES | PROFILE_CREDENTIAL_PATHS
     (root / "platforms").mkdir(parents=True)
@@ -93,11 +93,11 @@ class TestCredentialExclusion:
         named-profile export. .op.env, npmrc, home/ CLI stores and the .bak copies have no suffix the
         scrub edits, so exclusion is their only guard; a hand-named config copy is the user's and
         ships scrubbed."""
-        from hermes_cli.auth import _load_auth_store
-        from hermes_cli.backup import create_pre_update_backup, create_quick_snapshot
-        from hermes_cli.config_backups import backup_config
-        from hermes_cli.post_update import _backup_existing
-        from hermes_cli.profiles import PROFILE_CREDENTIAL_PATHS
+        from aro_cli.auth import _load_auth_store
+        from aro_cli.backup import create_pre_update_backup, create_quick_snapshot
+        from aro_cli.config_backups import backup_config
+        from aro_cli.post_update import _backup_existing
+        from aro_cli.profiles import PROFILE_CREDENTIAL_PATHS
 
         profiles_root = tmp_path / "profiles"
         profile_dir = profiles_root / "testprofile"
@@ -139,7 +139,7 @@ class TestCredentialExclusion:
         where the profile has a directory holding stores is refused before anything is written."""
         from pathlib import Path
 
-        from hermes_cli.profile_distribution import (
+        from aro_cli.profile_distribution import (
             DistributionError, DistributionManifest, install_distribution, write_manifest,
         )
 

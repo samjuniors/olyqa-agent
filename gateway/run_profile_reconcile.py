@@ -281,11 +281,11 @@ class GatewayProfileReconcileMixin:
                 # ``asyncio.to_thread`` copies the context, so the surrounding
                 # ``_profile_runtime_scope`` home/secret override stays visible in the worker.
                 with _log_suppressed(logging.DEBUG, "scoped MCP shutdown failed", exc_info=True):
-                    from hermes_constants import hermes_home_key
+                    from aro_constants import hermes_home_key
                     from tools.mcp_tool_lifecycle import shutdown_mcp_servers
                     await asyncio.to_thread(shutdown_mcp_servers, scope=hermes_home_key(home))
                 with _log_suppressed(logging.DEBUG, "profile log handler release failed", exc_info=True):
-                    from hermes_logging import release_profile_log_handlers
+                    from aro_logging import release_profile_log_handlers
                     await asyncio.to_thread(release_profile_log_handlers, home)
                 logger.info("[MULTIPLEX] Profile '%s' unserved — %d adapter(s) stopped and unrouted", name, len(adapters))
         finally:

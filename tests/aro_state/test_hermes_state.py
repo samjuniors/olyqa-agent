@@ -13,11 +13,11 @@ from unittest import mock
 
 import pytest
 
-import hermes_state
-import aro_state_wal as hermes_state_wal
-import aro_state_common as hermes_state_common
+import aro_state
+import aro_state_wal as aro_state_wal
+import aro_state_common as aro_state_common
 from agent.session_activity import ActivityProvenance, build_activity_snapshot
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_common import FTS_SQL, FTS_STORAGE_VERSION, SCHEMA_SQL, SCHEMA_VERSION
 
 
@@ -204,18 +204,18 @@ class TestConnectionLifecycle:
         self, tmp_path, monkeypatch
     ):
         """A failed schema init must close the connection opened before it."""
-        from hermes_cli.sqlite_safe_read import has_live_connection
+        from aro_cli.sqlite_safe_read import has_live_connection
 
         db_path = tmp_path / "state.db"
         opened = []
-        real_connect = hermes_state._connect_tracked_db
+        real_connect = aro_state._connect_tracked_db
 
         def capture_connect(*args, **kwargs):
             conn = real_connect(*args, **kwargs)
             opened.append(conn)
             return conn
 
-        monkeypatch.setattr(hermes_state, "_connect_tracked_db", capture_connect)
+        monkeypatch.setattr(aro_state, "_connect_tracked_db", capture_connect)
         monkeypatch.setattr(
             SessionDB,
             "_init_schema",
@@ -237,13 +237,13 @@ class TestConnectionLifecycle:
         self, tmp_path, monkeypatch
     ):
         """A post-open read setup failure must close its unregistered conn."""
-        from hermes_cli import sqlite_safe_read
+        from aro_cli import sqlite_safe_read
 
         db_path = tmp_path / "state.db"
         db = SessionDB(db_path=db_path)
         opened = []
-        real_connect = hermes_state._connect_tracked_db
-        real_pragmas = hermes_state.apply_database_pragmas
+        real_connect = aro_state._connect_tracked_db
+        real_pragmas = aro_state.apply_database_pragmas
 
         def capture_connect(*args, **kwargs):
             conn = real_connect(*args, **kwargs)
@@ -253,8 +253,8 @@ class TestConnectionLifecycle:
         def fail_pragmas(*args, **kwargs):
             raise RuntimeError("read setup failed")
 
-        monkeypatch.setattr(hermes_state, "_connect_tracked_db", capture_connect)
-        monkeypatch.setattr(hermes_state, "apply_database_pragmas", fail_pragmas)
+        monkeypatch.setattr(aro_state, "_connect_tracked_db", capture_connect)
+        monkeypatch.setattr(aro_state, "apply_database_pragmas", fail_pragmas)
         before = dict(sqlite_safe_read._live_connections)
         db._wal_active = True
 
@@ -264,7 +264,7 @@ class TestConnectionLifecycle:
             assert sqlite_safe_read._live_connections == before
         finally:
             monkeypatch.setattr(
-                hermes_state, "apply_database_pragmas", real_pragmas
+                aro_state, "apply_database_pragmas", real_pragmas
             )
             for conn in opened:
                 try:
@@ -341,7 +341,7 @@ class TestConnectionLifecycle:
         forensic backup."""
         import sqlite3
 
-        from hermes_cli.sqlite_safe_read import has_live_connection
+        from aro_cli.sqlite_safe_read import has_live_connection
 
         db_path = tmp_path / "state.db"
         writable = SessionDB(db_path=db_path)
@@ -390,14 +390,14 @@ class TestConnectionLifecycle:
         """
         import sqlite3
 
-        from hermes_cli.sqlite_safe_read import has_live_connection
+        from aro_cli.sqlite_safe_read import has_live_connection
 
         db_path = tmp_path / "state.db"
         writable = SessionDB(db_path=db_path)
         writable.create_session("wal-race", source="cli")
         writable.close()
 
-        real_connect = hermes_state._connect_tracked_db
+        real_connect = aro_state._connect_tracked_db
         attempts = []
 
         def flaky_connect(*args, **kwargs):
@@ -407,10 +407,10 @@ class TestConnectionLifecycle:
                 raise sqlite3.OperationalError("disk I/O error")
             return real_connect(*args, **kwargs)
 
-        monkeypatch.setattr(hermes_state, "_connect_tracked_db", flaky_connect)
+        monkeypatch.setattr(aro_state, "_connect_tracked_db", flaky_connect)
         # Keep the test fast: one backoff tick is enough; the retry budget
         # itself is exercised by the attempt count below.
-        monkeypatch.setattr(hermes_state, "_READ_ONLY_IOERR_RETRY_BACKOFF_S", 0.0)
+        monkeypatch.setattr(aro_state, "_READ_ONLY_IOERR_RETRY_BACKOFF_S", 0.0)
 
         read_only = SessionDB(db_path=db_path, read_only=True)
         try:
@@ -444,9 +444,9 @@ class TestConnectionLifecycle:
             attempts.append(1)
             raise sqlite3.OperationalError("disk I/O error")
 
-        monkeypatch.setattr(hermes_state, "_connect_tracked_db", bad_connect)
-        monkeypatch.setattr(hermes_state, "_READ_ONLY_IOERR_RETRY_BACKOFF_S", 0.0)
-        budget = hermes_state._READ_ONLY_IOERR_RETRY_ATTEMPTS
+        monkeypatch.setattr(aro_state, "_connect_tracked_db", bad_connect)
+        monkeypatch.setattr(aro_state, "_READ_ONLY_IOERR_RETRY_BACKOFF_S", 0.0)
+        budget = aro_state._READ_ONLY_IOERR_RETRY_ATTEMPTS
 
         with pytest.raises(sqlite3.OperationalError, match="disk I/O error"):
             SessionDB(db_path=db_path, read_only=True)
@@ -667,7 +667,7 @@ class TestSessionLifecycle:
             kwargs["factory"] = _NoTrigramConnection
             return real_connect(*args, **kwargs)
 
-        monkeypatch.setattr("hermes_state.sqlite3.connect", connect_without_trigram)
+        monkeypatch.setattr("aro_state.sqlite3.connect", connect_without_trigram)
         db = SessionDB(db_path=db_path)
         try:
             db.create_session(session_id="s1", source="cli")
@@ -1039,7 +1039,7 @@ class TestFTS5Search:
 
     def test_sanitize_fts5_query_strips_dangerous_chars(self):
         """Unit test for _sanitize_fts5_query static method."""
-        from hermes_state import SessionDB
+        from aro_state import SessionDB
         s = SessionDB._sanitize_fts5_query
         assert s('hello world') == 'hello world'
         assert '+' not in s('C++')
@@ -1091,7 +1091,7 @@ class TestCJKSearchFallback:
     """
 
     def test_cjk_detection_covers_all_ranges(self):
-        from hermes_state import SessionDB
+        from aro_state import SessionDB
         f = SessionDB._contains_cjk
         # Chinese (CJK Unified Ideographs)
         assert f("记忆断裂") is True
@@ -2139,7 +2139,7 @@ class TestReconcileColumnsErrorHandling:
                     "duplicate column name: last_read_at"
                 ),
             )
-            with caplog.at_level(logging.WARNING, logger="hermes_state"):
+            with caplog.at_level(logging.WARNING, logger="aro_state"):
                 stale._reconcile_columns(cursor)
         finally:
             conn.close()
@@ -2162,7 +2162,7 @@ class TestReconcileColumnsErrorHandling:
                     "Cannot add a NOT NULL column with default value NULL"
                 ),
             )
-            with caplog.at_level(logging.WARNING, logger="hermes_state"):
+            with caplog.at_level(logging.WARNING, logger="aro_state"):
                 stale._reconcile_columns(cursor)
         finally:
             conn.close()
@@ -2247,7 +2247,7 @@ class TestFtsRebuildLoopWithoutTrigram:
             conn.set_trace_callback(statements.append)
             return conn
 
-        monkeypatch.setattr("hermes_state.sqlite3.connect", connect)
+        monkeypatch.setattr("aro_state.sqlite3.connect", connect)
 
     @staticmethod
     def _rebuilds(statements):
@@ -4413,7 +4413,7 @@ class TestFTSExternalContentMigration:
             assert db.fts_rebuild_status() is None
             assert db.fts_optimize_available() is False
             assert db.get_meta("fts_storage_version") == str(
-                hermes_state_common.FTS_STORAGE_VERSION
+                aro_state_common.FTS_STORAGE_VERSION
             )
             assert db._conn.execute(
                 "SELECT name FROM sqlite_master WHERE name LIKE '%_v22_trash%'"
@@ -4455,7 +4455,7 @@ class TestFTSExternalContentMigration:
                 "INSERT INTO state_meta (key, value) VALUES "
                 "('fts_storage_version', ?) "
                 "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-                (str(hermes_state_common.FTS_STORAGE_VERSION),),
+                (str(aro_state_common.FTS_STORAGE_VERSION),),
             )
             db._conn.commit()
 
@@ -4470,7 +4470,7 @@ class TestFTSExternalContentMigration:
             assert result["ok"] is True
             assert len(db.search_messages("deployment")) == 1
             assert db.get_meta("fts_storage_version") == str(
-                hermes_state_common.FTS_STORAGE_VERSION
+                aro_state_common.FTS_STORAGE_VERSION
             )
             assert db.fts_optimize_available() is False
         finally:
@@ -4816,7 +4816,7 @@ class TestApplyWalProbe:
         """These cases cover the fixed-SQLite WAL path (not the #69784 gate)."""
 
         monkeypatch.setattr(
-            hermes_state_wal, "is_sqlite_wal_reset_vulnerable", lambda version_info=None: False
+            aro_state_wal, "is_sqlite_wal_reset_vulnerable", lambda version_info=None: False
         )
 
 
@@ -5185,12 +5185,12 @@ def test_peer_fallback_never_adopts_a_sibling_profiles_row(tmp_path, monkeypatch
     before the per-profile partition — must lose to the older own row, and
     with no own row recovery must return nothing rather than the sibling's.
     """
-    import hermes_state
+    import aro_state
 
     root = tmp_path / "hermes"
     root.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", hermes_state._IMPORT_DEFAULT_DB_PATH)
+    monkeypatch.setattr(aro_state, "DEFAULT_DB_PATH", aro_state._IMPORT_DEFAULT_DB_PATH)
     store = SessionDB(db_path=root / "state.db")  # owner: default
     try:
         peer = {"user_id": "42", "chat_id": "42", "chat_type": "dm"}
@@ -5222,12 +5222,12 @@ def test_peer_fallback_reset_boundary_is_profile_fenced(tmp_path, monkeypatch):
     newer session_reset row used to suppress THIS profile's recoverable session.
     The profile's own reset must still fence.
     """
-    import hermes_state
+    import aro_state
 
     root = tmp_path / "hermes"
     root.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(root))
-    monkeypatch.setattr(hermes_state, "DEFAULT_DB_PATH", hermes_state._IMPORT_DEFAULT_DB_PATH)
+    monkeypatch.setattr(aro_state, "DEFAULT_DB_PATH", aro_state._IMPORT_DEFAULT_DB_PATH)
     store = SessionDB(db_path=root / "state.db")  # owner: default
     try:
         peer = {"user_id": "42", "chat_id": "42", "chat_type": "dm"}
@@ -5344,7 +5344,7 @@ def test_find_session_by_origin_matching_rules(db):
 def test_refresh_compression_lock_requires_holder_and_preserves_reclaimability(db, monkeypatch):
     db.create_session("s1", "cli")
 
-    monkeypatch.setattr(hermes_state.time, "time", lambda: 1000.0)
+    monkeypatch.setattr(aro_state.time, "time", lambda: 1000.0)
     assert db.try_acquire_compression_lock("s1", "holder-a", ttl_seconds=10.0) is True
 
     original_expires = db._conn.execute(
@@ -5352,7 +5352,7 @@ def test_refresh_compression_lock_requires_holder_and_preserves_reclaimability(d
         ("s1",),
     ).fetchone()[0]
 
-    monkeypatch.setattr(hermes_state.time, "time", lambda: 1005.0)
+    monkeypatch.setattr(aro_state.time, "time", lambda: 1005.0)
     assert db.refresh_compression_lock("s1", "holder-a", ttl_seconds=10.0) is True
     refreshed_expires = db._conn.execute(
         "SELECT expires_at FROM compression_locks WHERE session_id = ?",
@@ -5362,7 +5362,7 @@ def test_refresh_compression_lock_requires_holder_and_preserves_reclaimability(d
 
     assert db.refresh_compression_lock("s1", "holder-b", ttl_seconds=10.0) is False
 
-    monkeypatch.setattr(hermes_state.time, "time", lambda: 1016.0)
+    monkeypatch.setattr(aro_state.time, "time", lambda: 1016.0)
     assert db.try_acquire_compression_lock("s1", "holder-b", ttl_seconds=10.0) is True
 
 
@@ -5376,11 +5376,11 @@ def test_refresh_cannot_resurrect_a_lock_already_reclaimed(db, monkeypatch):
     """
     db.create_session("s1", "cli")
 
-    monkeypatch.setattr(hermes_state.time, "time", lambda: 1000.0)
+    monkeypatch.setattr(aro_state.time, "time", lambda: 1000.0)
     assert db.try_acquire_compression_lock("s1", "holder-a", ttl_seconds=10.0) is True
 
     # holder-a's lease lapses and holder-b legitimately reclaims it.
-    monkeypatch.setattr(hermes_state.time, "time", lambda: 1020.0)
+    monkeypatch.setattr(aro_state.time, "time", lambda: 1020.0)
     assert db.try_acquire_compression_lock("s1", "holder-b", ttl_seconds=10.0) is True
 
     # holder-a coming back late must NOT steal it back.
@@ -5583,7 +5583,7 @@ class TestGetMessagesPagination:
         )
 
         assert db.get_resume_message_count("tip") == 5
-        with pytest.raises(hermes_state.SessionResumeTooLargeError) as exc_info:
+        with pytest.raises(aro_state.SessionResumeTooLargeError) as exc_info:
             db.assert_resume_safe("tip", max_messages=4)
         assert exc_info.value.message_count == 5
         assert exc_info.value.limit == 4
@@ -5612,11 +5612,11 @@ class TestGetMessagesPagination:
 
         assert db.get_resume_message_count("seg-5") == 24
         assert db.get_resume_message_count("seg-5", tip_only=True) == 4
-        with pytest.raises(hermes_state.SessionResumeTooLargeError) as full:
+        with pytest.raises(aro_state.SessionResumeTooLargeError) as full:
             db.assert_resume_safe("seg-5", max_messages=10)
         assert full.value.scope == "across its lineage"
         assert db.assert_resume_safe("seg-5", max_messages=10, tip_only=True) == 4
-        with pytest.raises(hermes_state.SessionResumeTooLargeError) as tip:
+        with pytest.raises(aro_state.SessionResumeTooLargeError) as tip:
             db.assert_resume_safe("seg-5", max_messages=3, tip_only=True)
         assert tip.value.message_count == 4
         assert tip.value.scope == "in its tip segment"
@@ -5665,7 +5665,7 @@ class TestGetMessagesPagination:
         )
 
         assert db.assert_export_safe("tip", max_messages=2) == 2
-        with pytest.raises(hermes_state.SessionExportTooLargeError) as exc_info:
+        with pytest.raises(aro_state.SessionExportTooLargeError) as exc_info:
             db.assert_export_safe("root", max_messages=2)
         assert exc_info.value.session_id == "root"
         assert exc_info.value.message_count == 3
@@ -5680,16 +5680,16 @@ class TestGetMessagesPagination:
         )
 
         # A small explicit limit rejects...
-        with pytest.raises(hermes_state.SessionResumeTooLargeError):
+        with pytest.raises(aro_state.SessionResumeTooLargeError):
             db.assert_resume_safe("big", max_messages=2)
-        with pytest.raises(hermes_state.SessionExportTooLargeError):
+        with pytest.raises(aro_state.SessionExportTooLargeError):
             db.assert_export_safe("big", max_messages=2)
 
         # ...but a config-resolved limit of 0 disables both guards: no raise,
         # and no counting work at all (returns 0 — callers use the raise side
         # effect only).
-        monkeypatch.setattr(hermes_state, "resolved_max_resume_messages", lambda: 0)
-        monkeypatch.setattr(hermes_state, "resolved_max_export_messages", lambda: 0)
+        monkeypatch.setattr(aro_state, "resolved_max_resume_messages", lambda: 0)
+        monkeypatch.setattr(aro_state, "resolved_max_export_messages", lambda: 0)
         assert db.assert_resume_safe("big") == 0
         assert db.assert_export_safe("big") == 0
         # An explicit 0 disables too, independent of config.
@@ -5703,12 +5703,12 @@ class TestGetMessagesPagination:
             [{"role": "user", "content": f"msg-{i}"} for i in range(4)],
         )
 
-        monkeypatch.setattr(hermes_state, "resolved_max_resume_messages", lambda: 3)
-        monkeypatch.setattr(hermes_state, "resolved_max_export_messages", lambda: 3)
-        with pytest.raises(hermes_state.SessionResumeTooLargeError) as resume_exc:
+        monkeypatch.setattr(aro_state, "resolved_max_resume_messages", lambda: 3)
+        monkeypatch.setattr(aro_state, "resolved_max_export_messages", lambda: 3)
+        with pytest.raises(aro_state.SessionResumeTooLargeError) as resume_exc:
             db.assert_resume_safe("cfg")
         assert resume_exc.value.limit == 3
-        with pytest.raises(hermes_state.SessionExportTooLargeError) as export_exc:
+        with pytest.raises(aro_state.SessionExportTooLargeError) as export_exc:
             db.assert_export_safe("cfg")
         assert export_exc.value.limit == 3
 
@@ -5874,7 +5874,7 @@ class TestUnknownBlobColumnSurvivesRead:
     Every reader here does ``SELECT *``, so a BLOB column reaches the dict unfiltered. FastAPI's
     response encoder calls ``.decode()`` on any raw ``bytes`` value and dies with
     ``UnicodeDecodeError`` the moment the bytes are not valid utf-8 — this already happened for
-    the ``display_identity BLOB`` column (hermes_state_common.py) before it got an explicit pop;
+    the ``display_identity BLOB`` column (aro_state_common.py) before it got an explicit pop;
     the next binary column would repeat it with no reader-side defense. See #116510.
     """
 
@@ -5987,13 +5987,13 @@ class TestApplyDatabasePragmas:
     @staticmethod
     def _patch_cfg(monkeypatch, cfg):
         monkeypatch.setattr(
-            "hermes_cli.config.load_config_readonly",
+            "aro_cli.config.load_config_readonly",
             lambda: cfg,
         )
 
     def test_honors_wal_autocheckpoint_from_config(self, tmp_path, monkeypatch):
         import sqlite3
-        from hermes_state import apply_database_pragmas
+        from aro_state import apply_database_pragmas
 
         conn = sqlite3.connect(str(tmp_path / "pragmas.db"))
         try:
@@ -6006,7 +6006,7 @@ class TestApplyDatabasePragmas:
 
     def test_honors_journal_size_limit_from_config(self, tmp_path, monkeypatch):
         import sqlite3
-        from hermes_state import apply_database_pragmas
+        from aro_state import apply_database_pragmas
 
         conn = sqlite3.connect(str(tmp_path / "pragmas.db"))
         try:
@@ -6023,7 +6023,7 @@ class TestApplyDatabasePragmas:
 
     def test_noop_when_database_section_missing(self, tmp_path, monkeypatch):
         import sqlite3
-        from hermes_state import apply_database_pragmas
+        from aro_state import apply_database_pragmas
 
         conn = sqlite3.connect(str(tmp_path / "pragmas.db"))
         try:
@@ -6038,7 +6038,7 @@ class TestApplyDatabasePragmas:
         """journal_mode is owned by apply_wal_with_fallback — a database:
         journal_mode entry must NOT cause a second, unguarded mode switch."""
         import sqlite3
-        from hermes_state import apply_database_pragmas
+        from aro_state import apply_database_pragmas
 
         conn = sqlite3.connect(str(tmp_path / "pragmas.db"))
         try:
@@ -6051,7 +6051,7 @@ class TestApplyDatabasePragmas:
 
     def test_ignores_non_integer_values(self, tmp_path, monkeypatch):
         import sqlite3
-        from hermes_state import apply_database_pragmas
+        from aro_state import apply_database_pragmas
 
         conn = sqlite3.connect(str(tmp_path / "pragmas.db"))
         try:
@@ -6068,7 +6068,7 @@ class TestApplyDatabasePragmas:
     def test_ignores_non_integer_performance_values(self, tmp_path, monkeypatch):
         """Garbage cache_size/mmap_size/temp_store values must be rejected."""
         import sqlite3
-        from hermes_state import apply_database_pragmas
+        from aro_state import apply_database_pragmas
 
         conn = sqlite3.connect(str(tmp_path / "pragmas.db"))
         try:
@@ -6184,7 +6184,7 @@ class TestFtsRebuildFinishWithoutTrigram:
             return real_connect(*args, **kwargs)
 
         monkeypatch.setattr(
-            "hermes_state.sqlite3.connect", connect_without_trigram
+            "aro_state.sqlite3.connect", connect_without_trigram
         )
         db = SessionDB(db_path=db_path)
         try:
@@ -6232,7 +6232,7 @@ class TestFtsRebuildFinishWithoutTrigram:
             return real_connect(*args, **kwargs)
 
         monkeypatch.setattr(
-            "hermes_state.sqlite3.connect", connect_without_trigram
+            "aro_state.sqlite3.connect", connect_without_trigram
         )
         db = SessionDB(db_path=db_path)
         try:
@@ -6301,7 +6301,7 @@ class TestPerformancePragmasEndToEnd:
         # path. Force WAL eligibility so _get_read_conn is truly exercised
         # (established pattern used by the WAL tests above).
         monkeypatch.setattr(
-            hermes_state_wal, "is_sqlite_wal_reset_vulnerable",
+            aro_state_wal, "is_sqlite_wal_reset_vulnerable",
             lambda version_info=None: False,
         )
         home = tmp_path / "hermes_home"
@@ -6314,7 +6314,7 @@ class TestPerformancePragmasEndToEnd:
     def test_configured_pragmas_reach_all_connection_types(
         self, tmp_path, monkeypatch
     ):
-        from hermes_state import SessionDB
+        from aro_state import SessionDB
 
         home = self._fresh_home(
             tmp_path,
@@ -6345,7 +6345,7 @@ class TestPerformancePragmasEndToEnd:
 
     def test_defaults_unchanged_without_config(self, tmp_path, monkeypatch):
         """No database: keys in config.yaml → SQLite defaults untouched."""
-        from hermes_state import SessionDB
+        from aro_state import SessionDB
 
         defaults = self._sqlite_defaults(tmp_path)
         home = self._fresh_home(tmp_path, monkeypatch, config_text=None)

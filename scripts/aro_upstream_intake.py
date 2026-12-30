@@ -49,7 +49,7 @@ def classify(path: str) -> str:
     if p.startswith(("agent/", "tools/", "providers/", "gateway/",
                      "hermes_cli/", "cron/", "plugins/", "skills/",
                      "plugin-catalog/", "optional-skills/", "optional-mcps/",
-                     "pm/", "acp_adapter/")) or p.startswith("hermes_state"):
+                     "pm/", "acp_adapter/")) or p.startswith("aro_state"):
         return "agent-backend-candidate"
     return "shared-infrastructure-review"
 

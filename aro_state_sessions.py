@@ -14,7 +14,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 from agent.session_activity import (
     ActivityProvenance, bound_activity_description, normalize_activity_provenance,
 )
-from hermes_startup_watchdog import report_startup_progress
+from aro_startup_watchdog import report_startup_progress
 from aro_state_errors import SessionActiveWriteGuardError
 from aro_state_common import (
     _LISTABLE_CHILD_SQL, _RECOVERABLE_END_REASONS,
@@ -24,8 +24,8 @@ from aro_state_common import (
     escape_like as _escape_like, _SQL_IN_CHUNK, _id_chunks, _placeholders as _session_ids_placeholders,
 )
 
-# caplog tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# caplog tests pin the "aro_state" logger name.
+logger = logging.getLogger("aro_state")
 
 
 def workspace_key(row: Dict[str, Any]) -> Optional[str]:

@@ -163,14 +163,14 @@ def capture_update_check(*args, **kwargs):
 
 sys.argv = ['hermes', 'update', '--check']
 
-import hermes_cli.main as m
+import aro_cli.main as m
 
 # Patch the update handler so main() exercises its parser + dispatch
 # without doing network I/O.  cmd_update (in main.py) calls
 # _self()._cmd_update_check(branch=..., branch_explicit=...) where _self()
 # resolves the hermes_cli.main module's lazily re-exported attribute —
 # so the patch must land on update_cmd._cmd_update_check.
-with patch('hermes_cli.update_cmd._cmd_update_check', capture_update_check):
+with patch('aro_cli.update_cmd._cmd_update_check', capture_update_check):
     try:
         m.main()
     except SystemExit as e:

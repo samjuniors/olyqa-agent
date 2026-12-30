@@ -122,7 +122,7 @@ def main(context: Path, result: Path) -> int:
     finally:
         if code and request.get("gateway_mode"):
             # Even an application import failure must wake the gateway watcher.
-            from hermes_constants import get_hermes_home
+            from aro_constants import get_hermes_home
             from aro_cli.runtime_state import _atomic_bytes
 
             _atomic_bytes(get_hermes_home() / ".update_exit_code", b"1")

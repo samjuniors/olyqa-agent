@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from cron.jobs import effective_job_state
 
-import hermes_time
+import aro_time
 
 # Logger parity with the origin module.
 logger = logging.getLogger("tools.cronjob_tools")
@@ -45,7 +45,7 @@ def _first_fire_within_thread_horizon(
         fire_at = datetime.fromisoformat(str(run_at).replace("Z", "+00:00"))
     except ValueError:
         return False
-    now = hermes_time.now()
+    now = aro_time.now()
     if fire_at.tzinfo is None:
         fire_at = fire_at.replace(tzinfo=now.tzinfo)
     # Bounded interval: an already-expired run_at gives a negative delta that would
@@ -333,7 +333,7 @@ def _custom_stored_key_error(bu: str) -> Optional[str]:
     from agent.secret_scope import get_secret_str
     from aro_cli import runtime_provider as rp
     from aro_cli.auth import PROVIDER_REGISTRY
-    from hermes_constants import OPENROUTER_BASE_URL
+    from aro_constants import OPENROUTER_BASE_URL
     from utils import base_url_origin
 
     custom_why = (
@@ -419,7 +419,7 @@ def _validate_cron_script_path(script: Optional[str]) -> Optional[str]:
     if not script or not script.strip():
         return None
 
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     raw = script.strip()
     scripts_dir = get_hermes_home() / "scripts"
     if raw.startswith(("/", "~")) or (len(raw) >= 2 and raw[1] == ":"):
@@ -530,7 +530,7 @@ def _gateway_liveness_notice(plural: bool = False) -> dict:
     """``gateway_running``/``warning`` payload via the shared CLI helper so CLI and tool agree
     on "scheduler active". False -> warning (no gateway process), None -> probe failed.
 
-    Thin adapter over the shared CLI helper ``hermes_cli.cron._builtin_gateway_liveness`` (#87033) so the
+    Thin adapter over the shared CLI helper ``aro_cli.cron._builtin_gateway_liveness`` (#87033) so the
     CLI and this tool can never disagree about what "scheduler active" means. ``plural`` rewords the warning
     for multi-job results (the ``list`` action).
     """

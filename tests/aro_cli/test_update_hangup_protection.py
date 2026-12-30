@@ -13,8 +13,8 @@ import signal
 import sys
 
 
-from hermes_cli.main_dashboard import _UpdateOutputStream, _finalize_update_output, _install_hangup_protection
-from hermes_cli.update_cmd import _log_only_write, _print_update_completion, _run_logged_subprocess
+from aro_cli.main_dashboard import _UpdateOutputStream, _finalize_update_output, _install_hangup_protection
+from aro_cli.update_cmd import _log_only_write, _print_update_completion, _run_logged_subprocess
 
 
 def test_update_completion_includes_bounded_action_identity(monkeypatch, capsys):
@@ -22,7 +22,7 @@ def test_update_completion_includes_bounded_action_identity(monkeypatch, capsys)
     # These tests pin the action-identity receipt contract, not the branch
     # display — neutralize the branch+HEAD suffix added for the 2026-08-17
     # parked-branch incident (covered by test_update_parked_branch_guard.py).
-    monkeypatch.setattr("hermes_cli.update_cmd._branch_head_suffix", lambda: "")
+    monkeypatch.setattr("aro_cli.update_cmd._branch_head_suffix", lambda: "")
 
     _print_update_completion("✓ Update complete!")
 
@@ -34,7 +34,7 @@ def test_update_completion_includes_bounded_action_identity(monkeypatch, capsys)
 
 def test_update_completion_rejects_untrusted_action_identity(monkeypatch, capsys):
     monkeypatch.setenv("HERMES_ACTION_ID", "not-safe\nforged")
-    monkeypatch.setattr("hermes_cli.update_cmd._branch_head_suffix", lambda: "")
+    monkeypatch.setattr("aro_cli.update_cmd._branch_head_suffix", lambda: "")
 
     _print_update_completion("✓ Update complete!")
 
@@ -89,7 +89,7 @@ class TestInstallHangupProtection:
     def test_wraps_stdout_and_stderr_with_mirror(self, tmp_path, monkeypatch):
         monkeypatch.setenv("HERMES_HOME", str(tmp_path))
         # Nuke any cached home path
-        import hermes_cli.config as _cfg
+        import aro_cli.config as _cfg
         if hasattr(_cfg, "_HERMES_HOME_CACHE"):
             _cfg._HERMES_HOME_CACHE = None  # type: ignore[attr-defined]
 
@@ -126,7 +126,7 @@ class TestInstallHangupProtection:
 
         # Patch the import inside _install_hangup_protection.
         monkeypatch.setattr(
-            "hermes_cli.config.get_hermes_home", _boom, raising=True
+            "aro_cli.config.get_hermes_home", _boom, raising=True
         )
 
         original_handler = (

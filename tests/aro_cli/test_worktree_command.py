@@ -17,7 +17,7 @@ import pytest
 from agent.i18n import t
 
 import cli as cli_mod
-from hermes_cli.cli_commands_mixin import CLICommandsMixin
+from aro_cli.cli_commands_mixin import CLICommandsMixin
 
 requires_git = pytest.mark.skipif(
     shutil.which("git") is None, reason="git required"

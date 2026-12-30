@@ -1,7 +1,7 @@
 """Full-text / trigram / CJK message search and FTS maintenance for SessionDB.
 
-Plain mixin for ``hermes_state.SessionDB`` (no ``__init__``/state of its own).
-Must never import hermes_state (cycle); shared constants live in aro_state_common.
+Plain mixin for ``aro_state.SessionDB`` (no ``__init__``/state of its own).
+Must never import aro_state (cycle); shared constants live in aro_state_common.
 """
 
 import contextlib
@@ -20,7 +20,7 @@ from aro_state_common import (
 )
 
 # Pre-split logger identity so log filtering/capture is unchanged.
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("aro_state")
 
 
 def _search_slow_ms() -> float:

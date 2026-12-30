@@ -1,8 +1,8 @@
 """Validate a requested ``/model`` value against the active provider's catalog.
 
-Split out of ``hermes_cli.models``. Catalog fetchers defined in ``hermes_cli.models`` are looked up
+Split out of ``aro_cli.models``. Catalog fetchers defined in ``aro_cli.models`` are looked up
 there at call time (``_m.<name>``) so ``patch("aro_cli.models.<name>")`` mocks keep intercepting;
-local-server probes are looked up on ``hermes_cli.models_local`` (``_ml.<name>``) the same way.
+local-server probes are looked up on ``aro_cli.models_local`` (``_ml.<name>``) the same way.
 
 Every provider branch returns a verdict dict (see :func:`_verdict`) or ``None`` for "not decided
 here — keep walking the ladder". The ladder ORDER is behavior (see ``_LADDER``).
@@ -16,7 +16,7 @@ from difflib import get_close_matches
 from typing import Any, Callable, Optional
 
 from utils import base_url_host_matches
-from hermes_constants import openrouter_variant_base
+from aro_constants import openrouter_variant_base
 
 
 # ── Verdicts ─────────────────────────────────────────────────────────────

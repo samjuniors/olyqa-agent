@@ -61,7 +61,7 @@ def _codex_login_flow(args: Any) -> str:
 
 def codex_oauth_login(args: Any) -> Dict[str, Any]:
     """Run the Codex OAuth flow selected by *args*/config; port-busy browser attempts fall back."""
-    from aro_cli import auth as auth_mod  # late: ``hermes_cli.auth.<name>`` patches must intercept
+    from aro_cli import auth as auth_mod  # late: ``aro_cli.auth.<name>`` patches must intercept
     if _codex_login_flow(args) == "browser":
         try:
             return _codex_browser_login(

@@ -129,7 +129,7 @@ async def clear_pending_pairing(profile: Optional[str] = None):
     return {"ok": True, "cleared": _pairing_store(profile).clear_pending()}
 
 
-# --- Webhooks: same JSON store as the CLI (hermes_cli.webhook); the adapter
+# --- Webhooks: same JSON store as the CLI (aro_cli.webhook); the adapter
 # hot-reloads it. Per-route HMAC secrets are redacted on read, surfaced once on create.
 
 

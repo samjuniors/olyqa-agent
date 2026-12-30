@@ -16,7 +16,7 @@ from __future__ import annotations
 import sys
 from unittest.mock import patch
 
-from hermes_cli.main import (
+from aro_cli.main import (
     _resolve_deferred_platform_cli_command,
 )
 
@@ -45,7 +45,7 @@ def test_deferred_platform_loader_registers_cli_command_before_parser_table():
     import argparse
 
     from gateway.platform_registry import PlatformRegistry
-    from hermes_cli.plugins import PluginContext, PluginManager, PluginManifest
+    from aro_cli.plugins import PluginContext, PluginManager, PluginManifest
 
     mgr = PluginManager()
     manifest = PluginManifest(name="fake-photon-platform")

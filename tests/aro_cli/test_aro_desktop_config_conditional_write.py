@@ -12,7 +12,7 @@ from starlette.testclient import TestClient
 
 @pytest.fixture
 def client(_isolate_hermes_home):
-    from hermes_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
+    from aro_cli.web_server import _SESSION_HEADER_NAME, _SESSION_TOKEN, app
 
     instance = TestClient(app)
     instance.headers[_SESSION_HEADER_NAME] = _SESSION_TOKEN

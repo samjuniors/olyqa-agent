@@ -3,8 +3,8 @@ import io
 
 import pytest
 
-from hermes_cli import ssh_workspace_fs
-from hermes_cli.ssh_workspace_fs import SshWorkspaceFs, SshWorkspaceFsError
+from aro_cli import ssh_workspace_fs
+from aro_cli.ssh_workspace_fs import SshWorkspaceFs, SshWorkspaceFsError
 
 
 class FakeEnv:

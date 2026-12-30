@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from hermes_cli.nous_billing import (
+from aro_cli.nous_billing import (
     BillingError,
     _absolutize_portal_url,
     _raise_for_error,
@@ -43,7 +43,7 @@ def test_raise_for_error_attaches_absolute_portal_url(_preview):
 
 
 def test_aro_portal_base_url_precedence(monkeypatch):
-    from hermes_cli.nous_billing import resolve_portal_base_url
+    from aro_cli.nous_billing import resolve_portal_base_url
 
     monkeypatch.setenv("HERMES_PORTAL_BASE_URL", "https://legacy-portal.example.com")
     monkeypatch.setenv("ARO_PORTAL_BASE_URL", "https://aro-portal.samjuniors.com")

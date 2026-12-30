@@ -13,9 +13,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli import update_cmd_fleet as fleet
-from hermes_cli import update_receipt
-from hermes_cli.update_inventory import (
+from aro_cli import update_cmd_fleet as fleet
+from aro_cli import update_receipt
+from aro_cli.update_inventory import (
     RuntimeRecord,
     UpdatePlan,
     match_runtime_outcomes,
@@ -63,8 +63,8 @@ def external_profile_host(tmp_path, monkeypatch):
     monkeypatch.setattr("gateway.status.live_gateway_pid_for_home", lambda home: live.get(Path(home).resolve()))
     monkeypatch.setattr(fleet, "_time", SimpleNamespace(sleep=lambda _s: None, monotonic=time.monotonic))
     monkeypatch.setattr(fleet, "_print_legacy_units_warning", lambda: None)
-    monkeypatch.setattr("hermes_cli.update_cmd._finish_dashboard_update_cleanup", lambda *a, **k: None)
-    monkeypatch.setattr("hermes_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
+    monkeypatch.setattr("aro_cli.update_cmd._finish_dashboard_update_cleanup", lambda *a, **k: None)
+    monkeypatch.setattr("aro_cli.gateway_migrate.maybe_auto_migrate_after_update", lambda: None)
     return SimpleNamespace(other_checkout=other_checkout)
 
 

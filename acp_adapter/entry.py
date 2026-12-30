@@ -22,7 +22,7 @@ else:
 
 # `hermes-acp` runs without hermes_cli.main: repair a `olyqa update` killed mid-pull here, before
 # importing anything else from the checkout (a no-op under `olyqa acp`, which already did).
-from hermes_cli import _early_recovery
+from aro_cli import _early_recovery
 
 if _early_recovery.restore_interrupted_pull():
     _early_recovery.relaunch_after_restore()
@@ -33,7 +33,7 @@ import logging
 import os
 import sys
 from pathlib import Path
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 
 
 # Liveness-probe methods outside the ACP schema. The router correctly answers JSON-RPC -32601
@@ -81,7 +81,7 @@ def _setup_logging() -> None:
 def _load_env() -> None:
     """Acquire Stage 2 profile reader lease and load .env from HERMES_HOME (default ``~/.hermes``)."""
     from aro_cli.profile_lease import ensure_profile_lease_and_dotenv
-    from hermes_cli.env_loader import load_hermes_dotenv
+    from aro_cli.env_loader import load_hermes_dotenv
 
     hermes_home = get_hermes_home()
     loaded = ensure_profile_lease_and_dotenv(hermes_home=hermes_home, loader=load_hermes_dotenv)
@@ -106,7 +106,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def _print_version() -> None:
-    from hermes_cli.version_info import get_version_info
+    from aro_cli.version_info import get_version_info
 
     print(get_version_info().derived_version)
 
@@ -119,7 +119,7 @@ def _run_check() -> None:
 
 
 def _run_setup() -> None:
-    from hermes_cli.main import main as hermes_main
+    from aro_cli.main import main as hermes_main
 
     old_argv = sys.argv[:]
     try:
@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> None:
     # model_tools.py module scope to avoid freezing the gateway's loop on lazy import (#16856).
     if os.environ.get("HERMES_ACP_SKIP_CONFIGURED_MCP", "").strip() != "1":
         try:
-            from hermes_cli.mcp_startup import start_background_mcp_discovery
+            from aro_cli.mcp_startup import start_background_mcp_discovery
 
             start_background_mcp_discovery(logger=logger, thread_name="acp-mcp-discovery")
         except Exception:

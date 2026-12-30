@@ -5,8 +5,9 @@
 > identifiers keep their Aro spelling on purpose so existing installs update in
 > place: the `aro` command (an old name for `olyqa`), `ARO_*` env vars, `aro_*` modules,
 > the `com.samjuniors.aro*` app ids and the desktop userData folder
-> (`apps/desktop/product-identity.cjs`). Internal `hermes_*` shims and `HERMES_*`
-> env vars are unchanged too. User data lives in `~/.olyqa` (`%LOCALAPPDATA%\olyqa` on Windows) since
+> (`apps/desktop/product-identity.cjs`). First-party code imports `aro_*`, never `hermes_*`. The old
+> names still resolve for add-ons (finder in `aro_constants.py`); the few `hermes_*` files left in the root are
+> what installed launchers and running older updaters load, so do not delete them. `HERMES_*` env vars are unchanged. User data lives in `~/.olyqa` (`%LOCALAPPDATA%\olyqa` on Windows) since
 > 1.0.0; the installers copy a pre-1.0.0 `~/.aro` over once (`aro_migration.py`). See `docs/brand/BRAND.md`
 > and `NOTICE` for identity and attribution guidance.
 
@@ -186,8 +187,8 @@ PM activation's `PYTHONPATH` does not survive the test runner's environment scru
 ## Project Structure
 
 Counts shift constantly; the filesystem is canonical. Entry points: `run_agent.py` (AIAgent facade,
-loop in `agent/turn_*.py`), `model_tools.py`, `toolsets.py`, `cli.py` + `hermes_cli/`, `hermes_state.py`,
-`hermes_constants.py` (profile-aware paths), `gateway/`, `tools/`, `plugins/`, `skills/`, `tui_gateway/`,
+loop in `agent/turn_*.py`), `model_tools.py`, `toolsets.py`, `cli.py` + `aro_cli/`, `aro_state.py`,
+`aro_constants.py` (profile-aware paths), `gateway/`, `tools/`, `plugins/`, `skills/`, `tui_gateway/`,
 `ui-tui/`, `apps/desktop/`, `cron/`, `website/` (long-form docs), `tests/`. Annotated tree:
 `docs/engineering/agents/project-structure.md`.
 
@@ -202,7 +203,7 @@ profile-aware via `get_hermes_home()`. Browse logs with `hermes logs [--follow] 
 
 Every former god file is a **facade** (public entry points + the names other packages import)
 plus **siblings** `<stem>_<topic>.py` in the same directory, each owning one topic. Largest
-families: `hermes_state.py` (21), `gateway/run.py` (15), `tools/mcp_tool.py` (15),
+families: `aro_state.py` (21), `gateway/run.py` (15), `tools/mcp_tool.py` (15),
 `aro_cli/kanban.py` (14), `aro_cli/web_server.py` (13 + 24 routers), `aro_cli/auth.py`
 (12), `tools/browser_tool.py` (11), `cli.py` (12 `aro_cli/cli_*_mixin.py`), `run_agent.py`
 (`agent/turn_*.py`, `agent_init.py`, `conversation_loop.py`).
@@ -239,7 +240,7 @@ families: `hermes_state.py` (21), `gateway/run.py` (15), `tools/mcp_tool.py` (15
   (`_holder_value_flags()`), never hand-written; match FULL cmdlines and truncate only for
   display. Details: `aro_cli/AGENTS.md`.
 - **Never hardcode `~/.hermes`.** `get_hermes_home()` for code paths, `display_hermes_home()`
-  for user-facing text (both from `hermes_constants`). Hardcoding breaks profiles (5 bugs in
+  for user-facing text (both from `aro_constants`). Hardcoding breaks profiles (5 bugs in
   PR #3575). Profile operations themselves are HOME-anchored
   (`_get_profiles_root()` = `Path.home()/.hermes/profiles`) so `hermes -p x profile list`
   sees all profiles — intentional, not a bug.
@@ -340,7 +341,7 @@ scripts/run_tests.sh -v --tb=long                       # pytest flags pass thro
 - **Placement mirrors the source tree.** A test lives in `tests/<top-level source dir>/` (`tests/hermes_cli/`,
   `tests/agent/`, `tests/hermes_state/`, `tests/gateway/relay/`, ...); installer/updater script tests
   under `tests/scripts/{install,desktop_update}/`. Only tests of root-level modules (`batch_runner`,
-  `utils`, `hermes_constants`, packaging) sit directly in `tests/`. No issue numbers in filenames —
+  `utils`, `aro_constants`, packaging) sit directly in `tests/`. No issue numbers in filenames —
   cite the issue in the module docstring (`test_89315_x.py` → `test_x.py`, "Regression for #89315").
 - **Placement (CI lanes):** `scripts/ci/classify_changes.py` picks jobs by changed files. A Python test
   asserting about `package.json`, `package-lock.json`, `tsconfig.json`, or `.ts/.tsx/.js/

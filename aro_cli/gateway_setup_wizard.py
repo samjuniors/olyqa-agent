@@ -1,7 +1,7 @@
 """Gateway platform setup wizard (olyqa gateway setup): platform registry/status table, per-platform setup prompts, service offer.
 
 Extracted from ``hermes_cli/gateway.py``. Bodies read facade helpers through ``_gw()`` (late
-binding on ``hermes_cli.gateway``) so the seams tests and callers patch on the facade keep
+binding on ``aro_cli.gateway``) so the seams tests and callers patch on the facade keep
 intercepting the moved code.
 """
 from __future__ import annotations
@@ -701,7 +701,7 @@ def _setup_signal():
 
 
 def _builtin_setup_fn(key: str):
-    """Resolve a built-in platform's setup function; late-bound to dodge the hermes_cli.setup cycle."""
+    """Resolve a built-in platform's setup function; late-bound to dodge the aro_cli.setup cycle."""
     from aro_cli import setup as _s
     return {
         # telegram/discord/slack/whatsapp/dingtalk/feishu/wecom setup_fns come from their plugins.
@@ -899,7 +899,7 @@ def _wizard_post_setup() -> None:
         if _gw().is_wsl():
             reason, home = "wsl", ""
         elif _gw().is_termux():
-            from hermes_constants import display_hermes_home as _dhh
+            from aro_constants import display_hermes_home as _dhh
             reason, home = "termux", _dhh()
         else:
             reason, home = "unsupported", ""

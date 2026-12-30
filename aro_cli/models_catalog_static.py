@@ -1,7 +1,7 @@
 """Static provider/model catalog tables (data only — no network).
 
 Curated per-provider model lists, the canonical provider registry, display groups and alias
-maps. Split out of ``hermes_cli.models``.
+maps. Split out of ``aro_cli.models``.
 """
 
 from __future__ import annotations
@@ -395,7 +395,7 @@ def sync_plugin_provider_catalog() -> int:
 
     Runs at import and again from ``providers._sync_auth_registry`` whenever a profile is registered
     after this module was imported. The import-time pass alone observes a *partial* registry: a
-    plugin whose own imports pull ``hermes_cli.models`` in mid-``_discover_providers()``, or a
+    plugin whose own imports pull ``aro_cli.models`` in mid-``_discover_providers()``, or a
     profile registered later at runtime, would otherwise never reach the picker, ``olyqa model``,
     ``/model`` or the Desktop ``model.options`` list until restart — the catalog twin of the auth
     registry window (#102123). Idempotent by slug; built-in rows are never rewritten.
@@ -522,7 +522,7 @@ _PROVIDER_ALIASES = dict((
     ("ollama", "custom"),  # bare "ollama" = local; use "ollama-cloud" for cloud
     ("ollama_cloud", "ollama-cloud"),
     # Local OpenAI-compatible servers route through the generic "custom" provider
-    # (parity with hermes_cli.auth and hermes_cli.providers). Issue #62213. The llamacpp
+    # (parity with aro_cli.auth and aro_cli.providers). Issue #62213. The llamacpp
     # aliases stay unmapped: they are the managed local runtime's picker id, and the model
     # validator must reach its staged-library branch before the custom one.
     ("local", "custom"), ("vllm", "custom"),

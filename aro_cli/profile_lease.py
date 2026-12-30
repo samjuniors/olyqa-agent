@@ -626,7 +626,7 @@ def ensure_profile_lease_and_dotenv(
     loader: Callable[..., list[Path]] | None = None,
 ) -> list[Path]:
     """Acquire a shared reader lease for *hermes_home* (when present on disk), then hydrate dotenv."""
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     home = Path(hermes_home).expanduser() if hermes_home is not None else Path(get_hermes_home()).expanduser()
     acquire_profile_reader_lease(home, ensure_dir=False)

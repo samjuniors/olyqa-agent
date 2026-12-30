@@ -122,7 +122,7 @@ class DecomposeOutcome:
 
 
 def _profile_author() -> str:
-    """Mirror of ``hermes_cli.kanban._profile_author``."""
+    """Mirror of ``aro_cli.kanban._profile_author``."""
     return _specify_author("decomposer")
 
 

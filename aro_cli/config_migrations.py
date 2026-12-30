@@ -1,7 +1,7 @@
 """Table-driven config migration registry.
 
 Each step is ``_migrate_to_N(results, quiet)``; the version gate and strict ascending order live
-in :func:`run_migrations`. Every write goes through ``hermes_cli.config._persist_migration`` so a
+in :func:`run_migrations`. Every write goes through ``aro_cli.config._persist_migration`` so a
 step may only persist values that differ from the schema default (plus removals/renames).
 """
 
@@ -26,7 +26,7 @@ SUPPORT_FLOOR_VERSION = 12
 
 def support_floor_message() -> str:
     """Human-facing explanation shown when a config is below the floor."""
-    from hermes_constants import display_hermes_home
+    from aro_constants import display_hermes_home
 
     return (
         f"This config predates version {SUPPORT_FLOOR_VERSION} (~2 years old) "
@@ -37,7 +37,7 @@ def support_floor_message() -> str:
 
 
 def _cfg():
-    """Return the live ``hermes_cli.config`` module (lazy, cycle-free, monkeypatch-friendly)."""
+    """Return the live ``aro_cli.config`` module (lazy, cycle-free, monkeypatch-friendly)."""
     from aro_cli import config
 
     return config
@@ -538,7 +538,7 @@ def _migrate_to_41(results: Dict[str, Any], quiet: bool) -> None:
     # 40 → 41: drop the plugin-era "## Messaging other agents" append from every SOUL.md. The
     # server injects the live Bot Mode section in Bot Chat sessions; the frozen SOUL copy taxed
     # every other session (~600 tok) and shadowed the live roster in Bot Chat itself.
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     from tools.bot_mode_probe import _PROTOCOL_HEADING, _hermes_root, _roster, strip_legacy_protocol
 
     cleaned: List[str] = []

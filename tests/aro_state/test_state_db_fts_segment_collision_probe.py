@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_repair import _db_opens_cleanly, repair_state_db_schema
 
 

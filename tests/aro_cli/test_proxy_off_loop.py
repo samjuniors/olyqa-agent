@@ -42,12 +42,12 @@ from typing import Any, Dict, List, Optional
 
 import pytest
 
-from hermes_cli.proxy.adapters.base import UpstreamAdapter, UpstreamCredential
+from aro_cli.proxy.adapters.base import UpstreamAdapter, UpstreamCredential
 
 aiohttp = pytest.importorskip("aiohttp")
 from aiohttp import web  # noqa: E402
 
-from hermes_cli.proxy.server import create_app  # noqa: E402
+from aro_cli.proxy.server import create_app  # noqa: E402
 
 
 # How long the fake adapter blocks. Long enough that a starved loop records

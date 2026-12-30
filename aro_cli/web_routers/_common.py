@@ -1,5 +1,5 @@
 """Shared plumbing for the extracted dashboard routers — thin wrappers over the
-late-binding seam in :mod:`hermes_cli.web_deps` (web_server owns helpers/state;
+late-binding seam in :mod:`aro_cli.web_deps` (web_server owns helpers/state;
 every access resolves at call time so ``monkeypatch.setattr(<owning module>, ...)`` wins)."""
 
 from __future__ import annotations

@@ -87,7 +87,7 @@ def probe_pm(
     try:
         from aro_cli._launchers import runtime_command
     except ImportError:  # releases packaged before the OLYQA rename
-        from hermes_cli._launchers import runtime_command
+        from aro_cli._launchers import runtime_command
     from pm.environments import selected_venv, site_packages
 
     if command != runtime_command(root):

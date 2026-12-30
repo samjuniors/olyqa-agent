@@ -8,9 +8,9 @@ import os
 
 import pytest
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
-from hermes_cli import plugin_catalog as pc
+from aro_cli import plugin_catalog as pc
 
 SHA = "38fe0fb53eff98d477f807432e965429e665ca33"
 

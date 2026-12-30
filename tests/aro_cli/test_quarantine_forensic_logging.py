@@ -13,7 +13,7 @@ load-bearing assertion — that the raw refresh token never appears in that outp
 import hashlib
 import logging
 
-from hermes_cli.auth import AuthError, _quarantine_nous_oauth_state
+from aro_cli.auth import AuthError, _quarantine_nous_oauth_state
 
 
 # A distinctive, obviously-fake refresh token so the redaction assertion is

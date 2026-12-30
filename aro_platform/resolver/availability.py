@@ -10,9 +10,9 @@ from dataclasses import dataclass
 import re
 from typing import Literal, Protocol
 
-from hermes_platform.host import facts
-from hermes_platform.resolver.app import AppDef, AppResolver
-from hermes_platform.resolver.core import CheckState
+from aro_platform.host import facts
+from aro_platform.resolver.app import AppDef, AppResolver
+from aro_platform.resolver.core import CheckState
 
 AvailabilityState = Literal[
     "available",

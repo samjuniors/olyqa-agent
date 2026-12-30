@@ -11,7 +11,7 @@ import sqlite3
 
 import pytest
 
-from hermes_cli import sqlite_util
+from aro_cli import sqlite_util
 
 
 def test_transaction_closes_the_connection_even_when_the_body_raises(tmp_path):
@@ -69,7 +69,7 @@ _STORE_OPENERS = (
     ("cron.delivery_queue", "_connect"),
     ("gateway.delivery_ledger", "_connect"),
     ("tools.async_delegation", "_connect"),
-    ("hermes_cli.projects_db", "connect"),
+    ("aro_cli.projects_db", "connect"),
     ("gateway.hosted_rooms_common", "open_sqlite"),
 )
 
@@ -103,7 +103,7 @@ def test_every_store_opens_through_the_canonical_open_db(monkeypatch, tmp_path, 
         monkeypatch.setattr(module, "open_db", spy)
     opener = getattr(module, attr)
     args = (tmp_path / "opened.db",) if module_name == "gateway.hosted_rooms_common" else ()
-    if module_name == "hermes_cli.projects_db":
+    if module_name == "aro_cli.projects_db":
         args = (tmp_path / "projects.db",)
     conn = opener(*args)
     try:
@@ -117,17 +117,17 @@ def test_plugin_db_wal_goes_through_the_shared_fallback(monkeypatch, tmp_path):
     """A raw ``PRAGMA journal_mode=WAL`` bypasses the network-FS fallback and the WAL-reset-bug gate;
     plugin databases must obey the same rules as every core store."""
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    import aro_state_wal as hermes_state_wal
+    import aro_state_wal as aro_state_wal
     from plugins import plugin_storage
 
     seen = []
-    real = hermes_state_wal.apply_wal_with_fallback
+    real = aro_state_wal.apply_wal_with_fallback
 
     def spy(conn, **kwargs):
         seen.append(kwargs["db_label"])
         return real(conn, **kwargs)
 
-    monkeypatch.setattr(hermes_state_wal, "apply_wal_with_fallback", spy)
+    monkeypatch.setattr(aro_state_wal, "apply_wal_with_fallback", spy)
     conn = plugin_storage.plugin_db("board")
     try:
         assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1

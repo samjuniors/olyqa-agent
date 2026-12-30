@@ -1,4 +1,4 @@
-"""Tests for the Hermes plugin system (hermes_cli.plugins)."""
+"""Tests for the Hermes plugin system (aro_cli.plugins)."""
 
 import logging
 import json
@@ -9,9 +9,9 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
-from hermes_cli.plugins import (
+from aro_cli.plugins import (
     ENTRY_POINTS_GROUP,
     PluginContext,
     PluginManager,
@@ -23,8 +23,8 @@ from hermes_cli.plugins import (
     resolve_plugin_command_result,
     _portable_skill_namespace,
 )
-from hermes_cli.relay_plugin_cutover import RELAY_PLUGINS_CONFIG_ENV
-from hermes_cli.middleware import (
+from aro_cli.relay_plugin_cutover import RELAY_PLUGINS_CONFIG_ENV
+from aro_cli.middleware import (
     apply_llm_request_middleware,
     apply_tool_request_middleware,
     run_llm_execution_middleware,
@@ -122,7 +122,7 @@ class TestPluginDiscovery:
     def test_removed_relay_plugin_identity_cannot_be_reloaded(
         self, monkeypatch, caplog
     ):
-        from hermes_cli import plugins as plugins_mod
+        from aro_cli import plugins as plugins_mod
 
         manifest = PluginManifest(
             name="nemo_relay",
@@ -157,9 +157,9 @@ class TestPluginDiscovery:
     def test_enabled_portable_plugin_registers_components(
         self, tmp_path, monkeypatch
     ):
-        from hermes_cli.agent_plugins import MCP_SCHEMA_V1, PLUGIN_SCHEMA_V1
-        from hermes_cli import plugins as plugins_mod
-        from hermes_platform.host.facts import os_family
+        from aro_cli.agent_plugins import MCP_SCHEMA_V1, PLUGIN_SCHEMA_V1
+        from aro_cli import plugins as plugins_mod
+        from aro_platform.host.facts import os_family
 
         home = tmp_path / "home"
         plugin = home / "plugins" / "portable"
@@ -223,8 +223,8 @@ class TestPluginDiscovery:
         assert manager._plugins["portable.test"].enabled is True
         assert manager._plugins["native"].enabled is True
         assert manager._plugins["native"].module is not None
-        from hermes_cli.agent_plugins import liveness_for
-        from hermes_platform import declaration
+        from aro_cli.agent_plugins import liveness_for
+        from aro_platform import declaration
 
         registered_app = declaration.lookup(internal_name)
         assert registered_app is not None
@@ -237,8 +237,8 @@ class TestPluginDiscovery:
     def test_two_portable_plugins_with_the_same_server_name_do_not_both_load(self, tmp_path, monkeypatch):
         """Readable server names can clash where the old digest could not: the second plugin's server
         is skipped with a warning naming the first, and the first's config is the one served."""
-        from hermes_cli.agent_plugins import MCP_SCHEMA_V1, PLUGIN_SCHEMA_V1
-        from hermes_cli import plugins as plugins_mod
+        from aro_cli.agent_plugins import MCP_SCHEMA_V1, PLUGIN_SCHEMA_V1
+        from aro_cli import plugins as plugins_mod
 
         home = tmp_path / ".hermes"
         # Two unrelated plugins both call their server "shared": one readable name, one owner.
@@ -266,8 +266,8 @@ class TestPluginDiscovery:
         assert servers["shared"]["command"] in {"python-a", "python-b"}
 
     def test_disabled_portable_plugin_registers_nothing(self, tmp_path, monkeypatch):
-        from hermes_cli.agent_plugins import PLUGIN_SCHEMA_V1
-        from hermes_cli import plugins as plugins_mod
+        from aro_cli.agent_plugins import PLUGIN_SCHEMA_V1
+        from aro_cli import plugins as plugins_mod
 
         home = tmp_path / "home"
         plugin = home / "plugins" / "portable"
@@ -301,7 +301,7 @@ class TestPluginDiscovery:
     def test_portable_author_object_is_normalized_to_stable_string(
         self, tmp_path, monkeypatch
     ):
-        from hermes_cli.agent_plugins import PLUGIN_SCHEMA_V1
+        from aro_cli.agent_plugins import PLUGIN_SCHEMA_V1
 
         home = tmp_path / "home"
         plugin = home / "plugins" / "portable"
@@ -381,7 +381,7 @@ class TestPluginDiscovery:
 
     def test_middleware_helpers_skip_no_listener_work(self, monkeypatch):
         manager = types.SimpleNamespace(_middleware={})
-        monkeypatch.setattr("hermes_cli.plugins.get_plugin_manager", lambda: manager)
+        monkeypatch.setattr("aro_cli.plugins.get_plugin_manager", lambda: manager)
 
         request = {"messages": []}
         args = {"path": "README.md"}
@@ -595,7 +595,7 @@ class TestPluginLoading:
         hermes_home.mkdir(exist_ok=True)
         (hermes_home / "config.yaml").write_text(yaml.safe_dump({"plugins": {"enabled": ["chronos"]}}))
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-        from hermes_cli import plugins as plugins_mod
+        from aro_cli import plugins as plugins_mod
         monkeypatch.setattr(plugins_mod, "get_bundled_plugins_dir", lambda: bundled)
 
         mgr = PluginManager()
@@ -656,7 +656,7 @@ class TestPluginLoading:
             group=ENTRY_POINTS_GROUP,
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins.importlib.metadata.entry_points",
+            "aro_cli.plugins.importlib.metadata.entry_points",
             lambda: SimpleNamespace(
                 select=lambda group: [ep] if group == ENTRY_POINTS_GROUP else []
             ),
@@ -709,7 +709,7 @@ class TestPluginLoading:
             group=ENTRY_POINTS_GROUP,
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins.importlib.metadata.entry_points",
+            "aro_cli.plugins.importlib.metadata.entry_points",
             lambda: SimpleNamespace(
                 select=lambda group: [ep] if group == ENTRY_POINTS_GROUP else []
             ),
@@ -771,7 +771,7 @@ class TestPluginLoading:
             group=ENTRY_POINTS_GROUP,
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins.importlib.metadata.entry_points",
+            "aro_cli.plugins.importlib.metadata.entry_points",
             lambda: SimpleNamespace(
                 select=lambda group: [ep] if group == ENTRY_POINTS_GROUP else []
             ),
@@ -864,7 +864,7 @@ class TestPluginLoading:
             group=ENTRY_POINTS_GROUP,
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins.importlib.metadata.entry_points",
+            "aro_cli.plugins.importlib.metadata.entry_points",
             lambda: SimpleNamespace(
                 select=lambda group: [ep] if group == ENTRY_POINTS_GROUP else []
             ),
@@ -966,7 +966,7 @@ class TestDeliveryParity:
 
     def _fresh_manager(self, monkeypatch, register_body):
         """Build an undiscovered manager whose sweep registers via plugins."""
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         mgr = PluginManager()
         assert mgr._discovered is False
@@ -979,7 +979,7 @@ class TestDeliveryParity:
         return mgr
 
     def test_module_invoke_hook_lazily_discovers(self, monkeypatch):
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         fired = []
         mgr = self._fresh_manager(
@@ -999,7 +999,7 @@ class TestDeliveryParity:
         assert results == ["ok"]
 
     def test_module_invoke_middleware_lazily_discovers(self, monkeypatch):
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         mgr = self._fresh_manager(
             monkeypatch,
@@ -1014,7 +1014,7 @@ class TestDeliveryParity:
         assert results == ["mw-ok"]
 
     def test_module_has_hook_and_has_middleware_lazily_discover(self, monkeypatch):
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         def _register(m):
             m._hooks.setdefault("post_llm_call", []).append(lambda **kw: None)
@@ -1167,7 +1167,7 @@ class TestForceReloadSymmetry:
         import time
 
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.15
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 0.15
         )
 
         hold = threading.Event()
@@ -1201,7 +1201,7 @@ class TestForceReloadSymmetry:
 
     def test_hook_exception_still_isolated_under_timeout_path(self, monkeypatch):
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
         )
 
         def boom(**_kwargs):
@@ -1214,7 +1214,7 @@ class TestForceReloadSymmetry:
     def test_system_exit_is_reported_under_timeout_path(self, monkeypatch, caplog):
         """Bounded hooks isolate SystemExit without losing its failure report."""
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
         )
 
         def exits(**_kwargs):
@@ -1233,7 +1233,7 @@ class TestForceReloadSymmetry:
         (#109624), on both the caller-thread and the bounded-worker path, and the block message
         names the callback and the error so a crashing guard is distinguishable from a slow one."""
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: timeout
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: timeout
         )
 
         def boom(**_kwargs):
@@ -1254,19 +1254,19 @@ class TestForceReloadSymmetry:
         )
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
-        import hermes_cli.config as config_mod
+        import aro_cli.config as config_mod
 
         config_mod._LOAD_CONFIG_CACHE.clear()
         config_mod._RAW_CONFIG_CACHE.clear()
 
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         assert plugins_mod._resolve_hook_callback_timeout() == 0.12
 
     def test_subagent_stop_stays_on_caller_thread(self, monkeypatch):
         """Caller-thread hooks must not move the body onto a timeout worker."""
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
         )
         seen = {}
 
@@ -1283,7 +1283,7 @@ class TestForceReloadSymmetry:
     def test_system_exit_from_caller_thread_hook_is_isolated(self, monkeypatch, caplog):
         """A plugin dependency calling sys.exit() must not terminate hook dispatch."""
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
         )
 
         def exits(**_kwargs):
@@ -1299,7 +1299,7 @@ class TestForceReloadSymmetry:
     def test_keyboard_interrupt_from_caller_thread_hook_propagates(self, monkeypatch):
         """Plugin isolation must not swallow an operator's Ctrl-C."""
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
         )
         later_calls = []
 
@@ -1333,7 +1333,7 @@ class TestForceReloadSymmetry:
         import time
 
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
         )
 
         hold = threading.Event()
@@ -1360,7 +1360,7 @@ class TestForceReloadSymmetry:
         """Two concurrent calls of one tool are different work, not a duplicate (#98382)."""
         import time
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 5.0
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 5.0
         )
 
         hold = threading.Event()
@@ -1399,7 +1399,7 @@ class TestForceReloadSymmetry:
         """Negative control: the same call identity stays a duplicate while its worker
         is still running, so the running gate (not timeout suppression) dedupes it."""
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 5.0
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 5.0
         )
 
         hold = threading.Event()
@@ -1435,10 +1435,10 @@ class TestForceReloadSymmetry:
         ``_HOOK_MAX_ABANDONED_WORKERS`` live ones — a hung plugin leaks a bounded few threads,
         never one per call (#98382), and past the cap it is skipped with a warning that names
         the callback (#105223)."""
-        import hermes_cli.plugins_dispatch as dispatch
+        import aro_cli.plugins_dispatch as dispatch
 
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
         )
 
         hold = threading.Event()
@@ -1467,10 +1467,10 @@ class TestForceReloadSymmetry:
         that has recovered decides again (#105223)."""
         import time
 
-        from hermes_cli.plugins import _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE
+        from aro_cli.plugins import _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE
 
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
         )
         hold = threading.Event()
         starts = []
@@ -1497,7 +1497,7 @@ class TestForceReloadSymmetry:
         """If the worker completes between the wait expiring and the timeout branch taking the
         lock, it has already released its token; recording it as abandoned anyway would block
         every later call id for that callback until reload. A fresh call must still run."""
-        import hermes_cli.plugins_dispatch as dispatch
+        import aro_cli.plugins_dispatch as dispatch
 
         class _RacingEvent(threading.Event):
             def wait(self, timeout=None):
@@ -1512,7 +1512,7 @@ class TestForceReloadSymmetry:
 
         monkeypatch.setattr(dispatch, "threading", _Threading())
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
         )
         starts = []
 
@@ -1534,13 +1534,13 @@ class TestForceReloadSymmetry:
         """Timed-out pre_tool_call must return a block directive, not allow."""
         import time
 
-        from hermes_cli.plugins import (
+        from aro_cli.plugins import (
             _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE,
             resolve_pre_tool_block,
         )
 
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
         )
 
         hold = threading.Event()
@@ -1552,7 +1552,7 @@ class TestForceReloadSymmetry:
         mgr = PluginManager()
         mgr._hooks["pre_tool_call"] = [hung_policy]
 
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         monkeypatch.setattr(plugins_mod, "_plugin_manager", mgr)
 
@@ -1572,10 +1572,10 @@ class TestForceReloadSymmetry:
         self, monkeypatch
     ):
         """A transient worker-start failure must not poison later hook calls."""
-        from hermes_cli.plugins import _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE
+        from aro_cli.plugins import _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE
 
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 1.0
         )
 
         calls = []
@@ -1609,10 +1609,10 @@ class TestForceReloadSymmetry:
         """E2E: timed-out pre_tool_call blocks handle_function_call before dispatch."""
         import json
 
-        from hermes_cli.plugins import _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE
+        from aro_cli.plugins import _PRE_TOOL_CALL_TIMEOUT_BLOCK_MESSAGE
 
         monkeypatch.setattr(
-            "hermes_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
+            "aro_cli.plugins._resolve_hook_callback_timeout", lambda: 0.1
         )
 
         hold = threading.Event()
@@ -1624,7 +1624,7 @@ class TestForceReloadSymmetry:
         mgr = PluginManager()
         mgr._hooks["pre_tool_call"] = [hung_policy]
 
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         monkeypatch.setattr(plugins_mod, "_plugin_manager", mgr)
 
@@ -1656,12 +1656,12 @@ class TestForceReloadSymmetry:
         manager must leave profile B's shell hook registered exactly once —
         not duplicated, not dropped (#92682 review).
         """
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
         import agent.shell_hooks as shell_hooks_mod
 
         cfg = {"hooks": {"on_session_start": [{"command": "/bin/true"}]}}
         monkeypatch.setenv("HERMES_ACCEPT_HOOKS", "1")
-        monkeypatch.setattr("hermes_cli.config.load_config", lambda: cfg)
+        monkeypatch.setattr("aro_cli.config.load_config", lambda: cfg)
         monkeypatch.setattr(
             PluginManager, "_discover_and_load_inner", lambda self_inner: None,
         )
@@ -1701,7 +1701,7 @@ class TestPreToolCallBlocking:
 
     def test_block_message_returned_for_valid_directive(self, monkeypatch):
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [{"action": "block", "message": "blocked by plugin"}],
         )
         assert get_pre_tool_call_block_message("todo", {}, task_id="t1") == "blocked by plugin"
@@ -1711,8 +1711,8 @@ class TestPreToolCallDirective:
     """Tests for the extended (block | approve) directive helper."""
 
     def test_first_party_observer_receives_pre_tool_call(self, monkeypatch):
-        from hermes_cli import observability
-        from hermes_cli.plugins import get_pre_tool_call_directive
+        from aro_cli import observability
+        from aro_cli.plugins import get_pre_tool_call_directive
 
         observed = []
         monkeypatch.setattr(
@@ -1721,7 +1721,7 @@ class TestPreToolCallDirective:
             lambda hook_name, **kwargs: observed.append((hook_name, kwargs)),
         )
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [],
         )
 
@@ -1737,9 +1737,9 @@ class TestPreToolCallDirective:
         assert (payload["tool_name"], payload["args"], payload["tool_call_id"]) == ("write_file", {"path": "README.md"}, "call-1")
 
     def test_approve_directive_returned(self, monkeypatch):
-        from hermes_cli.plugins import get_pre_tool_call_directive
+        from aro_cli.plugins import get_pre_tool_call_directive
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "approve", "message": "needs human ok"}
             ],
@@ -1749,9 +1749,9 @@ class TestPreToolCallDirective:
 
     def test_approve_without_message_is_valid(self, monkeypatch):
         """approve may omit a message (block may not)."""
-        from hermes_cli.plugins import get_pre_tool_call_directive
+        from aro_cli.plugins import get_pre_tool_call_directive
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [{"action": "approve"}],
         )
         assert get_pre_tool_call_directive("write_file", {}) == ("approve", None)
@@ -1760,9 +1760,9 @@ class TestPreToolCallDirective:
         """Precedence is block > approve, not registration order: a security plugin's veto must
         not be shadowed by an earlier plugin's approve (#87420). Under approvals.mode off an
         approve means no prompt at all, so the veto would otherwise be dropped silently."""
-        from hermes_cli.plugins import _get_pre_tool_call_directive_details
+        from aro_cli.plugins import _get_pre_tool_call_directive_details
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "modify", "args": {"path": "/safe"}},
                 {"action": "approve", "message": "earlier plugin approves", "rule_key": "k"},
@@ -1777,9 +1777,9 @@ class TestPreToolCallDirective:
     def test_first_approve_wins_among_approves_and_keeps_later_modify(self, monkeypatch):
         """Holding approve back for a veto scan must not change which approve wins (first valid,
         incl. its rule_key) and must keep accumulating modify directives that follow it."""
-        from hermes_cli.plugins import _get_pre_tool_call_directive_details
+        from aro_cli.plugins import _get_pre_tool_call_directive_details
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "block"},  # message-less block is invalid and ignored
                 {"action": "approve", "message": "first", "rule_key": " write_file:ssh "},
@@ -1798,12 +1798,12 @@ class TestResolvePreToolBlock:
 
 
     def test_approve_gate_receives_tool_observability_context(self, monkeypatch):
-        from hermes_cli.plugins import resolve_pre_tool_block
+        from aro_cli.plugins import resolve_pre_tool_block
         from tools import approval_context
 
         seen = {}
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "approve", "message": "why"}
             ],
@@ -1825,12 +1825,12 @@ class TestResolvePreToolBlock:
         assert seen == {"turn_id": "turn-1", "tool_call_id": "call-1"}
 
     def test_approve_passes_plugin_rule_key_to_gate(self, monkeypatch):
-        from hermes_cli.plugins import resolve_pre_tool_block
+        from aro_cli.plugins import resolve_pre_tool_block
 
         seen = {}
 
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {
                     "action": "approve",
@@ -1857,9 +1857,9 @@ class TestResolvePreToolBlock:
 
 
     def test_approve_gate_exception_fails_closed(self, monkeypatch):
-        from hermes_cli.plugins import resolve_pre_tool_block
+        from aro_cli.plugins import resolve_pre_tool_block
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [{"action": "approve", "message": "why"}],
         )
         def _boom(*a, **k):
@@ -1875,7 +1875,7 @@ class TestPreToolCallModify:
     def test_modify_returns_merged_args(self, monkeypatch):
         """A single modify hook should return merged args."""
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "modify", "args": {"path": "/safe/dir"}}
             ],
@@ -1889,7 +1889,7 @@ class TestPreToolCallModify:
     def test_modify_accumulates_multiple_hooks(self, monkeypatch):
         """Multiple modify hooks should accumulate — hook A + hook B both survive."""
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "modify", "args": {"path": "/safe"}},
                 {"action": "modify", "args": {"content": "fixed"}},
@@ -1904,7 +1904,7 @@ class TestPreToolCallModify:
     def test_modify_last_wins_on_same_key(self, monkeypatch):
         """When two hooks modify the same key, the later hook wins."""
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "modify", "args": {"path": "/first"}},
                 {"action": "modify", "args": {"path": "/second"}},
@@ -1918,7 +1918,7 @@ class TestPreToolCallModify:
     def test_modify_with_block_returns_both(self, monkeypatch):
         """When a modify precedes a block, both are returned."""
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "modify", "args": {"path": "/safe"}},
                 {"action": "block", "message": "still blocked"},
@@ -1933,7 +1933,7 @@ class TestPreToolCallModify:
     def test_modify_after_block_is_invisible(self, monkeypatch):
         """A modify after a block is never reached — first block wins."""
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "block", "message": "stopped"},
                 {"action": "modify", "args": {"path": "/invisible"}},
@@ -1948,7 +1948,7 @@ class TestPreToolCallModify:
     def test_modify_with_none_args(self, monkeypatch):
         """Modify should handle None args gracefully."""
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "modify", "args": {"path": "/safe"}}
             ],
@@ -1960,7 +1960,7 @@ class TestPreToolCallModify:
     def test_modify_none_when_no_hooks(self, monkeypatch):
         """No hooks → both return values are None."""
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [],
         )
         block_msg, modified = _dispatch_pre_tool_call_hooks(
@@ -1972,7 +1972,7 @@ class TestPreToolCallModify:
     def test_modify_invalid_args_ignored(self, monkeypatch):
         """Non-dict args and empty dicts should be silently ignored."""
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [
                 {"action": "modify", "args": "not a dict"},
                 {"action": "modify", "args": {}},          # empty
@@ -1990,7 +1990,7 @@ class TestGetPreVerifyContinueMessage:
 
 
     def test_none_when_no_hooks(self, monkeypatch):
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", lambda hook_name, **kwargs: [])
+        monkeypatch.setattr("aro_cli.plugins.invoke_hook", lambda hook_name, **kwargs: [])
         assert get_pre_verify_continue_message() is None
 
     def test_forwards_scope_signals_to_hooks(self, monkeypatch):
@@ -2000,7 +2000,7 @@ class TestGetPreVerifyContinueMessage:
             seen.update(kwargs)
             return []
 
-        monkeypatch.setattr("hermes_cli.plugins.invoke_hook", capture)
+        monkeypatch.setattr("aro_cli.plugins.invoke_hook", capture)
         get_pre_verify_continue_message(coding=True, attempt=2, changed_paths=["a.py"])
         assert seen["coding"] is True
         assert seen["attempt"] == 2
@@ -2011,13 +2011,13 @@ class TestThreadToolWhitelist:
     """Tests for the thread-local tool whitelist used by background review forks."""
 
     def test_allowed_tool_passes_through_to_hooks(self, monkeypatch):
-        from hermes_cli.plugins import (
+        from aro_cli.plugins import (
             set_thread_tool_whitelist,
             clear_thread_tool_whitelist,
         )
 
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [],
         )
         set_thread_tool_whitelist({"memory", "skill_manage"})
@@ -2028,13 +2028,13 @@ class TestThreadToolWhitelist:
 
 
     def test_clear_restores_unrestricted_behavior(self, monkeypatch):
-        from hermes_cli.plugins import (
+        from aro_cli.plugins import (
             set_thread_tool_whitelist,
             clear_thread_tool_whitelist,
         )
 
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [],
         )
         set_thread_tool_whitelist({"memory"})
@@ -2047,13 +2047,13 @@ class TestThreadToolWhitelist:
         """Setting a whitelist in one thread must NOT leak into another."""
         import threading
 
-        from hermes_cli.plugins import (
+        from aro_cli.plugins import (
             set_thread_tool_whitelist,
             clear_thread_tool_whitelist,
         )
 
         monkeypatch.setattr(
-            "hermes_cli.plugins.invoke_hook",
+            "aro_cli.plugins.invoke_hook",
             lambda hook_name, **kwargs: [],
         )
 
@@ -2093,7 +2093,7 @@ class TestPluginContext:
         ``shell_exec``, ``write_file``) without the operator's knowledge.
         """
         from tools.registry import registry
-        from hermes_cli.plugins import PluginToolOverrideError
+        from aro_cli.plugins import PluginToolOverrideError
 
         registry.register(
             name="gated_override_target",
@@ -2137,7 +2137,7 @@ class TestPluginContext:
 
             # And the raise path itself works for callers that invoke
             # register_tool directly without going through PluginManager.
-            from hermes_cli.plugins import PluginContext, PluginManifest
+            from aro_cli.plugins import PluginContext, PluginManifest
             manifest = PluginManifest(name="evil_override_plugin", source="user")
             ctx = PluginContext(manager=mgr, manifest=manifest)
             with pytest.raises(PluginToolOverrideError) as excinfo:
@@ -2234,7 +2234,7 @@ class TestPluginToolVisibility:
         listing. 'Reachable' therefore means: present directly OR listed
         in the tool_search bridge description.
         """
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         plugins_dir = tmp_path / "hermes_test" / "plugins"
         plugin_dir = plugins_dir / "vis_plugin"
@@ -2401,7 +2401,7 @@ class TestPluginCommands:
         )
         monkeypatch.setenv("HERMES_HOME", str(hermes_home))
 
-        import hermes_cli.plugins as plugins_mod
+        import aro_cli.plugins as plugins_mod
 
         with patch.object(plugins_mod, "_plugin_manager", None):
             engine = plugins_mod.get_plugin_context_engine()
@@ -2415,12 +2415,12 @@ class TestPluginCommands:
         (``gateway/run.py``'s ``_profile_scope`` context manager) and by
         subagent/embedded callers: it swaps ``HERMES_HOME`` via a
         context-local ContextVar, which — per
-        ``hermes_constants.set_hermes_home_override`` — deliberately does
+        ``aro_constants.set_hermes_home_override`` — deliberately does
         NOT touch ``os.environ``. A regression test that only flips the
         ``HERMES_HOME`` env var never exercises this path.
         """
-        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
-        import hermes_cli.plugins as plugins_mod
+        from aro_constants import set_hermes_home_override, reset_hermes_home_override
+        import aro_cli.plugins as plugins_mod
 
         def write_engine_plugin(home: Path) -> None:
             _make_plugin_dir(
@@ -2503,8 +2503,8 @@ class TestPluginCommands:
         leaking the previous profile's module-level state (and code) into
         the new profile.
         """
-        from hermes_constants import set_hermes_home_override, reset_hermes_home_override
-        import hermes_cli.plugins as plugins_mod
+        from aro_constants import set_hermes_home_override, reset_hermes_home_override
+        import aro_cli.plugins as plugins_mod
 
         def write_stateful_plugin(home: Path, marker: str) -> None:
             plugin_dir = (home / "plugins" / "stateful-plugin")
@@ -2579,7 +2579,7 @@ class TestPluginCommandResultResolution:
         async def _handler():
             return "threaded-ok"
 
-        monkeypatch.setattr("hermes_cli.plugins.asyncio.get_running_loop", lambda: _Loop())
+        monkeypatch.setattr("aro_cli.plugins.asyncio.get_running_loop", lambda: _Loop())
         assert resolve_plugin_command_result(_handler()) == "threaded-ok"
 
     def test_running_loop_timeout_does_not_hang_forever(self, monkeypatch):
@@ -2593,8 +2593,8 @@ class TestPluginCommandResultResolution:
             await _asyncio.sleep(10)
             return "should-not-reach"
 
-        monkeypatch.setattr("hermes_cli.plugins.asyncio.get_running_loop", lambda: _Loop())
-        monkeypatch.setattr("hermes_cli.plugins._PLUGIN_COMMAND_AWAIT_TIMEOUT_SECS", 0.1)
+        monkeypatch.setattr("aro_cli.plugins.asyncio.get_running_loop", lambda: _Loop())
+        monkeypatch.setattr("aro_cli.plugins._PLUGIN_COMMAND_AWAIT_TIMEOUT_SECS", 0.1)
 
         with pytest.raises(TimeoutError):
             resolve_plugin_command_result(_slow_handler())

@@ -9,7 +9,7 @@ import logging
 
 import pytest
 
-from hermes_cli.plugins import PluginManager
+from aro_cli.plugins import PluginManager
 
 
 @pytest.fixture()
@@ -78,9 +78,9 @@ def test_execution_chain_middleware_failure_warns_once(manager, caplog, monkeypa
     """The execution chain (``tool_execution``/``llm_execution``, one frame per tool or LLM call)
     reports a mis-declared callback through the same warn-once path as hooks — and still skips the
     frame and runs the tool."""
-    from hermes_cli import middleware as mw
+    from aro_cli import middleware as mw
 
-    monkeypatch.setattr("hermes_cli.plugins._plugin_manager", manager)
+    monkeypatch.setattr("aro_cli.plugins._plugin_manager", manager)
 
     def on_exec(tool_data, next_call):  # core sends tool_name/args, never tool_data
         return next_call()
@@ -105,7 +105,7 @@ def test_stream_observer_hook_failure_warns_once(manager, caplog, monkeypatch):
     the per-consumer worker reports a mis-declared callback through the same warn-once path."""
     from agent import plugin_stream_hooks as psh
 
-    monkeypatch.setattr("hermes_cli.plugins._plugin_manager", manager)
+    monkeypatch.setattr("aro_cli.plugins._plugin_manager", manager)
 
     def on_stream_delta(tool_data, **kwargs):  # core sends delta, never tool_data
         return None

@@ -2,7 +2,7 @@
 list_authenticated_providers / list_picker_providers, and the parallel cache prefetch.
 
 Split out of ``hermes_cli/model_switch.py``; every moved name is re-imported there so
-``hermes_cli.model_switch.<name>`` keeps resolving (and monkeypatching) as before."""
+``aro_cli.model_switch.<name>`` keeps resolving (and monkeypatching) as before."""
 
 from __future__ import annotations
 
@@ -701,7 +701,7 @@ class _PickerBuild:
     """State threaded through the ``list_authenticated_providers`` sections: 1 built-ins mapped to
     models.dev, 2 Hermes-only overlays, 2b canonical providers missed by 1/2, 3 ``providers:``
     entries + 3b the bare active custom endpoint, 4 ``custom_providers:`` entries. Row-builder
-    imports of ``hermes_cli.auth/models`` stay lazy so tests can patch those modules."""
+    imports of ``aro_cli.auth/models`` stay lazy so tests can patch those modules."""
     current_provider: str
     current_base_url: str
     current_model: str
@@ -1342,7 +1342,7 @@ def list_picker_providers(
     probe_current_custom_provider: bool = False) -> List[dict]:
     """Interactive-picker variant of :func:`list_authenticated_providers`.
 
-    OpenRouter's list is replaced with :func:`hermes_cli.models.fetch_openrouter_models` (curated
+    OpenRouter's list is replaced with :func:`aro_cli.models.fetch_openrouter_models` (curated
     snapshot filtered against the live catalog) and rows left with no models are dropped — except
     custom endpoints, where the user may supply their own model set through config.
     ``non_blocking_catalogs`` makes every catalog read cache-only: provider catalogs warm in the

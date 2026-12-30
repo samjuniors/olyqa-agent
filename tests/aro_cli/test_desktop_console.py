@@ -6,7 +6,7 @@ import sys
 
 import pytest
 
-from hermes_cli.desktop_console import desktop_console_output, desktop_launch_notice
+from aro_cli.desktop_console import desktop_console_output, desktop_launch_notice
 
 
 @pytest.mark.platforms("windows")
@@ -49,10 +49,10 @@ def test_stderr_survives_logging_threshold(caplog, level):
 @pytest.mark.platforms("windows")
 @pytest.mark.parametrize("stream", ["stdout", "stderr"])
 def test_complete_records_reach_redacted_logs(tmp_path, monkeypatch, caplog, stream):
-    import hermes_logging
+    import aro_logging
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    hermes_logging._reset_queued_handlers()
+    aro_logging._reset_queued_handlers()
     caplog.set_level(logging.INFO)
     caplog.set_level(logging.INFO, logger="aro_cli.desktop")
     secret = "synthetic-boundary-credential"
@@ -65,7 +65,7 @@ def test_complete_records_reach_redacted_logs(tmp_path, monkeypatch, caplog, str
     payload_path = tmp_path / "child-output.bin"
     payload_path.write_bytes(payload)
     try:
-        log_dir = hermes_logging.setup_logging(hermes_home=tmp_path, log_level="INFO", mode="gui")
+        log_dir = aro_logging.setup_logging(hermes_home=tmp_path, log_level="INFO", mode="gui")
         with desktop_console_output(source_mode=False) as streams:
             result = subprocess.run(
                 [sys.executable, "-c", "import pathlib, sys; "
@@ -76,7 +76,7 @@ def test_complete_records_reach_redacted_logs(tmp_path, monkeypatch, caplog, str
                 timeout=15, check=False, **streams,
             )
         assert result.returncode == 0
-        hermes_logging.flush_log_queue()
+        aro_logging.flush_log_queue()
         text = (log_dir / "agent.log").read_text(encoding="utf-8")
         assert secret not in text
         assert "u" * 8191 + "\u20ac" in text
@@ -87,7 +87,7 @@ def test_complete_records_reach_redacted_logs(tmp_path, monkeypatch, caplog, str
         gui_text = (log_dir / "gui.log").read_text(encoding="utf-8")
         assert "recovered" in gui_text and secret not in gui_text
     finally:
-        hermes_logging._reset_queued_handlers()
+        aro_logging._reset_queued_handlers()
 
 
 def test_source_launch_keeps_interactive_streams():

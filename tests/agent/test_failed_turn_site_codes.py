@@ -112,7 +112,7 @@ def test_persistence_failure_default_copy_is_actionable_and_profile_aware(monkey
     text = TurnExplainersMixin._format_turn_completion_explanation("session_persistence_failed", "replaced")
     assert "olyqa gateway stop" in text and "olyqa doctor" in text
     assert "~/.hermes" not in text and "~/.olyqa" not in text and "/srv/hermes-profile" in text
-    assert "manifest" not in text  # the runbook stays in logger.error at hermes_state
+    assert "manifest" not in text  # the runbook stays in logger.error at aro_state
 
 
 

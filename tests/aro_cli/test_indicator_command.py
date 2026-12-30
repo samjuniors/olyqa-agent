@@ -11,11 +11,11 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from cli import HermesCLI
-from hermes_constants import DEFAULT_INDICATOR_STYLE
+from aro_constants import DEFAULT_INDICATOR_STYLE
 
 
 def _import_cli():
-    import hermes_cli.config as config_mod
+    import aro_cli.config as config_mod
 
     if not hasattr(config_mod, "save_env_value_secure"):
         config_mod.save_env_value_secure = lambda key, value: {
@@ -122,8 +122,8 @@ class TestHandleIndicatorCommand(unittest.TestCase):
 class TestIndicatorRegistry(unittest.TestCase):
 
     def test_indicator_subcommands_match_handler(self):
-        from hermes_cli.commands import COMMAND_REGISTRY
-        from hermes_constants import INDICATOR_STYLES
+        from aro_cli.commands import COMMAND_REGISTRY
+        from aro_constants import INDICATOR_STYLES
 
         indicator = next(c for c in COMMAND_REGISTRY if c.name == "indicator")
         # The registered styles are what the handler accepts — single source of truth.

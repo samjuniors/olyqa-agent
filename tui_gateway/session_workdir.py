@@ -124,7 +124,7 @@ def _declared_remote_profile_cwd(profile_home) -> str | None:
 def _is_remote_cwd_shape(raw: str) -> bool:
     """An ssh working directory the remote shell can resolve: ``~``, ``~/…`` or absolute (a relative one would be
     stored and git-probed relative to the gateway's own cwd)."""
-    from hermes_cli.config import _is_ssh_remote_tilde_cwd
+    from aro_cli.config import _is_ssh_remote_tilde_cwd
 
     return _is_ssh_remote_tilde_cwd("ssh", raw) or os.path.isabs(raw)
 
@@ -359,7 +359,7 @@ def _register_session_cwd(session: dict | None) -> None:
         # @method, so bind the session's own profile home here or the record lands under the raw key
         # and the scoped turn (`profile:<p>:<key>`) misses it until the first `cd`. Callers already
         # inside the session's scope (the turn) bind nothing: the routed home is theirs already.
-        import hermes_constants as hc
+        import aro_constants as hc
 
         with contextlib.ExitStack() as stack:
             profile_home = session.get("profile_home")
@@ -381,7 +381,7 @@ def _workdir_row_model_config(session: dict) -> tuple[str, dict]:
     # ``custom:<name>`` identity (matches _runtime_model_config).
     if str(model_config.get("provider") or "").strip().lower() == "custom":
         try:
-            from hermes_cli.runtime_provider import canonical_custom_identity
+            from aro_cli.runtime_provider import canonical_custom_identity
             healed = canonical_custom_identity(
                 base_url=model_config.get("base_url") or None, model=model_config.get("model") or row_model or None)
             if healed:
@@ -783,7 +783,7 @@ def _persist_session_cwd_and_schedule_git_meta(session: dict, cwd: str, *, db=No
 
 
 def _set_session_cwd(session: dict, cwd: str) -> str:
-    from hermes_constants import translate_cwd_for_wsl_backend
+    from aro_constants import translate_cwd_for_wsl_backend
     cwd = translate_cwd_for_wsl_backend(str(cwd))
     resolved = _workspace_cwd(session.get("profile_home"), cwd)
     # An explicit user choice: persisted as the workspace (not the launch-dir fallback), superseding a settle-adopted

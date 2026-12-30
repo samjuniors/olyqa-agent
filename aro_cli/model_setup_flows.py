@@ -1,8 +1,8 @@
 """Per-provider model-selection wizard flows for ``olyqa setup`` / ``olyqa model``.
 
 main / config / auth / models helpers are imported lazily inside bodies: avoids the main.py import
-cycle and lets tests patch ``hermes_cli.config.load_config`` etc. at call time. The shared skeleton
-lives in :mod:`hermes_cli.model_setup_flows_common`; the custom / Azure / Bedrock flows live in their
+cycle and lets tests patch ``aro_cli.config.load_config`` etc. at call time. The shared skeleton
+lives in :mod:`aro_cli.model_setup_flows_common`; the custom / Azure / Bedrock flows live in their
 own ``model_setup_flows_*`` modules.
 """
 
@@ -53,7 +53,7 @@ def _report_live_models(model_list, source: str) -> None:
 
 def _model_flow_openrouter(config, current_model=""):
     """OpenRouter provider: ensure API key, then pick model."""
-    from hermes_constants import OPENROUTER_BASE_URL
+    from aro_constants import OPENROUTER_BASE_URL
     from aro_cli.auth import ProviderConfig, _prompt_model_selection
 
     # OpenRouter isn't in PROVIDER_REGISTRY so we synthesize a minimal pconfig.
@@ -77,7 +77,7 @@ def _model_flow_openrouter(config, current_model=""):
 
 def _model_flow_ai_gateway(config, current_model=""):
     """Vercel AI Gateway provider: ensure API key, then pick model with pricing."""
-    from hermes_constants import AI_GATEWAY_BASE_URL
+    from aro_constants import AI_GATEWAY_BASE_URL
     from aro_cli.main_provider_setup import _prompt_api_key
     from aro_cli.auth import PROVIDER_REGISTRY, _prompt_model_selection
     from aro_cli.config import get_env_value
@@ -776,7 +776,7 @@ def _model_flow_vertex(config, current_model=""):
 
 
 def _select_zai_endpoint(current_base: str) -> str:
-    """Picker for the official Z.AI endpoints (``ZAI_ENDPOINTS`` in ``hermes_cli.auth``, kept in
+    """Picker for the official Z.AI endpoints (``ZAI_ENDPOINTS`` in ``aro_cli.auth``, kept in
     sync with the probe list) plus a custom-proxy option. Returns the selected base URL;
     *current_base* on cancel/error."""
     from aro_cli.main_provider_setup import _prompt_provider_choice

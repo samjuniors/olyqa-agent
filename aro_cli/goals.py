@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from aro_cli._subprocess_compat import noninteractive_git_env
-from hermes_time import safe_strftime
+from aro_time import safe_strftime
 
 logger = logging.getLogger(__name__)
 
@@ -518,7 +518,7 @@ _DB_BOOTSTRAP_INFLIGHT: Dict[str, threading.Event] = {}
 _DB_BOOTSTRAP_LOOP_WAIT_S = 0.25
 
 # The call that STARTS the bootstrap (cold cache) waits this long instead. A fresh state.db init
-# (schema DDL, FTS tables, first hermes_cli.config import) measures ~300ms warm and more on slow
+# (schema DDL, FTS tables, first aro_cli.config import) measures ~300ms warm and more on slow
 # CI — well past 0.25s, which used to drop the first /goal write ("Goal set" but nothing
 # persisted). Only the kick call pays this one-time stall; later calls keep the short window.
 _DB_BOOTSTRAP_INIT_WAIT_S = 1.5
@@ -549,7 +549,7 @@ def _get_session_db() -> Optional[Any]:
     healthy cold init completes and the first write isn't dropped).
     """
     try:
-        from hermes_constants import get_hermes_home
+        from aro_constants import get_hermes_home
 
         home = str(get_hermes_home())
     except Exception as exc:  # pragma: no cover
@@ -559,7 +559,7 @@ def _get_session_db() -> Optional[Any]:
     cached = _DB_CACHE.get(home)
     if cached is not None and _registry_tore_down(cached):
         # ``olyqa profile delete`` force-closes every handle under the profile home
-        # (``hermes_state_registry.close_all_under``) before rmtree; a same-name recreate in this
+        # (``aro_state_registry.close_all_under``) before rmtree; a same-name recreate in this
         # process must acquire a fresh handle, not keep writing into the torn-down one.
         with _DB_BOOTSTRAP_LOCK:
             if _DB_CACHE.get(home) is cached:

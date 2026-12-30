@@ -42,7 +42,7 @@ def test_turn_note_only_in_plan_mode():
 
 def test_dispatch_refuses_writes_in_plan_mode(monkeypatch):
     monkeypatch.setattr("tools.approval_context._get_approval_mode", lambda: "plan")
-    monkeypatch.setattr("hermes_cli.plugins.invoke_hook", lambda *_a, **_k: [])
+    monkeypatch.setattr("aro_cli.plugins.invoke_hook", lambda *_a, **_k: [])
     monkeypatch.setattr(
         "model_tools.registry.dispatch",
         lambda *_a, **_k: (_ for _ in ()).throw(AssertionError("plan mode must not dispatch a write")),

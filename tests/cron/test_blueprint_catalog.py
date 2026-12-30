@@ -120,8 +120,8 @@ def isolated_home(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     home.mkdir()
     monkeypatch.setenv("HERMES_HOME", str(home))
-    import hermes_constants
-    importlib.reload(hermes_constants)
+    import aro_constants
+    importlib.reload(aro_constants)
     import cron.jobs as jobs
     importlib.reload(jobs)
     return jobs
@@ -132,7 +132,7 @@ class TestCommandHandler:
 
 
     def test_fill_creates_job(self, isolated_home):
-        from hermes_cli.blueprint_cmd import handle_blueprint_command
+        from aro_cli.blueprint_cmd import handle_blueprint_command
 
         res = handle_blueprint_command("morning-brief time=07:30 deliver=telegram")
         assert "Scheduled" in res.text

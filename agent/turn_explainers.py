@@ -84,7 +84,7 @@ def _display_flag_enabled(agent, *, env_var: str, config_key: str, cache_attr: s
 
     ``env_var`` overrides on every call and is never cached. Reads the persisted config.yaml
     so gateway and CLI share the setting; ``load_config`` is imported lazily (startup cycle,
-    and tests patch it at ``hermes_cli.config``). Any failure → True (safe default: on)."""
+    and tests patch it at ``aro_cli.config``). Any failure → True (safe default: on)."""
     try:
         env = os.environ.get(env_var)
         if env is not None:
@@ -253,7 +253,7 @@ class TurnExplainersMixin:
         if key is not None:
             body = t(key, model=model or t("explainer.shared.the_model"))
         elif reason == "session_persistence_failed":
-            from hermes_constants import display_hermes_home, profile_cli_selector
+            from aro_constants import display_hermes_home, profile_cli_selector
             from aro_state_errors import STORAGE_RECOVERY_DOCS_URL
 
             # Copy-pasteable, so pin every `olyqa` command to the profile whose store failed:
@@ -264,8 +264,8 @@ class TurnExplainersMixin:
                 "recovery_docs": STORAGE_RECOVERY_DOCS_URL, "db_path": "", "backups_dir": "",
             }
             if persistence_cause in ("corrupt", "fts_index"):
-                from hermes_constants import get_default_hermes_root
-                from hermes_state import _default_db_path
+                from aro_constants import get_default_hermes_root
+                from aro_state import _default_db_path
 
                 fill["db_path"] = str(db_path or _default_db_path())
                 fill["backups_dir"] = str(get_default_hermes_root() / "backups")

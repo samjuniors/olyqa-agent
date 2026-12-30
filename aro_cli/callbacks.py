@@ -6,7 +6,7 @@ import time as _time
 from aro_cli.banner import cprint, _DIM, _RST
 from aro_cli.config import save_env_value_secure
 from aro_cli.secret_prompt import masked_secret_prompt
-from hermes_constants import display_hermes_home
+from aro_constants import display_hermes_home
 
 
 def _invalidate(cli) -> None:

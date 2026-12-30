@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-import hermes_cli.auth as auth
-import hermes_cli.auth_nous as auth_nous
-from hermes_cli.auth import (
+import aro_cli.auth as auth
+import aro_cli.auth_nous as auth_nous
+from aro_cli.auth import (
     NOUS_BILLING_MANAGE_SCOPE,
     nous_token_has_billing_scope,
     step_up_nous_billing_scope,

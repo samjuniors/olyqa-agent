@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
 from tests.fakes.fake_llm_provider import FakeLLMServer, write_hermes_home
 
@@ -120,7 +120,7 @@ def hermes_exe(home: WinHome) -> Path:
     a scratch home keeps its dependencies in that interpreter, not PM install
     facts for the runner's real home.
     """
-    from hermes_cli._launchers import mint_launcher
+    from aro_cli._launchers import mint_launcher
 
     bin_dir = home.profile / "AppData" / "Local" / "hermes" / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)

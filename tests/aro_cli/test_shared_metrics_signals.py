@@ -11,11 +11,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from hermes_cli.observability import relay_shared_metrics
-from hermes_cli.observability import shared_metrics_contract as contract
-from hermes_cli.observability import shared_metrics_setup as setup_metrics
-from hermes_cli.observability import shared_metrics_signals as signals
-from hermes_cli.observability.shared_metrics import SharedMetricsStore
+from aro_cli.observability import relay_shared_metrics
+from aro_cli.observability import shared_metrics_contract as contract
+from aro_cli.observability import shared_metrics_setup as setup_metrics
+from aro_cli.observability import shared_metrics_signals as signals
+from aro_cli.observability.shared_metrics import SharedMetricsStore
 
 
 @pytest.fixture
@@ -78,7 +78,7 @@ def test_deferred_builtins_and_cron_narrowing_are_not_unavailable(monkeypatch):
 
 
 def test_turn_validation_reports_disabled_builtin_once_and_unknown_names_never(marks, monkeypatch):
-    from hermes_cli.observability.shared_metrics_model import record_tool_call_quality
+    from aro_cli.observability.shared_metrics_model import record_tool_call_quality
 
     monkeypatch.setattr("tools.skill_provenance.is_background_review", lambda: False)
     agent = SimpleNamespace(provider="openrouter", model="anthropic/claude-sonnet-4", valid_tool_names={"memory"},
@@ -105,7 +105,7 @@ def test_counter_rows_map_to_features():
 
 
 def test_hermes_internal_work_never_latches_adoption():
-    from hermes_cli.observability.shared_metrics_fields import milestones_for
+    from aro_cli.observability.shared_metrics_fields import milestones_for
 
     curator = {"archived_bucket": "0", "created_bucket": "0", "merged_bucket": "0", "patched_bucket": "0",
                "outcome": "success"}
@@ -123,7 +123,7 @@ def test_unreadable_first_session_reads_unknown(monkeypatch, tmp_path):
     def text_stamp(home):
         return float("yesterday")
 
-    monkeypatch.setattr("hermes_cli.observability.shared_metrics_snapshot._first_session_started_at", text_stamp)
+    monkeypatch.setattr("aro_cli.observability.shared_metrics_snapshot._first_session_started_at", text_stamp)
     assert signals.days_since_install_bucket(tmp_path) == "unknown"
 
 
@@ -132,7 +132,7 @@ def test_unreadable_first_session_reads_unknown(monkeypatch, tmp_path):
     (200 * 86_400, "gte_90d"),
 ])
 def test_days_since_install_bucket(monkeypatch, tmp_path, age_s, bucket):
-    monkeypatch.setattr("hermes_cli.observability.shared_metrics_snapshot._first_session_started_at",
+    monkeypatch.setattr("aro_cli.observability.shared_metrics_snapshot._first_session_started_at",
                         lambda home: time.time() - age_s)
     assert signals.days_since_install_bucket(tmp_path) == bucket
 
@@ -242,7 +242,7 @@ def test_cli_flow_classifies_landed_backed_out_failed_and_raised(marks, monkeypa
 
 
 def test_cli_setup_navigation_esc_cancels_and_back_resumes_one_flow(marks, monkeypatch):
-    from hermes_cli.setup import _SetupCancelled, _SetupGoBack
+    from aro_cli.setup import _SetupCancelled, _SetupGoBack
 
     monkeypatch.setattr(setup_metrics, "_model_route", lambda: ("openrouter", "a", None))
 
@@ -309,8 +309,8 @@ def test_api_key_env_maps_to_provider_only():
 
 
 def test_web_forms_count_only_a_new_provider_key_or_endpoint(marks, monkeypatch):
-    from hermes_cli.web_models import CustomEndpointUpdate
-    from hermes_cli.web_routers import config_env
+    from aro_cli.web_models import CustomEndpointUpdate
+    from aro_cli.web_routers import config_env
 
     done: list[str] = []
     monkeypatch.setattr(setup_metrics, "record_provider_setup_done", lambda _s, provider, **_k: done.append(provider))
@@ -330,7 +330,7 @@ def test_web_forms_count_only_a_new_provider_key_or_endpoint(marks, monkeypatch)
 
 # ---- feature disabled ----
 
-from hermes_cli.observability import shared_metrics_disabled as disabled_metrics  # noqa: E402
+from aro_cli.observability import shared_metrics_disabled as disabled_metrics  # noqa: E402
 
 
 def _settle_disabled() -> None:
@@ -365,7 +365,7 @@ def test_settings_skills_plugins_transitions_only_count_moves_from_and_back_to_d
 
 
 def test_toolset_transitions_use_the_real_resolver():
-    from hermes_cli.tools_config import _get_platform_tools
+    from aro_cli.tools_config import _get_platform_tools
 
     default = sorted(_get_platform_tools({}, "cli", include_default_mcp_servers=False))
     assert "memory" in default
@@ -404,7 +404,7 @@ def test_store_counts_feature_disabled_once_per_day(tmp_path):
 
 
 def test_real_config_writes_report_the_move_away_from_default(marks, monkeypatch):
-    from hermes_cli.config import load_config, save_config, set_config_value
+    from aro_cli.config import load_config, save_config, set_config_value
 
     marks.home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(disabled_metrics, "_process_surface", "cli_config")
@@ -419,7 +419,7 @@ def test_real_config_writes_report_the_move_away_from_default(marks, monkeypatch
 
 
 def test_migrations_and_env_templates_are_not_user_disables(marks, monkeypatch):
-    from hermes_cli.config import _persist_migration, load_config, save_config
+    from aro_cli.config import _persist_migration, load_config, save_config
 
     marks.home.mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(disabled_metrics, "_process_surface", "cli_config")
@@ -439,7 +439,7 @@ def test_migrations_and_env_templates_are_not_user_disables(marks, monkeypatch):
 def test_diff_and_record_run_off_the_callers_lock_in_the_owning_profile(marks, monkeypatch, tmp_path):
     import threading
 
-    from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+    from aro_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 
     monkeypatch.setattr(disabled_metrics, "_process_surface", "cli_config")
     gate, seen = threading.Event(), []
@@ -466,7 +466,7 @@ def test_diff_and_record_run_off_the_callers_lock_in_the_owning_profile(marks, m
 def test_off_thread_setup_records_in_the_owning_profile(marks, tmp_path, monkeypatch):
     seen: list[str] = []
     monkeypatch.setattr(relay_shared_metrics, "record_process_marks_saved", lambda rows: (
-        seen.append(str(__import__("hermes_constants").get_hermes_home())), len(rows))[1])
+        seen.append(str(__import__("aro_constants").get_hermes_home())), len(rows))[1])
     home_a, home_b = tmp_path / "a", tmp_path / "b"
     for home in (home_a, home_b, home_a):
         flow = setup_metrics.begin_provider_setup("dashboard", "xai", hermes_home=home)

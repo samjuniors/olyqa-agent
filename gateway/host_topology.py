@@ -22,7 +22,7 @@ from typing import Optional
 def _normalized(name: Optional[str]) -> str:
     if not name:
         return ""
-    # Late import: ``hermes_cli.profiles`` imports gateway modules back.
+    # Late import: ``aro_cli.profiles`` imports gateway modules back.
     from aro_cli.profiles import normalize_profile_name
 
     return normalize_profile_name(name)
@@ -69,7 +69,7 @@ def _from_host_record() -> Optional[HostGatewayTopology]:
     if record.create_time is None or not hr.liveness_is_proven(record):
         return None
     from gateway.host_attach import launched_by_other_tenant, record_home
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     # Another tenant root's gateway is a name collision, not this tenant's host process (#121352).
     if launched_by_other_tenant(record.home, get_hermes_home()):

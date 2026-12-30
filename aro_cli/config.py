@@ -4,7 +4,7 @@ validation, migration, and the ``olyqa config`` command."""
 # Stale-module bridge — must run before ANY import below can bind a root-level symbol.
 # A pre-handoff updater purges only package prefixes after the pull, so a root module
 # (``utils``) stays cached from the OLD tree; the first fresh consumer of its new symbols
-# dies with ImportError before any later heal point is reached. See hermes_cli.stale_modules.
+# dies with ImportError before any later heal point is reached. See aro_cli.stale_modules.
 from aro_cli.stale_modules import drop_stale_root_modules
 
 drop_stale_root_modules()
@@ -31,21 +31,21 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Dict, Any, Literal, Optional, List, Tuple, Set
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
 from aro_cli.cli_output import line_input
 from aro_cli.colors import Colors, color
 from aro_cli import managed_scope
 from aro_cli.default_soul import DEFAULT_SOUL_MD, is_legacy_template_soul
 from aro_cli.secret_prompt import masked_secret_prompt
-# Managed-mode, container and HERMES_UID/GID policy live in hermes_constants (import-safe);
+# Managed-mode, container and HERMES_UID/GID policy live in aro_constants (import-safe);
 # re-exported here so existing callers/patch targets keep working.
-from hermes_constants import (  # noqa: F401
+from aro_constants import (  # noqa: F401
     _IGNORED_MANAGED_VALUES, _LEGACY_MANAGED_SYSTEM, _MANAGED_FALSE_VALUES, _MANAGED_TRUE_VALUES,
     _chown_to_hermes_uid, _container_or_chmod_skipped, _resolve_hermes_uid_gid,
     apply_secure_dir_policy, get_managed_system)
-# Re-export from hermes_constants — canonical definition lives there.
-from hermes_constants import get_hermes_home, get_process_hermes_home  # noqa: F401
+# Re-export from aro_constants — canonical definition lives there.
+from aro_constants import get_hermes_home, get_process_hermes_home  # noqa: F401
 from utils import atomic_replace, fast_safe_load, file_signature, mkstemp_beside
 from aro_cli.config_read_errors import (
     _CONFIG_PARSE_FAILURES, _FIX_PERMS, _FIX_YAML, FailedConfigRead, _backups_dir_display,
@@ -314,9 +314,9 @@ def detect_install_method(project_root: Optional[Path] = None) -> str:
 
 
 def _running_in_container() -> bool:
-    """Import-safe wrapper around ``hermes_constants.is_container``."""
+    """Import-safe wrapper around ``aro_constants.is_container``."""
     try:
-        from hermes_constants import is_container
+        from aro_constants import is_container
 
         return is_container()
     except Exception:
@@ -395,7 +395,7 @@ def get_container_exec_info() -> Optional[dict]:
     if os.environ.get("HERMES_DEV") == "1":
         return None
 
-    from hermes_constants import is_container
+    from aro_constants import is_container
     if is_container():
         return None
 
@@ -480,7 +480,7 @@ def _secure_dir(path):
     deployments need this so profile subdirs created at runtime by kanban workers don't land as root:root
     and block subsequent uid-mapped workers).
 
-    Delegates to the canonical import-safe primitive ``hermes_constants.apply_secure_dir_policy``
+    Delegates to the canonical import-safe primitive ``aro_constants.apply_secure_dir_policy``
     so callers outside this package (``get_scratch_dir``) share one implementation (#117347).
     """
     return apply_secure_dir_policy(path)
@@ -565,7 +565,7 @@ def ensure_hermes_home():
 
     # Named profiles must be created explicitly. Check tombstones BEFORE the memo so a stale
     # empty shell cannot skip the deleted-profile guard.
-    from hermes_constants import assert_named_profile_home_live
+    from aro_constants import assert_named_profile_home_live
     assert_named_profile_home_live(home)
     if key in _HERMES_HOME_ENSURED and home.is_dir():
         return
@@ -576,7 +576,7 @@ def ensure_hermes_home():
 # ---- Config loading/saving ----
 
 from aro_cli.config_defaults import DEFAULT_CONFIG, OPTIONAL_ENV_VARS  # noqa: E402,F401
-from aro_cli.config_providers import (  # noqa: E402,F401  (re-exported; callers/tests use hermes_cli.config.<name>)
+from aro_cli.config_providers import (  # noqa: E402,F401  (re-exported; callers/tests use aro_cli.config.<name>)
     _API_MODE_ALIASES, _CAMEL_ALIASES, _KNOWN_PROVIDER_KEYS, _PROVIDER_NORMALIZE_WARNED,
     _canonical_api_mode, _coerce_ssl_verify, _custom_provider_entry_to_provider_config,
     _entries_for_route, _normalize_custom_provider_entry, _normalize_provider_models,
@@ -588,7 +588,7 @@ from aro_cli.config_providers import (  # noqa: E402,F401  (re-exported; callers
     get_custom_provider_session_affinity_header,
     get_custom_provider_tls_settings, is_provider_enabled, normalize_extra_headers,
     providers_dict_to_custom_providers, stringify_provider_map)
-# Back-compat re-exports — :mod:`hermes_cli.personality` owns personality/overlay semantics.
+# Back-compat re-exports — :mod:`aro_cli.personality` owns personality/overlay semantics.
 from aro_cli.personality import (  # noqa: E402,F401
     NEUTRAL_PERSONALITY_NAMES as _NEUTRAL_PERSONALITY_NAMES,
     prompt_text as _prompt_text,
@@ -1062,7 +1062,7 @@ def _validate_voice(config: Dict[str, Any], issues: List[ConfigIssue]) -> None:
 def _validate_timezone(config: Dict[str, Any], issues: List[ConfigIssue]) -> None:
     """``timezone`` must be an IANA name the runtime can load.
 
-    ``hermes_time._get_zoneinfo()`` swallows an invalid name behind a single WARNING in the
+    ``aro_time._get_zoneinfo()`` swallows an invalid name behind a single WARNING in the
     gateway log, then runs the agent clock AND every cron schedule on server-local time.
     Surface it here, where doctor and the startup check both look. Silent when the
     interpreter has no tz database at all (bare Windows without ``tzdata``) — nothing can be
@@ -1286,7 +1286,7 @@ def warn_deprecated_cwd_env_vars() -> None:
         if val:
             lines.append(f"  \033[33m⚠\033[0m {name}={val} found in .env — this is deprecated.")
     if lines:
-        from hermes_constants import display_hermes_home
+        from aro_constants import display_hermes_home
 
         hint_path = display_hermes_home()
         lines.insert(0, "\033[33m⚠ Deprecated .env settings detected:\033[0m")
@@ -2551,7 +2551,7 @@ def load_env() -> Dict[str, str]:
 def _parse_env_value(raw_value: str) -> str:
     """Frozen compat surface name (tests/compat/old_updater_surface.json).
 
-    Pre-PM updaters lazy-import ``hermes_cli.config._parse_env_value`` after the
+    Pre-PM updaters lazy-import ``aro_cli.config._parse_env_value`` after the
     checkout swap. The tokenizer moved to ``agent.secret_scope._parse_env_value``
     (c849bc383a), so this forwards there — behavior-preserving by construction.
     """

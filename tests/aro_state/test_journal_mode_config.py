@@ -6,8 +6,8 @@ import sqlite3
 
 import pytest
 
-import aro_state_wal as hermes_state_wal
-import hermes_yaml as yaml
+import aro_state_wal as aro_state_wal
+import aro_yaml as yaml
 
 
 def _write_config(monkeypatch: pytest.MonkeyPatch, tmp_path, config: object) -> None:
@@ -26,7 +26,7 @@ def _configure_mode(monkeypatch: pytest.MonkeyPatch, tmp_path, mode: object) -> 
 
 def _disable_vulnerable_gate(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "hermes_state_wal.is_sqlite_wal_reset_vulnerable",
+        "aro_state_wal.is_sqlite_wal_reset_vulnerable",
         lambda **kwargs: False,
     )
 
@@ -36,9 +36,9 @@ def _reset_configured_delete_override_warned_paths():
     """Reset the configured-delete-override warned-paths set so the
     once-per-process-per-db_label dedup doesn't leak between tests."""
 
-    hermes_state_wal._delete_overridden_warned_paths.clear()
+    aro_state_wal._delete_overridden_warned_paths.clear()
     yield
-    hermes_state_wal._delete_overridden_warned_paths.clear()
+    aro_state_wal._delete_overridden_warned_paths.clear()
 
 
 def test_wal_probe_unknown_never_emits_set_pragma(monkeypatch, tmp_path, caplog):
@@ -52,7 +52,7 @@ def test_wal_probe_unknown_never_emits_set_pragma(monkeypatch, tmp_path, caplog)
 
     _configure_mode(monkeypatch, tmp_path, "wal")
     _disable_vulnerable_gate(monkeypatch)
-    hermes_state_wal._wal_probe_unknown_paths.clear()
+    aro_state_wal._wal_probe_unknown_paths.clear()
 
     class _SpyConnection(sqlite3.Connection):
         def __init__(self, *args, **kwargs):
@@ -68,10 +68,10 @@ def test_wal_probe_unknown_never_emits_set_pragma(monkeypatch, tmp_path, caplog)
     sibling = sqlite3.connect(str(db_path))
     try:
         assert sibling.execute("PRAGMA journal_mode=WAL").fetchone()[0].lower() == "wal"
-        monkeypatch.setattr("hermes_state_wal._on_disk_journal_mode", lambda _conn: None)
+        monkeypatch.setattr("aro_state_wal._on_disk_journal_mode", lambda _conn: None)
         conn = sqlite3.connect(str(db_path), factory=_SpyConnection)
         try:
-            with caplog.at_level(logging.WARNING, logger="hermes_state_wal"):
+            with caplog.at_level(logging.WARNING, logger="aro_state_wal"):
                 assert apply_wal_with_fallback(conn, db_label="probe-unknown.db") == "wal"
             assert conn.pragmas == []  # nothing touched while ownership is unproven
             assert sibling.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
@@ -152,7 +152,7 @@ def test_configured_delete_validates_vulnerable_sqlite_result(monkeypatch, tmp_p
 
     _configure_mode(monkeypatch, tmp_path, "delete")
     monkeypatch.setattr(
-        "hermes_state_wal.is_sqlite_wal_reset_vulnerable",
+        "aro_state_wal.is_sqlite_wal_reset_vulnerable",
         lambda **kwargs: True,
     )
     conn = sqlite3.connect(":memory:")
@@ -176,10 +176,10 @@ def test_configured_delete_never_live_downgrades_existing_wal(monkeypatch, tmp_p
     try:
         assert conn.execute("PRAGMA journal_mode=WAL").fetchone()[0].lower() == "wal"
         monkeypatch.setattr(
-            "hermes_state_wal.is_sqlite_wal_reset_vulnerable",
+            "aro_state_wal.is_sqlite_wal_reset_vulnerable",
             lambda **kwargs: True,
         )
-        with caplog.at_level("ERROR", logger="hermes_state"):
+        with caplog.at_level("ERROR", logger="aro_state"):
             assert apply_wal_with_fallback(conn, db_label="existing-wal.db") == "wal"
         assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
         assert any(
@@ -204,7 +204,7 @@ def test_configured_delete_overridden_warns_on_non_vulnerable_runtime_too(monkey
     conn = sqlite3.connect(db_path)
     try:
         assert conn.execute("PRAGMA journal_mode=WAL").fetchone()[0].lower() == "wal"
-        with caplog.at_level("ERROR", logger="hermes_state"):
+        with caplog.at_level("ERROR", logger="aro_state"):
             assert apply_wal_with_fallback(conn, db_label="existing-wal.db") == "wal"
             assert apply_wal_with_fallback(conn, db_label="existing-wal.db") == "wal"
         assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
@@ -227,14 +227,14 @@ def test_configured_delete_overridden_warning_fires_once_per_db(monkeypatch, tmp
 
     _configure_mode(monkeypatch, tmp_path, "delete")
     monkeypatch.setattr(
-        "hermes_state_wal.is_sqlite_wal_reset_vulnerable",
+        "aro_state_wal.is_sqlite_wal_reset_vulnerable",
         lambda **kwargs: True,
     )
     db_path = tmp_path / "existing-wal.db"
     conn = sqlite3.connect(db_path)
     try:
         conn.execute("PRAGMA journal_mode=WAL").fetchone()
-        with caplog.at_level("ERROR", logger="hermes_state"):
+        with caplog.at_level("ERROR", logger="aro_state"):
             assert apply_wal_with_fallback(conn, db_label="once.db") == "wal"
             assert apply_wal_with_fallback(conn, db_label="once.db") == "wal"
             assert apply_wal_with_fallback(conn, db_label="once.db") == "wal"
@@ -260,7 +260,7 @@ def test_configured_delete_with_require_wal_and_existing_wal_returns_wal(monkeyp
     conn = sqlite3.connect(db_path)
     try:
         assert conn.execute("PRAGMA journal_mode=WAL").fetchone()[0].lower() == "wal"
-        with caplog.at_level("ERROR", logger="hermes_state"):
+        with caplog.at_level("ERROR", logger="aro_state"):
             result = apply_wal_with_fallback(
                 conn, db_label="existing-wal.db", require_wal=True
             )
@@ -282,9 +282,9 @@ def test_real_db_openers_honor_configured_delete(monkeypatch, tmp_path):
     from cron import executions
     from gateway import delivery_ledger
     from gateway.platforms.api_server import ResponseStore
-    from hermes_cli import projects_db
-    from hermes_cli import kanban_db_connect as kbc
-    from hermes_state import SessionDB
+    from aro_cli import projects_db
+    from aro_cli import kanban_db_connect as kbc
+    from aro_state import SessionDB
     from plugins.memory.holographic.store import MemoryStore
     from plugins.platforms.discord.recovery import DiscordRecoveryStore
     from tools import async_delegation

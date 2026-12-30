@@ -1,8 +1,8 @@
 """Plugin loading: directory/entry-point module import, deferred bundled platforms, portable packages,
-dependency/config-schema warnings. Mixed into :class:`hermes_cli.plugins.PluginManager`.
+dependency/config-schema warnings. Mixed into :class:`aro_cli.plugins.PluginManager`.
 
 Origin-internal names (``PluginContext``, ``LoadedPlugin``, ``_PLUGINS_DEBUG`` …) are imported lazily
-through ``hermes_cli.plugins`` so tests that patch them on the origin keep working.
+through ``aro_cli.plugins`` so tests that patch them on the origin keep working.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from functools import wraps
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Mapping, Optional, Union
 
-from hermes_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
+from aro_constants import get_hermes_home, reset_hermes_home_override, set_hermes_home_override
 from registration_lifecycle import replacement_coordinator
 from aro_cli.plugins_discovery import ENTRY_POINTS_GROUP, _select_entry_point_group
 from aro_cli.plugins_manifest import PluginManifest, manifest_key, portable_mcp_server_name, validate_config_schema
@@ -207,7 +207,7 @@ class PluginLoaderMixin:
         ``plugins.manage`` install-enable-update, a tool-triggered force re-discovery or the gateway's
         ``reload-plugins`` verb (all of which run ``discover_plugins(force=True)``; a non-forced call
         short-circuits on ``_discovered`` and never fires). See
-        :func:`hermes_cli.plugins_activation.plugin_activation_summary` for the payload: ``activated_now``
+        :func:`aro_cli.plugins_activation.plugin_activation_summary` for the payload: ``activated_now``
         (gateway commands/transforms/hooks/callbacks, live at once) vs ``deferred`` (``tools``/``prompt``
         until the next session, ``mcp_servers`` — the plugin's mcp.json server names — until ``mcp.reload``).
         Listeners belong to the process (gateway runner, TUI server), not to a plugin, so ``unload()``

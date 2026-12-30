@@ -499,7 +499,7 @@ def _check_channel_record_hygiene() -> None:
     """Stale per-install channel records (``update.installs.<sha16>``).
 
     Same report-don't-delete posture as the state sweep. Three shapes
-    (hermes_cli.update_channel.stale_channel_records): a record whose path
+    (aro_cli.update_channel.stale_channel_records): a record whose path
     holds a DIFFERENT install now (``replaced``), a record whose path is
     gone (``missing``), and a record no live install-state folder claims
     (``unclaimed``). Keep-on-doubt: doctor names the config key, the user

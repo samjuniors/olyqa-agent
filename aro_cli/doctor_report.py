@@ -1,4 +1,4 @@
-"""Doctor output primitives shared by every ``hermes_cli.doctor_*`` module."""
+"""Doctor output primitives shared by every ``aro_cli.doctor_*`` module."""
 
 from __future__ import annotations
 

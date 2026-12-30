@@ -60,7 +60,7 @@ def strip_revoked_openai_env(home: Path, env: MutableMapping[str, str]) -> None:
 
 
 def managed_openai_profile() -> bool:
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     return legacy_slot_revoked(get_hermes_home(), OPENAI_SLOT)
 

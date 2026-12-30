@@ -2,9 +2,9 @@
 
 import pytest
 
-from hermes_cli.config import save_env_value, get_env_value
-from hermes_cli import setup as setup_mod
-from hermes_cli import setup_terminal
+from aro_cli.config import save_env_value, get_env_value
+from aro_cli import setup as setup_mod
+from aro_cli import setup_terminal
 
 
 @pytest.fixture

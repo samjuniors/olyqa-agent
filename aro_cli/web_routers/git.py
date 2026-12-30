@@ -2,7 +2,7 @@
 
 The desktop runs these as Electron-local git; over a remote gateway that's the wrong
 filesystem, so they are mirrored here with the same auth gate + path hardening as
-/api/fs. Logic lives in ``hermes_cli.web_git``; these are thin executor-offloaded
+/api/fs. Logic lives in ``aro_cli.web_git``; these are thin executor-offloaded
 wrappers (git/gh can block).
 """
 

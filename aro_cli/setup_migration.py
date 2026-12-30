@@ -8,7 +8,7 @@ from functools import partial
 from pathlib import Path
 from typing import Optional
 
-from hermes_constants import get_optional_skills_dir
+from aro_constants import get_optional_skills_dir
 
 logger = logging.getLogger("aro_cli.setup")
 
@@ -114,7 +114,7 @@ _SECTION_SUMMARIES = {
 
 def _get_section_config_summary(config: dict, section_key: str) -> Optional[str]:
     """Short summary if a setup section is already configured (post-OpenClaw-migration skip
-    detection), else None. ``get_env_value`` is reached through hermes_cli.setup so test patches
+    detection), else None. ``get_env_value`` is reached through aro_cli.setup so test patches
     on ``setup_mod.get_env_value`` apply."""
     summarize = _SECTION_SUMMARIES.get(section_key)
     return summarize(config) if summarize else None

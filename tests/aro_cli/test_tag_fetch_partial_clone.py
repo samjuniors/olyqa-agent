@@ -14,7 +14,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from hermes_cli.gitlock import fetch_full_commit_graph
+from aro_cli.gitlock import fetch_full_commit_graph
 
 
 def _server_repo(tmp_path: Path) -> Path:

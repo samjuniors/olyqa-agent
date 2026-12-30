@@ -142,7 +142,7 @@ def _scoped_credential(name: str) -> str:
 
 
 def _dotenv_value(env_var: str) -> str:
-    """``.env`` value via ``hermes_cli.config.get_env_value`` (``""`` when unavailable)."""
+    """``.env`` value via ``aro_cli.config.get_env_value`` (``""`` when unavailable)."""
     try:
         from aro_cli.config import get_env_value
         return str(get_env_value(env_var) or "").strip()
@@ -167,7 +167,7 @@ def resolve_provider_secret(env_var: str, provider_id: str, config_value: str = 
                             env_getter=None) -> str:
     """Resolve a voice-provider API key (single owner for STT/TTS lookup). Order: explicit
     ``config_value`` -> profile secret scope / env -> ``.env`` via ``env_getter`` (or
-    ``hermes_cli.config.get_env_value``) -> credential pool for ``provider_id``. Under an
+    ``aro_cli.config.get_env_value``) -> credential pool for ``provider_id``. Under an
     active multiplex turn the profile scope is authoritative: a miss returns ``""`` rather
     than borrowing another profile's env or pool. Never raises. The env/.env tier is skipped
     entirely while ``env:<env_var>`` is suppressed for ``provider_id`` (#116155).
@@ -296,7 +296,7 @@ REMOVED_BACKENDS: Dict[str, Dict[str, str]] = {}
 # Backends that once shipped in-tree but were removed. A config that still points at one otherwise fails
 # silently at the FIRST tool call with a generic "no registered provider has that name" — no migration, no
 # startup notice (reported after the Tavily removal in #99199). Both the startup config check
-# (hermes_cli.config.validate_config_structure) and selection_error() consult this map so the user learns
+# (aro_cli.config.validate_config_structure) and selection_error() consult this map so the user learns
 # what actually happened and what to do. Declared data, one policy — add future removals here, never as
 # one-off string checks at call sites.
 # Currently empty: the Tavily removal (#99199) that introduced this registry was reverted by the #99731

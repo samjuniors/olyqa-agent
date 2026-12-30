@@ -5,8 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import aro_state_common as hermes_state_common
-from hermes_state import SessionDB
+import aro_state_common as aro_state_common
+from aro_state import SessionDB
 
 
 _HOLD_ADMISSION_SCRIPT = """
@@ -46,7 +46,7 @@ def test_fresh_fts_bootstrap_does_not_publish_schema_without_admission(tmp_path,
     try:
         assert proc.stdout is not None
         assert proc.stdout.readline().strip() == "locked"
-        monkeypatch.setattr(hermes_state_common, "_FTS_REBUILD_LOCK_TIMEOUT_SECONDS", 0.1)
+        monkeypatch.setattr(aro_state_common, "_FTS_REBUILD_LOCK_TIMEOUT_SECONDS", 0.1)
 
         deferred = SessionDB(db_path=db_path)
         try:

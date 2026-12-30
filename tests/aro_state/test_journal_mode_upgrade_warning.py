@@ -27,8 +27,8 @@ import sqlite3
 
 import pytest
 
-import aro_state_wal as hermes_state_wal
-import hermes_yaml as yaml
+import aro_state_wal as aro_state_wal
+import aro_yaml as yaml
 
 
 def _write_config(monkeypatch: pytest.MonkeyPatch, tmp_path, config: object) -> None:
@@ -44,7 +44,7 @@ def _configure_mode(monkeypatch: pytest.MonkeyPatch, tmp_path, mode: object) -> 
 
 def _disable_vulnerable_gate(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "hermes_state_wal.is_sqlite_wal_reset_vulnerable",
+        "aro_state_wal.is_sqlite_wal_reset_vulnerable",
         lambda **kwargs: False,
     )
 
@@ -65,9 +65,9 @@ def _make_delete_db_with_content(path) -> None:
 def _reset_dedup():
     """Order-independence: the warning is deduped per process per db_label."""
 
-    hermes_state_wal._journal_upgrade_warned_paths.clear()
+    aro_state_wal._journal_upgrade_warned_paths.clear()
     yield
-    hermes_state_wal._journal_upgrade_warned_paths.clear()
+    aro_state_wal._journal_upgrade_warned_paths.clear()
 
 
 
@@ -86,7 +86,7 @@ class TestTheWarningFires:
 
         conn = sqlite3.connect(str(path))
         try:
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="aro_state"):
                 assert apply_wal_with_fallback(conn, db_label="state.db") == "wal"
         finally:
             conn.close()
@@ -126,7 +126,7 @@ class TestTheWarningFires:
         _configure_mode(monkeypatch, tmp_path, "wal")
         _disable_vulnerable_gate(monkeypatch)
 
-        with caplog.at_level("WARNING", logger="hermes_state"):
+        with caplog.at_level("WARNING", logger="aro_state"):
             for name in ("a", "b"):
                 path = tmp_path / f"{name}.db"
                 _make_delete_db_with_content(path)
@@ -148,7 +148,7 @@ class TestTheWarningFires:
         _configure_mode(monkeypatch, tmp_path, "wal")
         _disable_vulnerable_gate(monkeypatch)
 
-        with caplog.at_level("WARNING", logger="hermes_state"):
+        with caplog.at_level("WARNING", logger="aro_state"):
             for label in ("state.db", "kanban.db"):
                 path = tmp_path / f"{label}"
                 _make_delete_db_with_content(path)
@@ -181,7 +181,7 @@ class TestTheWarningStaysQuiet:
 
         conn = sqlite3.connect(str(tmp_path / "fresh.db"))
         try:
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="aro_state"):
                 assert apply_wal_with_fallback(conn, db_label="fresh.db") == "wal"
         finally:
             conn.close()
@@ -200,7 +200,7 @@ class TestTheWarningStaysQuiet:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute("CREATE TABLE t (x)")
             conn.commit()
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="aro_state"):
                 assert apply_wal_with_fallback(conn, db_label="already-wal.db") == "wal"
         finally:
             conn.close()
@@ -218,7 +218,7 @@ class TestTheWarningStaysQuiet:
 
         conn = sqlite3.connect(str(path))
         try:
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="aro_state"):
                 assert apply_wal_with_fallback(conn, db_label="configured-delete.db") == "delete"
             assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "delete"
         finally:
@@ -241,7 +241,7 @@ class TestTheWarningStaysQuiet:
 
         _configure_mode(monkeypatch, tmp_path, "wal")
         monkeypatch.setattr(
-            "hermes_state_wal.is_sqlite_wal_reset_vulnerable",
+            "aro_state_wal.is_sqlite_wal_reset_vulnerable",
             lambda **kwargs: True,
         )
         path = tmp_path / "vulnerable.db"
@@ -249,7 +249,7 @@ class TestTheWarningStaysQuiet:
 
         conn = sqlite3.connect(str(path))
         try:
-            with caplog.at_level("WARNING", logger="hermes_state"):
+            with caplog.at_level("WARNING", logger="aro_state"):
                 apply_wal_with_fallback(conn, db_label="vulnerable.db")
         finally:
             conn.close()
@@ -273,7 +273,7 @@ class TestTheExistingContractIsUnchanged:
         try:
             assert conn.execute("PRAGMA journal_mode=WAL").fetchone()[0].lower() == "wal"
             monkeypatch.setattr(
-                "hermes_state_wal.is_sqlite_wal_reset_vulnerable",
+                "aro_state_wal.is_sqlite_wal_reset_vulnerable",
                 lambda **kwargs: True,
             )
             assert apply_wal_with_fallback(conn, db_label="existing-wal.db") == "wal"

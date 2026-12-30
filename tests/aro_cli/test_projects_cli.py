@@ -6,8 +6,8 @@ import argparse
 
 import pytest
 
-from hermes_cli import projects_cmd
-from hermes_cli import projects_db as pdb
+from aro_cli import projects_cmd
+from aro_cli import projects_db as pdb
 
 
 def _run(argv):

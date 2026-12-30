@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.parse import urlparse
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from utils import atomic_json_write
 from agent.secret_scope import get_secret as _get_secret
 
@@ -336,7 +336,7 @@ def _read_claude_code_credentials_from_keychain() -> Optional[Dict[str, Any]]:
 
 def claude_code_credentials_path() -> Path:
     """Claude Code's shared OAuth file; every profile reads/writes this same path. Honours ``CLAUDE_CONFIG_DIR``
-    like the Claude CLI itself (blank = unset, as in ``hermes_cli.foreign_sessions``). The supported opt-out of
+    like the Claude CLI itself (blank = unset, as in ``aro_cli.foreign_sessions``). The supported opt-out of
     borrowing the login is ``auth.adopt_external_logins: false`` in config.yaml."""
     override = os.environ.get("CLAUDE_CONFIG_DIR", "").strip()
     root = Path(override).expanduser() if override else Path.home() / ".claude"
@@ -737,7 +737,7 @@ def _root_hermes_oauth_file() -> Optional[Path]:
     """Global-root ``.anthropic_oauth.json`` inside a named profile (None in classic mode); used to commit a
     rotation of a grant the profile borrowed via the pool's root fallback."""
     try:
-        from hermes_constants import get_default_hermes_root
+        from aro_constants import get_default_hermes_root
         root = get_default_hermes_root()
         return None if root.resolve(strict=False) == get_hermes_home().resolve(strict=False) else root / ".anthropic_oauth.json"
     except Exception:

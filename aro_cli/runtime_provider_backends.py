@@ -1,7 +1,7 @@
-"""Provider-specific runtime builders for :mod:`hermes_cli.runtime_provider`: Azure Foundry, the
+"""Provider-specific runtime builders for :mod:`aro_cli.runtime_provider`: Azure Foundry, the
 OpenRouter / bare-custom fallback resolver, Bedrock, and external-process providers. Origin-internal
 collaborators are resolved on the origin module at call time via :func:`_rp` so test patches on
-``hermes_cli.runtime_provider.*`` (``_get_model_config``, ``load_config``, ``has_usable_secret``,
+``aro_cli.runtime_provider.*`` (``_get_model_config``, ``load_config``, ``has_usable_secret``,
 ``_try_resolve_from_custom_pool``, …) still apply."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Any, Dict, Optional
 
 from agent.azure_identity_adapter import is_token_provider
 from agent.secret_scope import get_secret_str
-from hermes_constants import OPENROUTER_BASE_URL
+from aro_constants import OPENROUTER_BASE_URL
 from utils import base_url_host_matches, base_url_hostname, base_url_origin
 
 

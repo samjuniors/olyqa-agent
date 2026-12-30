@@ -1,7 +1,7 @@
 """AWS Bedrock wizards: native Converse API (IAM chain, region-scoped model discovery)
 and the Bedrock API Key mode on the OpenAI-compatible bedrock-mantle endpoint.
 
-Imports of hermes_cli.auth / config / models stay lazy (tests patch them at call time).
+Imports of aro_cli.auth / config / models stay lazy (tests patch them at call time).
 Prompt strings and config write order are behavior.
 """
 

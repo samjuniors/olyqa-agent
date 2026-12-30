@@ -14,10 +14,10 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli import kanban_db as kb
-from hermes_cli import kanban_db_connect as kbc
-from hermes_cli import kanban_db_dispatch as kbd
-from hermes_cli.quiet_single_query import KANBAN_WORKER_EXIT_TRAILER, exit_single_query
+from aro_cli import kanban_db as kb
+from aro_cli import kanban_db_connect as kbc
+from aro_cli import kanban_db_dispatch as kbd
+from aro_cli.quiet_single_query import KANBAN_WORKER_EXIT_TRAILER, exit_single_query
 
 
 @pytest.fixture

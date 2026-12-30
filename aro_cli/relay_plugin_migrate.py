@@ -251,7 +251,7 @@ RELAY_MIGRATE_COMMAND = "olyqa migrate relay"
 
 def cmd_migrate_relay(args) -> None:
     """``olyqa migrate relay [--all-profiles] [--no-validate]``."""
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     validate = not getattr(args, "no_validate", False)
     if getattr(args, "all_profiles", False):
         results = migrate_all_profile_relay_envs(validate=validate)

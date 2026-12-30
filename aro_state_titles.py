@@ -10,8 +10,8 @@ from typing import Any, Dict, Optional
 from agent.message_sanitization import _sanitize_surrogates
 from aro_state_common import _COMPRESSION_CHILD_SQL, escape_like as _escape_like
 
-# caplog tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# caplog tests pin the "aro_state" logger name.
+logger = logging.getLogger("aro_state")
 
 # ASCII controls (keeping \t \n \r for the whitespace collapse), then zero-width,
 # bidi override, object-replacement and interlinear-annotation code points.

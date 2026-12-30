@@ -1,9 +1,9 @@
 """Per-model reasoning capabilities from OpenRouter-schema ``/v1/models`` catalogs.
 
-Split out of ``hermes_cli.models``. OpenRouter and
+Split out of ``aro_cli.models``. OpenRouter and
 Nous Portal share one implementation parametrized by :class:`_CapsSource`; the per-source module
 globals (``_openrouter_reasoning_caps_cache``, ``_nous_caps_disk_checked``, ...) stay defined on
-``hermes_cli.models`` — tests reset them there — and are read/written by attribute name.
+``aro_cli.models`` — tests reset them there — and are read/written by attribute name.
 
 Tri-state contract for callers deciding whether to emit reasoning controls: a dict with
 ``supports_reasoning: True`` (+ ``supported_efforts``, ``mandatory``) — the route advertises
@@ -71,7 +71,7 @@ _REASONING_CAPS_DISK_TTL_SECONDS = 24 * 3600
 
 
 def _reasoning_caps_disk_path() -> Path:
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
     return get_hermes_home() / "cache" / "reasoning_caps.json"
 
 
@@ -160,7 +160,7 @@ def _fetch_reasoning_caps_catalog(url: str, timeout: float) -> Optional[Caps]:
 
 @dataclass(frozen=True)
 class _CapsSource:
-    """One catalog's cache slots on ``hermes_cli.models`` plus how to name its URL.
+    """One catalog's cache slots on ``aro_cli.models`` plus how to name its URL.
 
     ``cache``: model id → parsed caps from one full-catalog fetch, kept for the process lifetime.
     ``failed_at``: monotonic timestamp of the last FAILED fetch; suppresses re-fetch storms from

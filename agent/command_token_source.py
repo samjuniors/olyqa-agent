@@ -90,7 +90,7 @@ def _mint(command: str, label: str) -> tuple[str, Optional[float]]:
             if isinstance(ttl, (int, float)) and ttl > 0:
                 return token, float(ttl)
             # CLI helpers often print an absolute ISO 8601 deadline instead of OAuth's relative
-            # lifetime; honour it or the token 401s once past. Lazy import: hermes_cli.auth imports agent.*.
+            # lifetime; honour it or the token 401s once past. Lazy import: aro_cli.auth imports agent.*.
             from aro_cli.auth import _parse_iso_timestamp
 
             for field in ("expiry", "expiresOn"):

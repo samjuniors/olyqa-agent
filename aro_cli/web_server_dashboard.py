@@ -8,7 +8,7 @@ import os
 import sys
 import threading
 import time
-import hermes_yaml as yaml
+import aro_yaml as yaml
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -23,7 +23,7 @@ _log = logging.getLogger("aro_cli.web_server")
 
 def _normalise_prefix(raw: Optional[str]) -> str:
     """Normalise an X-Forwarded-Prefix header value (single source of truth lives in
-    ``hermes_cli.dashboard_auth.prefix`` so gate, OAuth, cookies and SPA mount agree)."""
+    ``aro_cli.dashboard_auth.prefix`` so gate, OAuth, cookies and SPA mount agree)."""
     from aro_cli.dashboard_auth.prefix import normalise_prefix
     return normalise_prefix(raw)
 
@@ -473,7 +473,7 @@ def _dashboard_plugin_search_dirs() -> List[tuple]:
     a bare non-empty check let ``=0``/``=false`` silently enable it (GHSA-5qr3-c538-wm9j).
     """
     from aro_cli.plugins import get_bundled_plugins_dir
-    from hermes_constants import get_default_hermes_root
+    from aro_constants import get_default_hermes_root
 
     bundled_root = get_bundled_plugins_dir()
     # User dashboard plugins are a dashboard-owned asset (same category as theme YAML): resolve them from
@@ -483,7 +483,7 @@ def _dashboard_plugin_search_dirs() -> List[tuple]:
     # the launch home is the profile directory, which has no ``plugins/`` — user plugins are installed in
     # the hermes root (``~/.hermes/plugins``). Scan the default root as well (``get_default_hermes_root()``
     # unwraps ``<root>/profiles/<name>`` → ``<root>`` and returns a custom ``HERMES_HOME`` unchanged when it
-    # *is* the root), mirroring how ``hermes_cli.plugins`` resolves plugin install locations. The
+    # *is* the root), mirroring how ``aro_cli.plugins`` resolves plugin install locations. The
     # ``seen_names`` dedupe below keeps profile-local plugins (if any) authoritative over same-named root
     # plugins.
     user_plugin_roots = [get_process_hermes_home() / "plugins"]
@@ -547,7 +547,7 @@ def _dashboard_plugin_entry(data: Dict[str, Any], name: str, dashboard_dir: Path
 
 def _discover_dashboard_plugins() -> list:
     """Scan ``<plugins root>/*/dashboard/manifest.json`` across user, bundled and (opt-in)
-    project plugin sources — same three sources as ``hermes_cli.plugins``."""
+    project plugin sources — same three sources as ``aro_cli.plugins``."""
     plugins = []
     seen_names: set = set()
     for plugins_root, source in _dashboard_plugin_search_dirs():
@@ -667,7 +667,7 @@ def _merged_plugins_hub(force_refresh: bool = False) -> Dict[str, Any]:
     from aro_cli.web_server_memory import _discover_memory_provider_statuses, _normalize_memory_provider_name
     from aro_cli.web_server import _get_dashboard_plugins
     from aro_cli.config import get_hermes_home, load_config
-    from hermes_constants import hermes_home_key
+    from aro_constants import hermes_home_key
 
     cache_key = hermes_home_key(get_hermes_home())
     now = time.monotonic()

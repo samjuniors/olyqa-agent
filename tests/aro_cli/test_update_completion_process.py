@@ -10,7 +10,7 @@ import venv
 
 import pytest
 
-from hermes_cli import update_completion
+from aro_cli import update_completion
 
 
 @pytest.fixture
@@ -72,9 +72,9 @@ def transition(tmp_path):
         "    from aro_cli.probe import event\n"
         "    event('activate')\n"
     )
-    (root / "hermes_constants.py").write_text(
+    (root / "aro_constants.py").write_text(
         # source_completion's update lock resolves the process home through
-        # hermes_constants (never a profile override), like the Rust updater does.
+        # aro_constants (never a profile override), like the Rust updater does.
         "import os\n"
         "from pathlib import Path\n"
         "def get_process_hermes_home():\n"
@@ -179,7 +179,7 @@ def transition(tmp_path):
 
 @pytest.mark.parametrize("bom_boundary", [None, "request", "receipt"])
 def test_old_process_new_git_tree_completes_in_fresh_python(transition, tmp_path, bom_boundary):
-    from hermes_cli import update_completion
+    from aro_cli import update_completion
 
     root, git, old, new, request = transition
     request["pre_update_version"] = "日本 café"
@@ -230,7 +230,7 @@ def test_old_process_new_git_tree_completes_in_fresh_python(transition, tmp_path
 @pytest.mark.parametrize("code", [0, 23])
 def test_missing_child_result_fails_boundary_receipt_and_releases_lock(transition, monkeypatch, code):
     from types import SimpleNamespace
-    from hermes_cli import main, update_cmd, update_receipt, update_lock
+    from aro_cli import main, update_cmd, update_receipt, update_lock
 
     root, git, old, new, request = transition
     (root / "aro_cli/update_completion.py").write_text(f"import os\nos._exit({code})\n")
@@ -263,7 +263,7 @@ def test_missing_child_result_fails_boundary_receipt_and_releases_lock(transitio
 def test_interrupt_after_child_success_demotes_gateway_marker_at_boundary(transition, monkeypatch, cleanup_failure):
     import io
     from types import SimpleNamespace
-    from hermes_cli import main, update_cmd, update_lock, update_receipt
+    from aro_cli import main, update_cmd, update_lock, update_receipt
 
     root, git, old, new, request = transition
     marker = Path(request["home"]) / ".update_exit_code"
@@ -349,7 +349,7 @@ def test_interrupt_after_child_success_demotes_gateway_marker_at_boundary(transi
 
 @pytest.mark.platforms("posix")
 def test_killed_selected_python_returns_signal_exit_status(transition):
-    from hermes_cli import update_completion
+    from aro_cli import update_completion
 
     root, git, old, new, request = transition
     shutil.copy2(update_completion.__file__, root / "aro_cli/update_completion.py")
@@ -363,7 +363,7 @@ def test_killed_selected_python_returns_signal_exit_status(transition):
 
 
 def test_failed_build_preserves_exit_status_without_maintenance(transition):
-    from hermes_cli import update_completion
+    from aro_cli import update_completion
 
     root, git, old, new, request = transition
     shutil.copy2(update_completion.__file__, root / "aro_cli/update_completion.py")
@@ -383,7 +383,7 @@ def test_failed_build_preserves_exit_status_without_maintenance(transition):
 
 def test_prepare_failure_preserves_correlated_pm_receipt(transition, monkeypatch):
     from types import SimpleNamespace
-    from hermes_cli import main, update_cmd, update_completion, update_receipt
+    from aro_cli import main, update_cmd, update_completion, update_receipt
 
     root, git, old, new, request = transition
     shutil.copy2(update_completion.__file__, root / "aro_cli/update_completion.py")
@@ -413,7 +413,7 @@ def test_prepare_failure_preserves_correlated_pm_receipt(transition, monkeypatch
 
 
 def test_bootstrap_does_not_initialize_old_site_packages(transition, tmp_path, monkeypatch):
-    from hermes_cli import update_completion
+    from aro_cli import update_completion
 
     root, git, old, new, request = transition
     shutil.copy2(update_completion.__file__, root / "aro_cli/update_completion.py")
@@ -433,7 +433,7 @@ def test_bootstrap_does_not_initialize_old_site_packages(transition, tmp_path, m
 def test_progress_is_forwarded_before_held_stage_is_released(transition, monkeypatch, stage):
     import io
     import threading
-    from hermes_cli import update_completion
+    from aro_cli import update_completion
 
     root, git, old, new, request = transition
     shutil.copy2(update_completion.__file__, root / "aro_cli/update_completion.py")
@@ -492,7 +492,7 @@ def test_interactive_configuration_keeps_terminal_input(transition):
     import select
     import signal
     import time
-    from hermes_cli import update_completion
+    from aro_cli import update_completion
 
     root, git, old, new, request = transition
     shutil.copy2(update_completion.__file__, root / "aro_cli/update_completion.py")
@@ -532,7 +532,7 @@ def test_interrupt_reaps_completion_descendants_before_return(transition, monkey
     import io
     import psutil
     import time
-    from hermes_cli import update_completion
+    from aro_cli import update_completion
 
     root, git, old, new, request = transition
     (root / "aro_cli/update_completion.py").write_text(
@@ -573,7 +573,7 @@ def test_interrupt_reaps_completion_descendants_before_return(transition, monkey
 def test_taskkill_failure_still_reaps_child_and_preserves_interrupt(tmp_path, monkeypatch, failure):
     """Only native Windows exercises taskkill dispatch and retained-handle kill."""
     import io
-    from hermes_cli import update_completion
+    from aro_cli import update_completion
 
     package = tmp_path / "aro_cli"
     package.mkdir()
@@ -642,7 +642,7 @@ def test_taskkill_failure_still_reaps_child_and_preserves_interrupt(tmp_path, mo
 @pytest.mark.parametrize("encoding", ["utf-8", "utf-8-sig"])
 @pytest.mark.parametrize("correlated", [False, True])
 def test_only_correlated_terminal_receipt_can_acknowledge_success(transition, encoding, correlated):
-    from hermes_cli.update_completion import run_completion
+    from aro_cli.update_completion import run_completion
 
     root, git, old, new, request = transition
     receipt = {"update_id": request["receipt"]["update_id"] if correlated else "wrong",

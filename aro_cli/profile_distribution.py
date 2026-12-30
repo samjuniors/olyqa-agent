@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
 from aro_cli._subprocess_compat import noninteractive_git_env
 from aro_cli.archive_safe import normalize_archive_parts

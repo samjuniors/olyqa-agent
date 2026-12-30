@@ -16,7 +16,7 @@ from urllib.parse import quote
 import urllib.error
 import urllib.request
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from aro_cli.source_releases import OFFICIAL_REPOSITORY, _GITHUB_ORIGIN, resolve_source_target
 
 logger = logging.getLogger(__name__)
@@ -111,7 +111,7 @@ def _github_compare_behind(current_rev: str, target_rev: str, repository: str = 
 
 
 def _request(url: str, accept: str = "application/vnd.github+json") -> str:
-    """GET an api.github.com resource with the credential ladder in hermes_cli.github_api.
+    """GET an api.github.com resource with the credential ladder in aro_cli.github_api.
 
     A token GitHub rejects (401) drops this request to anonymous rather than
     failing the check on a stale credential.

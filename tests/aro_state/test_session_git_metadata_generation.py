@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 import threading
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_common import SCHEMA_VERSION
 
 

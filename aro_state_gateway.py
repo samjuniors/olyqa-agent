@@ -16,8 +16,8 @@ from aro_state_common import (
     _RECOVERABLE_END_REASONS_SQL, _RESET_CHILD_SQL, _RESET_END_REASONS_SQL, _sql_json_extract,
     _sql_session_last_active)
 
-# Log-record parity with the origin module (caplog tests pin "hermes_state").
-logger = logging.getLogger("hermes_state")
+# Log-record parity with the origin module (caplog tests pin "aro_state").
+logger = logging.getLogger("aro_state")
 
 # Recursive CTE naming a session plus its compression ancestors (rows a
 # resume must keep on one routing peer); branch/delegate/tool/reset rows stop it
@@ -188,7 +188,7 @@ class SessionGatewayMixin:
         if not sys.platform.startswith("linux") or psutil is None:
             return []
         try:
-            from hermes_cli.dashboard_procs import _is_ephemeral_port_zero_backend
+            from aro_cli.dashboard_procs import _is_ephemeral_port_zero_backend
         except Exception:
             return []
         now = time.time()

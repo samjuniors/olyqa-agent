@@ -27,7 +27,7 @@ from rich import box as rich_box
 from rich.markup import escape as _escape
 from rich.panel import Panel
 
-from hermes_constants import display_hermes_home
+from aro_constants import display_hermes_home
 from aro_state_ids import new_session_id as mint_session_id
 from agent.i18n import t
 from agent.message_metadata import message_identity
@@ -110,7 +110,7 @@ def _probe(module: str, name: str, default, *args):
 
 
 class _TTYBuf(StringIO):
-    """StringIO that claims to be a TTY so ``hermes_cli.colors.color()`` still emits ANSI escapes."""
+    """StringIO that claims to be a TTY so ``aro_cli.colors.color()`` still emits ANSI escapes."""
     def isatty(self) -> bool:
         return True
 
@@ -370,7 +370,7 @@ def _without_session_meta(messages) -> list:
 
 
 def _db_unavailable_line() -> str:
-    from hermes_state import format_session_db_unavailable
+    from aro_state import format_session_db_unavailable
     return f"  {format_session_db_unavailable(details=True)}"
 
 
@@ -1525,7 +1525,7 @@ class CLICommandsMixin:
     # ---- /personality, /pet, /hatch -------------------------------------------------------
     def _handle_personality_command(self, cmd: str):
         """Handle /personality [name] — list or set a predefined personality. All resolution and
-        persistence goes through hermes_cli.personality, the single owner of personality state."""
+        persistence goes through aro_cli.personality, the single owner of personality state."""
         from aro_cli.personality import (
             describe_personality, normalize_personality_name, persist_personality, prompt_text,
             resolve_personality)
@@ -1828,7 +1828,7 @@ class CLICommandsMixin:
             self._pending_agent_seed = seed
 
     def _handle_curator_command(self, cmd: str):
-        """Handle /curator — delegates to hermes_cli.curator so the CLI and the `olyqa curator`
+        """Handle /curator — delegates to aro_cli.curator so the CLI and the `olyqa curator`
         subcommand share the same handler set."""
         tokens = shlex.split(cmd)[1:] if cmd else []
         try:
@@ -1853,7 +1853,7 @@ class CLICommandsMixin:
             print(output)
 
     def _handle_skills_command(self, cmd: str):
-        """Handle /skills slash command — delegates to hermes_cli.skills_hub, after intercepting the
+        """Handle /skills slash command — delegates to aro_cli.skills_hub, after intercepting the
         write-approval review subcommands (pending/approve/reject/diff/mode)."""
         from cli import ChatConsole
         args = cmd.strip().split()[1:]
@@ -2620,7 +2620,7 @@ class CLICommandsMixin:
     def _handle_indicator_command(self, cmd: str):
         """Handle /indicator [status|kaomoji|emoji|unicode|ascii] — pick the TUI busy-indicator style.
         Persists to ``display.tui_status_indicator`` (the key the TUI reads) for its next render."""
-        from hermes_constants import DEFAULT_INDICATOR_STYLE, INDICATOR_STYLES
+        from aro_constants import DEFAULT_INDICATOR_STYLE, INDICATOR_STYLES
         current = (self.config.get("display") or {}).get("tui_status_indicator", DEFAULT_INDICATOR_STYLE)
         arg = _command_arg(cmd, lower=True)
         usage = _dim_line(_t("indicator.usage", styles="|".join(INDICATOR_STYLES)))

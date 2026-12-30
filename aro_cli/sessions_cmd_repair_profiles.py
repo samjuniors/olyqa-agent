@@ -1,4 +1,4 @@
-"""``olyqa sessions repair-profiles`` — the CLI face of :mod:`hermes_cli.sessions_repair_profiles`.
+"""``olyqa sessions repair-profiles`` — the CLI face of :mod:`aro_cli.sessions_repair_profiles`.
 
 Runs pre-DB (``_PRE_DB_HANDLERS``): it opens every profile's store itself rather than the one
 ambient ``SessionDB()``. Report-only unless ``--apply``; ``--json`` for automation.

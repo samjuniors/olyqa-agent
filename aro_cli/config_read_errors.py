@@ -73,7 +73,7 @@ def _warn_config_parse_failure(
 
     ``fallback`` selects the message wording: ``"defaults"`` (fresh process, nothing else to serve) or
     ``"last-known-good"`` (in-process retention of the previously loaded config — see the codex#31188 port
-    in ``hermes_cli.config._load_config_impl``).
+    in ``aro_cli.config._load_config_impl``).
     """
     try:
         st = config_path.stat()
@@ -149,5 +149,5 @@ def _refuse_overwrite(config_path: Path, reason: str, exc: Exception, fix: str) 
 
 
 def _backups_dir_display() -> str:
-    from hermes_constants import display_hermes_home
+    from aro_constants import display_hermes_home
     return f"{display_hermes_home()}/backups/config/"

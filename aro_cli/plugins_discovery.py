@@ -1,6 +1,6 @@
 """Plugin discovery: directory scanning, entry-point manifests, and the enable/disable gate.
 
-Split out of :mod:`hermes_cli.plugins`. Names that tests patch on the origin
+Split out of :mod:`aro_cli.plugins`. Names that tests patch on the origin
 (``get_bundled_plugins_dir``, ``_env_enabled``) are looked up lazily through it.
 """
 
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from aro_cli.config import cfg_get
 from aro_cli.plugin_capabilities import VALID_CAPABILITY_IDS
 from aro_cli.plugin_capabilities import parse_declared_capabilities as _parse_declared_capabilities

@@ -11,8 +11,8 @@ import time
 import weakref
 from typing import Any, Dict, List, Optional, Tuple
 
-# caplog tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# caplog tests pin the "aro_state" logger name.
+logger = logging.getLogger("aro_state")
 
 _TOKEN_COUNTERS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens")
 

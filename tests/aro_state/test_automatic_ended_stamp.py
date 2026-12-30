@@ -24,7 +24,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_common import is_automatic_end_reason
 
 

@@ -21,7 +21,7 @@ def _wire_str(value):
 
 def _serialize_billing_error(exc) -> dict:
     """Map a BillingError into the result.error envelope the TUI branches on."""
-    from hermes_cli.nous_billing import (
+    from aro_cli.nous_billing import (
         BillingRemoteSpendingRevoked, BillingScopeRequired, BillingSessionRevoked, BillingTransient)
     typed = {BillingRemoteSpendingRevoked: "remote_spending_revoked",
              BillingSessionRevoked: "session_revoked", BillingScopeRequired: "insufficient_scope"}
@@ -76,7 +76,7 @@ def _serialize_billing_state(state, *, free_tier_account: bool = False) -> dict:
     Nous free tier: no account, no balance, nothing to pay; the renderer branches on it before
     ``logged_in``."""
     from agent.billing_view import format_money
-    from hermes_cli.anon_auth import GUEST_MODEL
+    from aro_cli.anon_auth import GUEST_MODEL
 
     card = mc = None
     if state.card is not None:

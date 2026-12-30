@@ -1,4 +1,4 @@
-"""Telegram DM topic-mode mixin for :class:`hermes_state.SessionDB`."""
+"""Telegram DM topic-mode mixin for :class:`aro_state.SessionDB`."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from typing import Any, Dict, List, Optional
 from aro_state_common import _sql_preview_raw, _sql_session_last_active
 from aro_state_errors import StateDbReplacedError
 
-# caplog tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# caplog tests pin the "aro_state" logger name.
+logger = logging.getLogger("aro_state")
 
 
 def _normalize_telegram_topic_profile_name(profile_name: Optional[str] = None) -> str:

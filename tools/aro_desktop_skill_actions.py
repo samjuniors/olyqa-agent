@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from tools import aro_skill_job_receipts as receipts
 
 _MAX_PENDING = 6

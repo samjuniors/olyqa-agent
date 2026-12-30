@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any, NoReturn, Optional
 
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from aro_cli.config import cfg_get
 from aro_cli.plugin_capabilities import _child_dict
 # Tests patch these two on the facade; the install/remove siblings read them through it.
@@ -22,7 +22,7 @@ from aro_cli.secret_prompt import masked_secret_prompt  # noqa: F401
 from utils import rmtree_readonly  # noqa: F401
 
 # Topical siblings. The facade re-exports what other modules, tests and the old updater import from
-# ``hermes_cli.plugins_cmd``; sibling bodies read those names back through the facade at call time.
+# ``aro_cli.plugins_cmd``; sibling bodies read those names back through the facade at call time.
 from aro_cli.plugins_cmd_capabilities import (  # noqa: F401
     _declared_capabilities_for_key, _declared_capabilities_from_manifest, _resolve_tool_override_grant,
     _run_capability_consent, cmd_capabilities,

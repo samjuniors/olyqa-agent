@@ -25,7 +25,7 @@ from cron.scheduler_delivery import (
     parse_bot_chat_deliver_token,
 )
 from cron.scheduler_preflight import _preflight_check_delivery
-from hermes_cli.quiet_single_query import TURN_REPORT_FILE_ENV
+from aro_cli.quiet_single_query import TURN_REPORT_FILE_ENV
 
 
 # ── token parsing ────────────────────────────────────────────────────────────
@@ -56,7 +56,7 @@ def test_non_bot_chat_tokens_pass_through():
 
 
 def test_unknown_profile_resolves_to_none():
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=False):
+    with mock.patch("aro_cli.profiles.profile_exists", return_value=False):
         assert _resolve_bot_chat_target({"id": "j1"}, "ghost") is None
 
 
@@ -92,7 +92,7 @@ def test_preflight_still_blocks_unknown_platforms():
 def test_create_validation_rejects_unknown_profile():
     from tools.cronjob_tools import _validate_bot_chat_deliver
 
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=False):
+    with mock.patch("aro_cli.profiles.profile_exists", return_value=False):
         err = _validate_bot_chat_deliver("bot-chat:ghost")
     assert err is not None
 
@@ -103,7 +103,7 @@ def test_create_validation_accepts_bare_and_existing():
     assert _validate_bot_chat_deliver("bot-chat") is None
     assert _validate_bot_chat_deliver(None) is None
     assert _validate_bot_chat_deliver("telegram:-100") is None
-    with mock.patch("hermes_cli.profiles.profile_exists", return_value=True):
+    with mock.patch("aro_cli.profiles.profile_exists", return_value=True):
         assert _validate_bot_chat_deliver("bot-chat:research") is None
 
 
@@ -235,7 +235,7 @@ def test_turn_report_books_the_delivery_while_the_child_still_lingers(tmp_path):
     report = tmp_path / "turn.json"
     child = textwrap.dedent("""
         import os, time
-        from hermes_cli.quiet_single_query import TURN_REPORT_FILE_ENV, write_turn_report
+        from aro_cli.quiet_single_query import TURN_REPORT_FILE_ENV, write_turn_report
         write_turn_report(os.environ.pop(TURN_REPORT_FILE_ENV), exit_code=0)
         time.sleep(30)
         """)
@@ -273,7 +273,7 @@ def test_delivery_child_runs_in_the_target_home_not_the_schedulers_cwd(tmp_path,
     gone.rmdir()
     child = textwrap.dedent("""
         import os, sys
-        from hermes_cli.quiet_single_query import TURN_REPORT_FILE_ENV, write_turn_report
+        from aro_cli.quiet_single_query import TURN_REPORT_FILE_ENV, write_turn_report
         sys.stdout.write(os.getcwd())
         write_turn_report(os.environ.pop(TURN_REPORT_FILE_ENV), exit_code=0)
         """)
@@ -349,7 +349,7 @@ def test_bot_chat_turn_roundtrips_accented_utf8_reply(tmp_path):
 # ── delivery-targets listing (UI pickers) ────────────────────────────────────
 
 def test_delivery_targets_include_local_profiles():
-    with mock.patch("hermes_cli.profiles.list_profile_names",
+    with mock.patch("aro_cli.profiles.list_profile_names",
                     return_value=["default", "research"]):
         targets = sched_delivery.cron_delivery_targets()
     ids = [t["id"] for t in targets]

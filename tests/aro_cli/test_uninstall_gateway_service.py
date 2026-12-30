@@ -14,8 +14,8 @@ import platform
 
 import pytest
 
-import hermes_cli.gateway as gateway
-import hermes_cli.uninstall as uninstall
+import aro_cli.gateway as gateway
+import aro_cli.uninstall as uninstall
 
 
 @pytest.fixture

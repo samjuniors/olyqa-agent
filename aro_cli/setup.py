@@ -3,7 +3,7 @@
 Independently-runnable sections: Model & Provider, Terminal Backend, Agent Settings, Messaging
 Platforms, Tools. Section bodies live in sibling setup_* modules and are re-exported here; they
 resolve shared prompt/config helpers lazily through this module so test patches on
-``hermes_cli.setup.<name>`` keep working.
+``aro_cli.setup.<name>`` keep working.
 """
 
 import importlib.util
@@ -64,7 +64,7 @@ def _current_reasoning_effort(config: dict) -> str:
         return ""
     effort = agent_cfg.get("reasoning_effort")
     if isinstance(effort, dict):  # {enabled, effort} form: the tier name, never str(dict)
-        from hermes_constants import parse_reasoning_effort
+        from aro_constants import parse_reasoning_effort
         parsed = parse_reasoning_effort(effort) or {}
         effort = "none" if parsed.get("enabled") is False else parsed.get("effort")
     return str(effort or "").strip().lower()
@@ -555,7 +555,7 @@ def _record_send_consent_change(*, enabled: bool) -> None:
 
 
 # Extracted sections, re-exported so callers and test patches keep resolving through
-# hermes_cli.setup. They import this module lazily inside bodies, so this is cycle-free.
+# aro_cli.setup. They import this module lazily inside bodies, so this is cycle-free.
 
 from aro_cli.setup_tts import setup_tts  # noqa: E402
 from aro_cli.setup_terminal import setup_terminal_backend  # noqa: E402

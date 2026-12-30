@@ -3,7 +3,7 @@
 Every OLYQA process that may need the free tier runs this once at boot (``olyqa serve`` on a
 daemon thread beside the other background boots; the CLI first-run guard synchronously). It
 inventories credentials cheap-first, creates the identity only when the launch gate is open
-(:func:`hermes_cli.anon_auth.guest_enabled`), resolves which provider carries inference, records
+(:func:`aro_cli.anon_auth.guest_enabled`), resolves which provider carries inference, records
 the answer in process memory, and tells every connected client with one ``setup.ready`` event.
 
 Nothing else mints. ``free_tier.status`` and ``setup.status`` read the record; provider resolution
@@ -102,7 +102,7 @@ def reconcile_record() -> Optional[SetupRecord]:
     record = _record
     if record is None or record.provider_configured:
         return record
-    from hermes_constants import get_process_hermes_home, hermes_home_key
+    from aro_constants import get_process_hermes_home, hermes_home_key
     if hermes_home_key() != hermes_home_key(get_process_hermes_home()) or _inventory_stamp == _config_stamp():
         return record
     if not _inventory_other_providers():

@@ -15,7 +15,7 @@ from aro_cli.platforms import PLATFORMS as _PLATFORMS_REGISTRY
 from aro_cli.toolset_scope import (
     _TOOLSET_PLATFORM_RESTRICTIONS, toolset_allowed_for_platform as _toolset_allowed_for_platform)
 from aro_cli.toolset_validation import parse_platform_toolsets_value
-# Re-exports: keep ``hermes_cli.tools_config.X`` callers and test patch targets resolving.
+# Re-exports: keep ``aro_cli.tools_config.X`` callers and test patch targets resolving.
 from aro_cli.tools_config_cua import (  # noqa: F401
     _post_setup_no_window_flags, _cua_driver_cmd, _cua_version_summary, _resolved_cua_driver_cmd, _cua_driver_env,
     _cua_driver_contract_status, _cua_driver_install_ready)
@@ -824,7 +824,7 @@ def _estimate_tool_tokens() -> Dict[str, int]:
     """tiktoken (cl100k_base) tokens per tool name from the serialised OpenAI schema; cached per process and
     registry generation, {} if tiktoken/registry unavailable."""
     global _tool_token_cache
-    from hermes_constants import hermes_home_key
+    from aro_constants import hermes_home_key
 
     scope = hermes_home_key()
     _tool_token_cache = _tool_token_cache or {}
@@ -1135,7 +1135,7 @@ def tools_command(args=None, first_install: bool = False, config: dict = None):
         print()
 
     print()
-    from hermes_constants import display_hermes_home
+    from aro_constants import display_hermes_home
     print(color(f"  Tool configuration saved to {display_hermes_home()}/config.yaml", Colors.DIM))
     print(color("  Changes take effect on next 'hermes' or gateway restart.", Colors.DIM))
     print()

@@ -22,7 +22,7 @@ from types import SimpleNamespace
 from typing import Optional
 
 import pm
-from hermes_cli.browser_runtime import chromium_executable
+from aro_cli.browser_runtime import chromium_executable
 from utils import atomic_json_write
 
 # Short three-segment code, a lookup URL, or /new. Anything else is rejected.

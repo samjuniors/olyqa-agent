@@ -13,8 +13,8 @@ updaters).
 
 from pathlib import Path
 
-from hermes_cli import main as hermes_main
-from hermes_cli import main_web_build
+from aro_cli import main as hermes_main
+from aro_cli import main_web_build
 
 
 def _make_repo(tmp_path: Path, sha: str = "a" * 40) -> Path:
@@ -61,7 +61,7 @@ def test_sweep_clears_pycache_when_checkout_changed(monkeypatch, tmp_path):
 # ---------------------------------------------------------------------------
 
 def test_clear_plugin_bytecode_removes_nested_caches(tmp_path):
-    from hermes_cli import plugins_cmd
+    from aro_cli import plugins_cmd
 
     plugin = tmp_path / "myplugin"
     top = plugin / "__pycache__"

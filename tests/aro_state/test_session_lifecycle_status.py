@@ -7,7 +7,7 @@ the delete wiring the picker's 'd' key relies on.
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_sessions import (
     SESSION_STATUS_COMPLETE,
     SESSION_STATUS_EMPTY,
@@ -147,7 +147,7 @@ def test_session_lifecycle_statuses_unknown_id(db):
 # ---------------------------------------------------------------------------
 
 def test_annotate_session_statuses(db):
-    from hermes_cli.sessions_cmd_browse import _annotate_session_statuses, _session_status_tag
+    from aro_cli.sessions_cmd_browse import _annotate_session_statuses, _session_status_tag
 
     db.create_session("s1", source="cli")
     db.append_message("s1", "user", "hi")

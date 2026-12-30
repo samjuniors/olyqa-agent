@@ -21,7 +21,7 @@ class TestUpstageResolver:
     """The providers.py resolver must recognise upstage (the actual bug)."""
 
     def test_resolve_provider_full_recognizes_upstage(self):
-        from hermes_cli.providers import resolve_provider_full
+        from aro_cli.providers import resolve_provider_full
 
         pdef = resolve_provider_full("upstage", {}, [])
         assert pdef is not None, (

@@ -1,4 +1,4 @@
-"""Cross-process update mutual exclusion (``hermes_cli.update_lock``).
+"""Cross-process update mutual exclusion (``aro_cli.update_lock``).
 
 Three surfaces can start an update of one install tree: a terminal ``hermes
 update``, the dashboard's Update button (which spawns that same command
@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_cli.update_lock import (
+from aro_cli.update_lock import (
     HANDOFF_PID_ENV,
     UPDATE_MARKER_MAX_AGE_SECONDS,
     UpdateLock,
@@ -121,7 +121,7 @@ def test_marker_owned_by_a_zombie_self_heals(marker):
 
     # Keep the child unreaped (a zombie) and wait until the state probe
     # actually reports 'Z' so the assertion can't race the exit.
-    from hermes_cli._early_recovery import _process_state
+    from aro_cli._early_recovery import _process_state
 
     became_zombie = False
     for _ in range(40):
@@ -325,7 +325,7 @@ class TestAncestryHandoff:
 
     @pytest.fixture(autouse=True)
     def _liveness_pinned_true(self, monkeypatch):
-        monkeypatch.setattr("hermes_cli.update_lock._pid_alive", lambda pid: True)
+        monkeypatch.setattr("aro_cli.update_lock._pid_alive", lambda pid: True)
 
     def test_marker_owned_by_our_parent_process_is_our_orchestrator(self, marker):
         marker.write_text(f"{os.getppid()}\n{int(time.time())}\n", encoding="utf-8")
@@ -366,7 +366,7 @@ class TestAncestryHandoff:
             import sys
             from pathlib import Path
             sys.path.insert(0, %(root)r)
-            from hermes_cli.update_lock import UpdateLock
+            from aro_cli.update_lock import UpdateLock
             lock = UpdateLock(path=Path(%(marker)r))
             if not lock.acquire():
                 print("REFUSED", lock.holder.pid)
@@ -417,7 +417,7 @@ class TestAncestryHandoff:
                 import sys
                 from pathlib import Path
                 sys.path.insert(0, %(root)r)
-                from hermes_cli.update_lock import UpdateLock
+                from aro_cli.update_lock import UpdateLock
                 lock = UpdateLock(path=Path(%(marker)r))
                 print("ADOPTED" if lock.acquire() else "REFUSED")
                 """
@@ -492,7 +492,7 @@ class TestAncestryUnderUnreadableProcesses:
     """
 
     def test_ancestor_below_an_unreadable_process_is_still_found(self, monkeypatch):
-        from hermes_cli.update_lock import _is_ancestor_pid
+        from aro_cli.update_lock import _is_ancestor_pid
 
         _pin_ancestry(monkeypatch, _chain(2000, blocked_above=True))
 
@@ -502,7 +502,7 @@ class TestAncestryUnderUnreadableProcesses:
         )
 
     def test_deeper_ancestor_below_an_unreadable_process_is_found(self, monkeypatch):
-        from hermes_cli.update_lock import _is_ancestor_pid
+        from aro_cli.update_lock import _is_ancestor_pid
 
         _pin_ancestry(monkeypatch, _chain(2000, 3000, blocked_above=True))
 
@@ -510,21 +510,21 @@ class TestAncestryUnderUnreadableProcesses:
 
     def test_unreadable_process_below_the_match_still_refuses(self, monkeypatch):
         """Failing before a match keeps the conservative refusal."""
-        from hermes_cli.update_lock import _is_ancestor_pid
+        from aro_cli.update_lock import _is_ancestor_pid
 
         _pin_ancestry(monkeypatch, _chain(blocked_above=True))
 
         assert _is_ancestor_pid(2000) is False
 
     def test_unrelated_pid_is_refused_on_a_fully_readable_chain(self, monkeypatch):
-        from hermes_cli.update_lock import _is_ancestor_pid
+        from aro_cli.update_lock import _is_ancestor_pid
 
         _pin_ancestry(monkeypatch, _chain(2000, 3000))
 
         assert _is_ancestor_pid(DEAD_PID) is False
 
     def test_our_own_pid_is_never_an_ancestor(self, monkeypatch):
-        from hermes_cli.update_lock import _is_ancestor_pid
+        from aro_cli.update_lock import _is_ancestor_pid
 
         _pin_ancestry(monkeypatch, _chain(2000))
 
@@ -532,7 +532,7 @@ class TestAncestryUnderUnreadableProcesses:
 
     def test_walk_is_bounded(self, monkeypatch):
         """A pathological chain terminates instead of spinning."""
-        from hermes_cli.update_lock import _MAX_ANCESTRY_DEPTH, _is_ancestor_pid
+        from aro_cli.update_lock import _MAX_ANCESTRY_DEPTH, _is_ancestor_pid
 
         _pin_ancestry(monkeypatch, _chain(*range(2000, 2000 + _MAX_ANCESTRY_DEPTH * 2)))
 
@@ -542,7 +542,7 @@ class TestAncestryUnderUnreadableProcesses:
         self, marker, monkeypatch
     ):
         """The reporter's end-to-end symptom: exit 2 on every GUI update."""
-        monkeypatch.setattr("hermes_cli.update_lock._pid_alive", lambda pid: True)
+        monkeypatch.setattr("aro_cli.update_lock._pid_alive", lambda pid: True)
         _pin_ancestry(monkeypatch, _chain(2000, blocked_above=True))
         marker.write_text(f"2000\n{int(time.time())}\n", encoding="utf-8")
 

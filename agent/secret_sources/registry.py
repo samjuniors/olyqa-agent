@@ -6,7 +6,7 @@ Owns everything that must be uniform across backends: registration
 order, else registration order; first claim wins), ``override_existing``
 semantics (may beat .env/shell, never another source, never a protected var),
 cross-source conflict warnings, and provenance. Startup entry point:
-:func:`apply_all` via ``hermes_cli.env_loader``; plugins register through
+:func:`apply_all` via ``aro_cli.env_loader``; plugins register through
 ``PluginContext.register_secret_source()`` → :func:`register_source`.
 """
 
@@ -25,7 +25,7 @@ from agent.secret_sources.base import (
     reset_source_environment, set_source_environment,
 )
 from aro_cli.provider_key_legacy_policy import legacy_slot_revoked
-from hermes_constants import hermes_home_key, normalize_scope
+from aro_constants import hermes_home_key, normalize_scope
 
 logger = logging.getLogger(__name__)
 

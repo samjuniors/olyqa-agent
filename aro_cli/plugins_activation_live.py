@@ -1,6 +1,6 @@
 """Make an installed plugin's MCP servers and skills usable in THIS process now (#87770 follow-up).
 
-:func:`hermes_cli.plugins_activation.activate_plugin_now` loads the plugin; skills are live from that
+:func:`aro_cli.plugins_activation.activate_plugin_now` loads the plugin; skills are live from that
 point (``skill_view`` resolves ``<plugin>:<skill>``). MCP servers are not: nothing connects them until
 ``reload.mcp``. :func:`connect_plugin_mcp` connects the plugin's servers one by one (the connector
 flow's ``register_mcp_servers({name: config})``), and :func:`live_notice` renders what became usable

@@ -1,6 +1,6 @@
 """Live-catalog and credential guards for ``detect_provider_for_model``.
 
-Split out of ``hermes_cli.models``. The detection ladder there consults static catalogs, then the
+Split out of ``aro_cli.models``. The detection ladder there consults static catalogs, then the
 OpenRouter catalog, and its answer used to be applied blindly. Two guards close the class of
 "put the user on a provider they never selected":
 
@@ -25,7 +25,7 @@ def current_provider_catalog_match(model_name: str, current_provider: str) -> Op
     """Return the current provider's own spelling of *model_name* when its live (disk-cached)
     catalog serves it — exact id, or the bare part after ``vendor/`` — else ``None``.
 
-    Goes through :func:`hermes_cli.models.cached_provider_model_ids` (1h TTL, stale-while-
+    Goes through :func:`aro_cli.models.cached_provider_model_ids` (1h TTL, stale-while-
     revalidate) so a model switch does not block on a cold ``/v1/models`` round-trip in the
     common case; a fetch failure yields an empty catalog and the ladder continues unchanged."""
     from aro_cli.models import cached_provider_model_ids, normalize_provider

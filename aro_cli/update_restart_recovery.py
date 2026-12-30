@@ -60,7 +60,7 @@ _RECOVERY_ENV = "HERMES_UPDATE_RESTART_RECOVERY"
 _GATEWAY_MARKERS = ("_HERMES_GATEWAY", "HERMES_GATEWAY", "HERMES_GATEWAY_MODE")
 _PROFILE_RESTART_TIMEOUT = 90
 _VERIFY_TIMEOUT = 15
-from hermes_constants import PROFILE_ID_RE as _PROFILE_ID_RE
+from aro_constants import PROFILE_ID_RE as _PROFILE_ID_RE
 
 _SUPERVISOR_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 _UNIT_RE = re.compile(r"^hermes-(serve|dashboard)(-[a-z0-9][a-z0-9_-]{0,63})?\.service$")
@@ -92,7 +92,7 @@ def _succeeded(result: Any) -> bool:
 
 def _launch_profile() -> str:
     """Profile this recovery process was launched as: ``<root>/profiles/<name>`` in ``HERMES_HOME`` names it,
-    anything else is the default profile. Mirrors ``hermes_cli.profiles.profile_root_for_env_home`` without
+    anything else is the default profile. Mirrors ``aro_cli.profiles.profile_root_for_env_home`` without
     importing it — this module stays stdlib-only at import time."""
     home = os.environ.get("HERMES_HOME", "").strip()
     if home:

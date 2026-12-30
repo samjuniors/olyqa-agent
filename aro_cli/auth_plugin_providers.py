@@ -1,7 +1,7 @@
 """Model-provider plugins as first-class citizens of ``olyqa auth`` and the credential pool.
 
 A ``plugins/model-providers/<name>/`` profile (``providers.base.ProviderProfile``) is mirrored into
-``hermes_cli.auth.PROVIDER_REGISTRY`` with the ``auth_type`` it declares, so ``resolve_provider()``
+``aro_cli.auth.PROVIDER_REGISTRY`` with the ``auth_type`` it declares, so ``resolve_provider()``
 accepts it whatever its auth shape. Non-api-key plugins own their login through two optional profile
 callables that core consults BEFORE any built-in, name-keyed path:
 
@@ -12,7 +12,7 @@ callables that core consults BEFORE any built-in, name-keyed path:
   ``expires_at_ms`` …) or raises. A separate hook rather than ``auth_handler("refresh", …)`` because
   the pool has a credential row, not an argparse namespace, and needs tokens back, not a bool.
 
-Every function here late-imports ``hermes_cli.auth`` names: this module is imported by the auth facade
+Every function here late-imports ``aro_cli.auth`` names: this module is imported by the auth facade
 right after ``PROVIDER_REGISTRY`` exists, and by ``agent.credential_pool``.
 """
 from __future__ import annotations
@@ -112,7 +112,7 @@ def sync_plugin_provider_registry() -> int:
     resolution paths. It runs at
     auth import and again whenever a name is missing (:func:`registry_lookup`) or when ``providers``
     finishes discovery, because the import-time pass can observe a *partial* profile list: a plugin
-    whose own imports pull ``hermes_cli.auth`` in mid-``_discover_providers()`` sees only what was
+    whose own imports pull ``aro_cli.auth`` in mid-``_discover_providers()`` sees only what was
     registered so far, and every later plugin would otherwise fail with "Unknown provider" (#102123).
     """
     from aro_cli.auth import BUILTIN_PROVIDER_IDS, PROVIDER_REGISTRY

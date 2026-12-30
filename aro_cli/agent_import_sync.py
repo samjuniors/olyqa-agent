@@ -31,7 +31,7 @@ def sync_manifest_path(target_root: Path) -> Path:
 
 def _iter_sync_files(agent: str, source_root: Path) -> Iterator[Path]:
     """Yield the source files whose content determines the sync digest — exactly what
-    :class:`~hermes_cli.agent_import.AgentImporter` reads for ``agent``."""
+    :class:`~aro_cli.agent_import.AgentImporter` reads for ``agent``."""
     if agent == "claude-code":
         # ~/.claude.json lives NEXT TO ~/.claude/ (see AgentImporter._run_claude_code)
         paths = [source_root / "CLAUDE.md", source_root / "settings.json",
@@ -134,7 +134,7 @@ def sync_imported_agents(args) -> None:
     from aro_cli.profile_lease import ProfileLeaseError, profile_reader_lease_scope
     from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, PROFILE_TRANSFER_REFUSAL, legacy_slot_revoked
     from aro_cli.setup import print_error, print_header, print_info, print_success
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     dry_run = bool(getattr(args, "dry_run", False))
     hermes_home = get_hermes_home().resolve()

@@ -17,7 +17,7 @@ SCRIPTS = [
 @pytest.mark.platforms("posix")  # HOME drives Path.home() only on POSIX
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.parts[-3])
 def test_fallback_home_without_hermes_constants(script, tmp_path):
-    # -I with the script dir as the only extra path: hermes_constants is not importable,
+    # -I with the script dir as the only extra path: aro_constants is not importable,
     # so the stdlib fallback runs exactly as under a system Python.
     env = {k: v for k, v in os.environ.items() if k not in ("HERMES_HOME", "ARO_HOME", "PYTHONPATH")}
     env["HOME"] = str(tmp_path)

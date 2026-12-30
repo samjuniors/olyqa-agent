@@ -16,9 +16,9 @@ import time
 
 import pytest
 
-import hermes_cli.auth as auth
-import hermes_cli.auth_codex as auth_codex
-from hermes_cli.auth import AuthError, _refresh_codex_auth_tokens, resolve_codex_runtime_credentials
+import aro_cli.auth as auth
+import aro_cli.auth_codex as auth_codex
+from aro_cli.auth import AuthError, _refresh_codex_auth_tokens, resolve_codex_runtime_credentials
 
 STALE = {"access_token": "stale-access", "refresh_token": "stale-refresh"}
 

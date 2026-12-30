@@ -503,7 +503,7 @@ def read_yaml_layers(home: Path) -> dict:
     yaml_cfg = _expand_env_vars(yaml_cfg)
 
     # Managed scope: overlay administrator-pinned values (this loader bypasses
-    # hermes_cli.config.load_config, so managed quick_commands / stt would otherwise be ignored).
+    # aro_cli.config.load_config, so managed quick_commands / stt would otherwise be ignored).
     from aro_cli import managed_scope
     return managed_scope.apply_managed_overlay(yaml_cfg)
 

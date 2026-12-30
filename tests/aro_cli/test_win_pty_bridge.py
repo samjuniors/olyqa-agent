@@ -1,4 +1,4 @@
-"""Unit tests for hermes_cli.win_pty_bridge — ConPTY spawning + byte forwarding.
+"""Unit tests for aro_cli.win_pty_bridge — ConPTY spawning + byte forwarding.
 
 Windows-only counterpart to tests/hermes_cli/test_pty_bridge.py.  Drives
 ``WinPtyBridge`` with minimal Windows processes (``cmd.exe``, ``python -c …``)
@@ -27,8 +27,8 @@ import pytest
 # WinPtyBridge can be imported on every platform — ``is_available`` just
 # returns False when pywinpty isn't usable.  Importing the module itself
 # must never raise, otherwise the web_server import branch becomes a trap.
-from hermes_cli import win_pty_bridge
-from hermes_cli.win_pty_bridge import PtyUnavailableError, WinPtyBridge
+from aro_cli import win_pty_bridge
+from aro_cli.win_pty_bridge import PtyUnavailableError, WinPtyBridge
 
 # ``pytest.mark.platforms("windows")`` rather than a local ``skipif`` alias: the
 # dedicated Windows CI job selects its files by grepping for the marker name
@@ -296,14 +296,14 @@ class TestClampDimension:
     setwinsize will happily raise on out-of-range u16 values."""
 
     def test_clamps_above_max(self):
-        from hermes_cli.win_pty_bridge import _MAX_COLS, _MAX_ROWS, _clamp
+        from aro_cli.win_pty_bridge import _MAX_COLS, _MAX_ROWS, _clamp
 
         assert _clamp(131072, _MAX_COLS) == _MAX_COLS
         assert _clamp(131072, _MAX_ROWS) == _MAX_ROWS
 
 
     def test_non_numeric_falls_back_to_min(self):
-        from hermes_cli.win_pty_bridge import _MAX_COLS, _clamp
+        from aro_cli.win_pty_bridge import _MAX_COLS, _clamp
 
         assert _clamp(None, _MAX_COLS) == 1  # type: ignore[arg-type]
         assert _clamp("not-a-number", _MAX_COLS) == 1  # type: ignore[arg-type]

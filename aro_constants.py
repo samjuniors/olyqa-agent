@@ -30,8 +30,10 @@ class _HermesToAroStateLoader(importlib.abc.Loader):
 
 class _HermesToAroStateFinder(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname: str, path, target=None):
-        if fullname.startswith("hermes_state_"):
-            aro_name = "aro_state_" + fullname[len("hermes_state_"):]
+        # Add-ons still import these pre-OLYQA names; the root keeps files only for the names an
+        # installed launcher or a running older updater loads before this finder exists.
+        if fullname.startswith("hermes_state_") or fullname in ("hermes_constants_scratch", "hermes_startup_watchdog"):
+            aro_name = "aro_" + fullname[len("hermes_"):]
             return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader(aro_name))
         return None
 
@@ -1195,28 +1197,28 @@ def resolve_reasoning_config(cfg: dict | None, model: str = "") -> dict | None:
 
 def is_termux() -> bool:
     """Delegate Termux detection without making the bootstrap constants module depend on the full package."""
-    from hermes_platform.host.runtime import is_termux as detect
+    from aro_platform.host.runtime import is_termux as detect
 
     return detect()
 
 
 def is_wsl() -> bool:
     """Delegate WSL detection without making the bootstrap constants module depend on the full package."""
-    from hermes_platform.host.runtime import is_wsl as detect
+    from aro_platform.host.runtime import is_wsl as detect
 
     return detect()
 
 
 def is_container() -> bool:
     """Delegate container detection without making the bootstrap constants module depend on the full package."""
-    from hermes_platform.host.runtime import is_container as detect
+    from aro_platform.host.runtime import is_container as detect
 
     return detect()
 
 
 def _detect_container() -> bool:
     """Keep the historical test seam while delegating canonical detection."""
-    from hermes_platform.host.runtime import _detect_container as detect
+    from aro_platform.host.runtime import _detect_container as detect
 
     return detect()
 
@@ -1422,7 +1424,7 @@ FIRST_PARTY_MODULE_ROOTS = frozenset({
 def is_first_party_module(name: str | None) -> bool:
     """True when *name* ships with OLYQA (exact first segment; ``startswith`` would claim ``agentops``)."""
     root = str(name).split(".")[0] if name else ""
-    return bool(root) and (root in FIRST_PARTY_MODULE_ROOTS or root.startswith("hermes_"))
+    return bool(root) and (root in FIRST_PARTY_MODULE_ROOTS or root.startswith(("aro_", "hermes_")))
 
 
 def partial_update_hint(exc: BaseException) -> list[str]:

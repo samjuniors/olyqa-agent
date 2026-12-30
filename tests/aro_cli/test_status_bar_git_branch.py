@@ -3,8 +3,8 @@
 from datetime import datetime, timedelta
 
 from cli import HermesCLI
-from hermes_cli import status_bar_git
-from hermes_cli.status_bar_git import current_git_branch
+from aro_cli import status_bar_git
+from aro_cli.status_bar_git import current_git_branch
 
 
 def _make_cli():

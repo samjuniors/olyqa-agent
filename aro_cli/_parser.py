@@ -34,7 +34,7 @@ def _cfg_path() -> str:
     "[HERMES_HOME fallback] ... wrong profile" warning on every ``olyqa`` command for that
     throwaway help string. Read the process home directly: after the override it IS the profile home.
     """
-    from hermes_constants import display_hermes_home, get_process_hermes_home
+    from aro_constants import display_hermes_home, get_process_hermes_home
 
     return f"{display_hermes_home(get_process_hermes_home())}/config.yaml"
 
@@ -81,7 +81,7 @@ def command_argv(argv: list[str]) -> list[str]:
 
 
 def _inherited_flag(parser, *args, **kwargs):
-    """``parser.add_argument`` + tag the Action ``inherit_on_relaunch`` for ``hermes_cli.relaunch``."""
+    """``parser.add_argument`` + tag the Action ``inherit_on_relaunch`` for ``aro_cli.relaunch``."""
     action = parser.add_argument(*args, **kwargs)
     action.inherit_on_relaunch = True
     return action

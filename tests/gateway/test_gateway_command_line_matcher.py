@@ -65,7 +65,7 @@ def test_rejects_non_gateway_run(cmd):
 
 
 # ``python -c <src> <old_pid> <gateway argv…>`` — the detached restart watcher
-# (hermes_cli.gateway._spawn_gateway_restart_watcher). Its trailing argv is the command it will
+# (aro_cli.gateway._spawn_gateway_restart_watcher). Its trailing argv is the command it will
 # spawn LATER, so reading identity off it made the updater's post-relaunch liveness poll vouch for
 # the watcher instead of a gateway (#107002).
 INLINE_SOURCE_REJECT = [

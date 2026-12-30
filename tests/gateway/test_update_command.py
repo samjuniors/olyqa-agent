@@ -139,7 +139,7 @@ class TestHandleUpdateCommand:
 
         with patch("gateway.run._hermes_home", hermes_home), \
              patch("gateway.run.__file__", fake_file), \
-             patch("hermes_cli.config.detect_install_method", return_value="git"), \
+             patch("aro_cli.config.detect_install_method", return_value="git"), \
              patch("shutil.which", side_effect=lambda x: "/usr/bin/hermes" if x == "hermes" else "/usr/bin/setsid"), \
              patch("subprocess.Popen"):
             result = await runner._handle_update_command(event)
@@ -182,7 +182,7 @@ class TestHandleUpdateCommand:
 
         with patch("gateway.run._hermes_home", hermes_home), \
              patch("gateway.run.__file__", fake_file), \
-             patch("hermes_cli.config.detect_install_method", return_value="git"), \
+             patch("aro_cli.config.detect_install_method", return_value="git"), \
              patch("shutil.which", side_effect=which_no_setsid), \
              patch("subprocess.Popen", mock_popen):
             await runner._handle_update_command(event)
@@ -224,7 +224,7 @@ class TestUpdateCommandPlatformGate:
         """
 
         # Make sure the plugin registry is populated so the fallback fires.
-        from hermes_cli.plugins import PluginManager
+        from aro_cli.plugins import PluginManager
         PluginManager().discover_and_load(force=True)
         from gateway.platform_registry import platform_registry
         discord_entry = platform_registry.get("discord")
@@ -620,9 +620,9 @@ class TestUpdateCommandInstallMethodRefusal:
         mock_popen = MagicMock()
 
         with patch("gateway.run._hermes_home", hermes_home), \
-             patch("hermes_cli.config.detect_install_method",
+             patch("aro_cli.config.detect_install_method",
                    return_value=method), \
-             patch("hermes_cli.config.recommended_update_command_for_method",
+             patch("aro_cli.config.recommended_update_command_for_method",
                    return_value=f"steward-update --{method}"), \
              patch("subprocess.Popen", mock_popen):
             result = await runner._handle_update_command(event)

@@ -104,7 +104,7 @@ def test_corrupt_guidance_pins_the_failing_profile(tmp_path, monkeypatch):
     import asyncio
 
     import gateway.run as gateway_run
-    from hermes_state import _default_db_path
+    from aro_state import _default_db_path
     from aro_state_repair import _persistent_repair_exhausted_error
     from run_agent import AIAgent
 
@@ -118,7 +118,7 @@ def test_corrupt_guidance_pins_the_failing_profile(tmp_path, monkeypatch):
     explanation = AIAgent._format_turn_completion_explanation("session_persistence_failed", "corrupt")
     commands = [line.strip() for line in explanation.splitlines() if "olyqa " in line]
     assert commands and all("olyqa -p research " in line for line in commands), commands
-    # The conftest pins hermes_state.DEFAULT_DB_PATH, so the store named is whatever the
+    # The conftest pins aro_state.DEFAULT_DB_PATH, so the store named is whatever the
     # process resolves — the contract is "the same path the runtime would open".
     assert f"--source {_default_db_path()} " in explanation
 

@@ -146,7 +146,7 @@ def test_external_worker_adopts_execution_and_runs_payload_once(
         }),
         encoding="utf-8",
     )
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     observed_homes = []
     adopted = Mock(
@@ -326,9 +326,9 @@ def test_launch_external_worker_treats_a_routed_fire_as_multiplexed(tmp_path, mo
     and the worker inherited the launch profile's residue. The payload must carry ``True`` and the
     worker env must not carry a launch-only value — and the context must not outlive the handoff."""
     import cron.scheduler as scheduler
-    import hermes_constants
+    import aro_constants
     from agent import secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from aro_constants import reset_hermes_home_override, set_hermes_home_override
     from tools.process_registry import GatewayChildDispatch
 
     launch = tmp_path / "launch"
@@ -339,7 +339,7 @@ def test_launch_external_worker_treats_a_routed_fire_as_multiplexed(tmp_path, mo
     (routed / ".env").write_text("", encoding="utf-8")
     monkeypatch.setenv("LAUNCH_ONLY_SECRET", "launch-secret")
     monkeypatch.setattr(scheduler, "_get_hermes_home", lambda: routed)
-    monkeypatch.setattr(hermes_constants, "get_process_hermes_home", lambda: launch)
+    monkeypatch.setattr(aro_constants, "get_process_hermes_home", lambda: launch)
     monkeypatch.setattr(
         "tools.process_registry.restart_safe_gateway_child_argv",
         lambda command, *, unit_suffix, require_restart_safe_scope=False: GatewayChildDispatch(
@@ -756,7 +756,7 @@ print(json.dumps({"boots": boots, "marker": os.environ.get(sys.argv[1])}))
 @pytest.mark.parametrize("marked", [True, False])
 def test_marked_worker_boots_dependencies_before_cron_jobs(marked):
     """#122222: ``-m cron.scheduler`` executes ``cron/__init__.py`` first, whose first import
-    (``cron.jobs`` -> ``hermes_yaml`` -> ``ruamel``) is already a dependency, so the marked
+    (``cron.jobs`` -> ``aro_yaml`` -> ``ruamel``) is already a dependency, so the marked
     worker must boot before it -- exactly once, consuming the marker so the worker's own
     children do not inherit it. An unmarked importer (the gateway already booted through
     ``hermes_bootstrap``) is never re-booted."""
@@ -807,7 +807,7 @@ def test_marked_worker_keeps_its_generation_through_a_rotation(tmp_path):
     from; it becomes collectable once the worker exits."""
     import cron.worker_bootstrap as worker_bootstrap
     import pm.environments
-    from hermes_cli.runtime_state import collect_generations
+    from aro_cli.runtime_state import collect_generations
 
     repo_root = Path(worker_bootstrap.__file__).resolve().parent.parent
     generation = _commit_generation(repo_root, "g1", with_site_packages=True).parent

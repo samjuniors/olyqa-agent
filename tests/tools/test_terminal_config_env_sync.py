@@ -34,7 +34,7 @@ def _cli_env_map() -> dict[str, str]:
 def _gateway_env_map() -> dict[str, str]:
     """terminal config key -> env var actually written by the gateway bridge."""
     from gateway.run import _bridge_terminal_config_to_env
-    from hermes_cli import config as hc_config
+    from aro_cli import config as hc_config
 
     class _KeyRecorder(dict):
         """Empty config that records every key the bridge looks up."""
@@ -83,7 +83,7 @@ def _save_config_env_sync_keys() -> set[str]:
     source of truth that the config-set path uses, rather than a string
     literal that the consolidation removed.
     """
-    from hermes_cli import config as hc_config
+    from aro_cli import config as hc_config
     # set_config_value bridges every TERMINAL_CONFIG_ENV_MAP key except
     # terminal.cwd (see the ``key != "terminal.cwd"`` guard in
     # set_config_value); mirror that exclusion here.

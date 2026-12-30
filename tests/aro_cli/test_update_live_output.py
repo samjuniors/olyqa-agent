@@ -9,8 +9,8 @@ import time
 
 import pytest
 
-from hermes_cli import main_dashboard as output
-from hermes_cli import update_cmd
+from aro_cli import main_dashboard as output
+from aro_cli import update_cmd
 
 
 @pytest.mark.parametrize("gateway", [False, True, None])

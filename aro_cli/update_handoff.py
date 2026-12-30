@@ -1,9 +1,9 @@
 """Frozen compat surface for releases that finish `olyqa update` via the post-swap hand-off.
 
-Releases from 2026-09-16 (94ced1a2b2) lazily import ``hermes_cli.update_handoff``
+Releases from 2026-09-16 (94ced1a2b2) lazily import ``aro_cli.update_handoff``
 from the NEW tree after the checkout swap. Like every other retired updater
 hook, this module keeps that import working by routing into the historical
-takeover (``hermes_cli._old_updater`` → ``_update_takeover.py``) instead of
+takeover (``aro_cli._old_updater`` → ``_update_takeover.py``) instead of
 re-executing ``olyqa update --post-swap``; the pulled tree is never imported
 into the pre-pull interpreter.
 
@@ -31,7 +31,7 @@ def is_post_swap_child() -> bool:
 
 def write_handoff(payload: dict[str, Any]) -> Path:
     """Persist the post-swap payload under HERMES_HOME; returns its path."""
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     directory = get_hermes_home() / "logs" / "update_receipts"
     directory.mkdir(parents=True, exist_ok=True)
@@ -55,7 +55,7 @@ def post_swap_python() -> Path:
     if sys.platform != "win32":
         return Path(sys.executable)
     from aro_cli._launchers import _is_windows
-    from hermes_constants import project_venv_dir
+    from aro_constants import project_venv_dir
     from pm.environments import venv_python
 
     venv_dir = project_venv_dir(Path(__file__).resolve().parents[1])

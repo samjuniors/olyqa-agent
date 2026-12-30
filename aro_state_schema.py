@@ -1,7 +1,7 @@
 """Schema creation, column reconciliation, and FTS DDL management for SessionDB.
 
-Plain mixin for ``hermes_state.SessionDB`` (no ``__init__``/state of its own).
-Must never import hermes_state (cycle); shared constants live in aro_state_common.
+Plain mixin for ``aro_state.SessionDB`` (no ``__init__``/state of its own).
+Must never import aro_state (cycle); shared constants live in aro_state_common.
 """
 
 import contextlib
@@ -18,7 +18,7 @@ from typing import Dict, List, Optional, Sequence
 
 
 from aro_constants import get_hermes_home
-from hermes_startup_watchdog import report_startup_progress
+from aro_startup_watchdog import report_startup_progress
 from utils import safe_json_loads
 from aro_state_common import (
     DEFERRED_INDEX_SQL, FTS_CJK_STALE_KEY, FTS_REBUILD_DEFERRAL_KEY, FTS_STALE_KEY, FTS_SQL,
@@ -32,7 +32,7 @@ from aro_state_search import _delete_meta, _meta_row
 from aro_state_errors import is_sqlite_lock_error
 
 # Pre-split logger identity so log filtering/capture is unchanged.
-logger = logging.getLogger("hermes_state")
+logger = logging.getLogger("aro_state")
 
 _FTS_HOLDER_ESCALATE_ATTEMPTS = 3
 _FTS_HOLDER_ESCALATE_SECONDS = 60.0

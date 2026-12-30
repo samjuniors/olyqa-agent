@@ -14,8 +14,8 @@ command afterward.
 
 from __future__ import annotations
 
-from hermes_cli import update_cmd
-from hermes_cli import main
+from aro_cli import update_cmd
+from aro_cli import main
 import pytest
 import subprocess
 import sys

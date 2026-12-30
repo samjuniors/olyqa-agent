@@ -21,7 +21,7 @@ def _dispatcher():
 
 
 def test_auto_decompose_tick_reads_launch_profile_secrets_under_multiplex(monkeypatch, tmp_path):
-    import hermes_cli
+    import aro_cli
 
     (tmp_path / ".env").write_text("ANTHROPIC_API_KEY=launch-profile-key\n", encoding="utf-8")
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
@@ -35,8 +35,7 @@ def test_auto_decompose_tick_reads_launch_profile_secrets_under_multiplex(monkey
 
     fake = SimpleNamespace(list_triage_ids=lambda: ["t1"], decompose_task=fake_decompose)
     monkeypatch.setitem(sys.modules, "aro_cli.kanban_decompose", fake)
-    monkeypatch.setitem(sys.modules, "hermes_cli.kanban_decompose", fake)
-    monkeypatch.setattr(hermes_cli, "kanban_decompose", fake, raising=False)
+    monkeypatch.setattr(aro_cli, "kanban_decompose", fake, raising=False)
 
     ss.set_multiplex_active(True)
     try:

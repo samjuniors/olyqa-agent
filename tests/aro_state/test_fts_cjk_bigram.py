@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_common import FTS_CJK_STALE_KEY
 
 REPO = Path(__file__).resolve().parent.parent.parent

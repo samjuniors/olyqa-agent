@@ -11,7 +11,7 @@ def __getattr__(name: str) -> str:
     """Old-updater compat: shipped updaters import ``__version__`` after the checkout swap.
 
     tests/compat/old_updater_surface.json freezes that import. In-tree code resolves
-    identity through hermes_cli.version_info.get_version_info(); this reads only the
+    identity through aro_cli.version_info.get_version_info(); this reads only the
     install stamp -- never git -- and keeps the pre-stamp placeholder when a checkout
     has no stamp.
 
@@ -72,5 +72,5 @@ def _ensure_utf8() -> bool:
 
 # Import repairs only this process's streams. Gateway, compute host, and test code import this
 # package as a library; rewriting their os.environ would leak into every child they spawn, so the
-# child-process UTF-8 hint is applied by the CLI entry point (hermes_cli.main.main) instead.
+# child-process UTF-8 hint is applied by the CLI entry point (aro_cli.main.main) instead.
 _stdio_repaired = _ensure_utf8()

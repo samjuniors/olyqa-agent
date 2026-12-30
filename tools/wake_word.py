@@ -754,7 +754,7 @@ class WakeWordDetector:
                 self.on_failure(self)
 
 
-# ── Process-wide singleton (mirrors hermes_cli.voice's continuous API) ──
+# ── Process-wide singleton (mirrors aro_cli.voice's continuous API) ──
 
 _detector: Optional[WakeWordDetector] = None
 _detector_owner: object | None = None
@@ -763,7 +763,7 @@ _detector_lock = threading.Lock()
 
 
 def _lock_path() -> Path:
-    from hermes_constants import get_default_hermes_root
+    from aro_constants import get_default_hermes_root
     return get_default_hermes_root() / "runtime" / "wake-word.lock"
 
 

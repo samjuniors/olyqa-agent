@@ -358,9 +358,9 @@ class ComputeHost:
         try:
             if profile_home:
                 self._ensure_profile_reader_lease(profile_home)
-                from hermes_constants import set_hermes_home_override
+                from aro_constants import set_hermes_home_override
                 from agent.secret_scope import build_profile_secret_scope, set_secret_scope
-                from hermes_cli.env_loader import hydrate_profile_secret_sources
+                from aro_cli.env_loader import hydrate_profile_secret_sources
                 from aro_state_registry import acquire
                 home_token = set_hermes_home_override(profile_home)
                 # External sources first (1Password / Bitwarden / secrets.command): this isolated
@@ -376,7 +376,7 @@ class ComputeHost:
                 session_db = acquire(Path(profile_home) / "state.db")
                 owns_db = True
             else:
-                from hermes_constants import get_process_hermes_home
+                from aro_constants import get_process_hermes_home
                 self._ensure_profile_reader_lease(get_process_hermes_home())
             agent = server._make_agent(
                 sid, key, session_id=key, model_override=frame.get("model_override"),
@@ -396,7 +396,7 @@ class ComputeHost:
                     release_or_close(session_db)
             if home_token is not None:
                 with contextlib.suppress(Exception):
-                    from hermes_constants import reset_hermes_home_override
+                    from aro_constants import reset_hermes_home_override
                     from agent.secret_scope import reset_secret_scope
                     reset_hermes_home_override(home_token)
                     reset_secret_scope(secret_token)

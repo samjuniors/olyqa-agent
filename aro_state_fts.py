@@ -14,8 +14,8 @@ from aro_state_common import (FTS_CJK_STALE_KEY, FTS_STALE_KEY, _FTS_CJK_TRIGGER
     routed_sessions_setting)
 from aro_state_errors import is_fts_scoped_corruption_error, is_sqlite_lock_error
 
-# caplog tests pin the "hermes_state" logger name.
-logger = logging.getLogger("hermes_state")
+# caplog tests pin the "aro_state" logger name.
+logger = logging.getLogger("aro_state")
 
 # ── CJK-bigram FTS index (replaces the trigram index when available) ────
 # Trigram needs >=3 chars per term, so 1-2 char CJK terms fell through to a LIKE

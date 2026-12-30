@@ -197,7 +197,7 @@ def _warn_windows_lock_timeout_once() -> None:
         if _windows_lock_timeout_warned:
             return
         _windows_lock_timeout_warned = True
-    logging.getLogger("hermes_logging").warning(
+    logging.getLogger("aro_logging").warning(
         "concurrent-log-handler timed out acquiring the cross-process log "
         "lock; this and later records were dropped (the Desktop slash-worker "
         "surface stays clean, but file logging is degraded)."
@@ -387,7 +387,7 @@ def setup_logging(
         # One-shot, and the file handlers above are already live, so this lands
         # in errors.log/agent.log — the fallback must never be invisible again.
         _fallback_warned = True
-        logging.getLogger("hermes_logging").warning(
+        logging.getLogger("aro_logging").warning(
             "concurrent-log-handler unavailable on this Windows install (%s); "
             "file logging fell back to stdlib rotation without rollover.",
             _WINDOWS_CLH_FALLBACK_REASON or "portalocker probe failed",
@@ -444,7 +444,7 @@ class _ManagedRotatingFileHandler(RotatingFileHandler):
     """
 
     def __init__(self, *args, **kwargs):
-        from hermes_cli.config import is_managed
+        from aro_cli.config import is_managed
         self._managed = is_managed()
         self._unavailable_reported = False
         # Set by _ProfileRoutingFileHandler: a vanished logs/ dir means the profile was deleted,
@@ -543,7 +543,7 @@ class _ManagedRotatingFileHandler(RotatingFileHandler):
             if not self._unavailable_reported:
                 self._unavailable_reported = True
                 _quietly(lambda: print(
-                    f"hermes_logging: {self.baseFilename} unavailable ({exc}); "
+                    f"aro_logging: {self.baseFilename} unavailable ({exc}); "
                     "file logging paused until it recovers", file=_safe_stderr()))
             if self.stream is not None:
                 _quietly(self.stream.close)
@@ -959,9 +959,9 @@ def _read_logging_config():
     try:
         # Prefer the shared effective-config cache (managed overlay included, so an administrator
         # can pin logging.*) so this reuses hermes_cli.main's early parse (one config.yaml parse
-        # per process); fall back to a direct parse for bare hermes_logging consumers.
+        # per process); fall back to a direct parse for bare aro_logging consumers.
         try:
-            from hermes_cli.config_effective import load_user_config_effective
+            from aro_cli.config_effective import load_user_config_effective
             cfg = load_user_config_effective(get_config_path())
         except Exception:
             from utils import fast_safe_load

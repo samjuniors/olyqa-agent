@@ -322,7 +322,7 @@ def test_gateway_reconcile_hot_add_and_unserve_order(tmp_path: Path, monkeypatch
         lambda home: events.append(f"evict_aux:leased={is_profile_lease_held(home)}") or 0,
     )
     monkeypatch.setattr(
-        "hermes_logging.release_profile_log_handlers",
+        "aro_logging.release_profile_log_handlers",
         lambda home: events.append(f"release_logs:leased={is_profile_lease_held(home)}"),
     )
 
@@ -382,7 +382,7 @@ def test_acp_entry_load_env_acquires_lease_before_dotenv(tmp_path: Path, monkeyp
 
     monkeypatch.setattr(acp_entry, "get_hermes_home", lambda: home)
     monkeypatch.setattr(
-        "hermes_cli.env_loader.load_hermes_dotenv",
+        "aro_cli.env_loader.load_hermes_dotenv",
         lambda *, hermes_home, project_env=None: (
             events.append(("load", is_profile_lease_held(hermes_home))) or [Path(hermes_home) / ".env"]
         ),

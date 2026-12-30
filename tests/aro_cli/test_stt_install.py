@@ -5,7 +5,7 @@ import pytest
 from fastapi import HTTPException
 
 import pm
-from hermes_cli.web_routers import audio
+from aro_cli.web_routers import audio
 from tools import transcription_tools as stt
 
 

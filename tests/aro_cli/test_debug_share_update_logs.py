@@ -58,7 +58,7 @@ class TestCaptureDefaultLogSnapshots:
     """The snapshot collector must include the update/hand-off pair."""
 
     def test_snapshots_include_update_and_handoff_keys(self, home_with_update_logs):
-        from hermes_cli.debug import _capture_default_log_snapshots
+        from aro_cli.debug import _capture_default_log_snapshots
 
         snaps = _capture_default_log_snapshots(100)
 
@@ -71,7 +71,7 @@ class TestCaptureDefaultLogSnapshots:
         self, home_without_update_logs
     ):
         """A fresh install has no update logs — capture degrades, not crashes."""
-        from hermes_cli.debug import _capture_default_log_snapshots
+        from aro_cli.debug import _capture_default_log_snapshots
 
         snaps = _capture_default_log_snapshots(100)
 
@@ -86,7 +86,7 @@ class TestCollectDebugReport:
     """The summary report (what users paste) shows the update tails."""
 
     def test_report_contains_update_and_handoff_sections(self, home_with_update_logs):
-        from hermes_cli.debug import collect_debug_report
+        from aro_cli.debug import collect_debug_report
 
         report = collect_debug_report(log_lines=50, dump_text="dump")
 
@@ -98,7 +98,7 @@ class TestCollectDebugReport:
     def test_report_omits_update_sections_when_logs_absent(
         self, home_without_update_logs
     ):
-        from hermes_cli.debug import collect_debug_report
+        from aro_cli.debug import collect_debug_report
 
         report = collect_debug_report(log_lines=50, dump_text="dump")
 
@@ -114,7 +114,7 @@ class TestCollectDebugReport:
         They must keep working (no KeyError) — degraded to the old
         five-section report rather than crashing.
         """
-        from hermes_cli.debug import LogSnapshot, collect_debug_report
+        from aro_cli.debug import LogSnapshot, collect_debug_report
 
         legacy_keys = ("agent", "errors", "gateway", "gui", "desktop")
         legacy = {k: LogSnapshot(path=None, tail_text="", full_text="") for k in legacy_keys}
@@ -131,7 +131,7 @@ class TestCollectShareBundle:
     """The upload bundle (paste.rs + --nous) carries the full update logs."""
 
     def test_bundle_includes_update_logs_when_present(self, home_with_update_logs):
-        from hermes_cli.debug import collect_share_bundle
+        from aro_cli.debug import collect_share_bundle
 
         bundle = collect_share_bundle(log_lines=50, redact=False)
 
@@ -144,7 +144,7 @@ class TestCollectShareBundle:
     def test_bundle_omits_update_keys_when_files_absent(
         self, home_without_update_logs
     ):
-        from hermes_cli.debug import collect_share_bundle
+        from aro_cli.debug import collect_share_bundle
 
         bundle = collect_share_bundle(log_lines=50, redact=False)
 
@@ -165,7 +165,7 @@ class TestFullLogUploadLabels:
         """
         import inspect
 
-        from hermes_cli import debug
+        from aro_cli import debug
 
         source = inspect.getsource(debug.build_debug_share)
         assert '"update.log"' in source
@@ -175,7 +175,7 @@ class TestFullLogUploadLabels:
         """run_debug_share --local prints bundle logs by the same contract."""
         import inspect
 
-        from hermes_cli import debug
+        from aro_cli import debug
 
         source = inspect.getsource(debug.run_debug_share)
         assert '"FULL update.log"' in source
@@ -186,21 +186,21 @@ class TestLogsRegistry:
     """LOG_FILES gains readable keys for files `hermes logs list` already shows."""
 
     def test_update_and_handoff_keys_resolve_real_filenames(self):
-        from hermes_cli.logs import LOG_FILES
+        from aro_cli.logs import LOG_FILES
 
         assert LOG_FILES.get("update") == "update.log"
         assert LOG_FILES.get("handoff") == "desktop-update-handoff.log"
 
     def test_tail_log_reads_update_log_from_hermes_home(self, home_with_update_logs):
         """End-to-end: `hermes logs update` resolves and prints the file."""
-        from hermes_cli import logs as logs_mod
+        from aro_cli import logs as logs_mod
 
         logs_mod.tail_log("update", num_lines=10)
 
     def test_tail_log_names_the_new_logs_when_unknown_requested(
         self, home_with_update_logs, capsys
     ):
-        from hermes_cli import logs as logs_mod
+        from aro_cli import logs as logs_mod
 
         with pytest.raises(SystemExit) as excinfo:
             logs_mod.tail_log("no-such-log")

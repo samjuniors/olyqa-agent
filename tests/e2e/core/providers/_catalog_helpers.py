@@ -28,7 +28,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 import pytest
-import hermes_yaml as yaml
+import aro_yaml as yaml
 
 from tests.e2e.core._pending_fixes import known_failure
 from tests.e2e.core._pm_dependencies import select_test_dependencies
@@ -157,7 +157,7 @@ _CATALOG: list[Row] | None = None
 
 _DISCOVER = """
 import json, providers
-from hermes_cli.providers import host_mandated_api_mode
+from aro_cli.providers import host_mandated_api_mode
 out = []
 for p in providers.list_providers():
     key = next((e for e in p.env_vars if not e.endswith("_BASE_URL")), None)

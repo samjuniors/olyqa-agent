@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hermes_cli import clipboard as clip
+from aro_cli import clipboard as clip
 
 
 def _completed(returncode=0):

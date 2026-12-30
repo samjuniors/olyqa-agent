@@ -2,9 +2,9 @@
 
 Header probes (application_id / zeroed-file detection), deleted-WAL-sidecar
 holder scans, quarantine of zeroed databases, ``collect_state_db_stats`` and
-holder-process classification.  Helpers that hermes_state itself imports and
-calls (``_connect_tracked_db`` & co) are looked up lazily from ``hermes_state`` at
-call time, so tests that monkeypatch ``hermes_state.<name>`` keep intercepting.
+holder-process classification.  Helpers that aro_state itself imports and
+calls (``_connect_tracked_db`` & co) are looked up lazily from ``aro_state`` at
+call time, so tests that monkeypatch ``aro_state.<name>`` keep intercepting.
 """
 
 from __future__ import annotations
@@ -29,8 +29,8 @@ from aro_state_common import (
     FTS_REBUILD_DEFERRAL_KEY, stat_db_file_identity as _stat_db_file_identity
 )
 
-# Log-record parity with the origin module (caplog tests pin "hermes_state").
-logger = logging.getLogger("hermes_state")
+# Log-record parity with the origin module (caplog tests pin "aro_state").
+logger = logging.getLogger("aro_state")
 
 
 def _prepare_connection_retirement():
@@ -607,12 +607,12 @@ def _connect_tracked_db(path, tracking_path=None, **kwargs):
     without hermes_cli); a real connection failure must propagate — a silent untracked retry
     would disable the guard for that connection."""
     try:
-        from hermes_cli.sqlite_safe_read import connect_tracked
+        from aro_cli.sqlite_safe_read import connect_tracked
     except ImportError:
-        logger.debug("hermes_cli.sqlite_safe_read unavailable; opening %s untracked "
+        logger.debug("aro_cli.sqlite_safe_read unavailable; opening %s untracked "
                      "(byte-probe guard inactive in this install)", path)
         return sqlite3.connect(str(path), **kwargs)
-    # Open through THIS module's sqlite3.connect so tests patching hermes_state.sqlite3.connect keep control.
+    # Open through THIS module's sqlite3.connect so tests patching aro_state.sqlite3.connect keep control.
     return connect_tracked(path, tracking_path=tracking_path, connect_fn=sqlite3.connect, **kwargs)
 
 
@@ -625,7 +625,7 @@ def _preopen_header(path: Path, probe_bytes: int, force: bool) -> Optional[bytes
         if not path.is_file():
             return None
         path.stat()
-        from hermes_cli.sqlite_safe_read import has_live_connection, read_header_bytes_preopen
+        from aro_cli.sqlite_safe_read import has_live_connection, read_header_bytes_preopen
         if not force and has_live_connection(path):
             return None
         return read_header_bytes_preopen(path, length=max(16, probe_bytes), force=force)
@@ -635,10 +635,10 @@ def _preopen_header(path: Path, probe_bytes: int, force: bool) -> Optional[bytes
 
 def is_zeroed_state_db(path: Path, *, probe_bytes: int = 100, force: bool = False) -> bool:
     """Detect the zeroed state.db signature (0-byte or NUL header).  Prefers
-    ``hermes_cli.backup.is_zeroed_sqlite_file``; this copy keeps SessionDB openable without the CLI
+    ``aro_cli.backup.is_zeroed_sqlite_file``; this copy keeps SessionDB openable without the CLI
     package in constrained embed paths."""
     with contextlib.suppress(Exception):
-        from hermes_cli.backup import is_zeroed_sqlite_file
+        from aro_cli.backup import is_zeroed_sqlite_file
         return is_zeroed_sqlite_file(path, probe_bytes=probe_bytes, force=force)
     head = _preopen_header(path, probe_bytes, force)
     # b"" (0-byte file) is zeroed; all() over an empty header is True.

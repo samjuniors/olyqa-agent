@@ -40,7 +40,7 @@ def _refusal(target: str, current: str, *, on_cross_vm_fs: bool) -> Optional[str
 
 
 def cmd_set_journal_mode(args) -> int:
-    from hermes_state import _default_db_path
+    from aro_state import _default_db_path
     from aro_state_holders import describe_holder_pid, foreign_state_db_holders
     from aro_state_wal import (_path_on_cross_vm_fs, _set_journal_mode_no_wait, is_sqlite_wal_reset_vulnerable,
                                   resolve_journal_mode)

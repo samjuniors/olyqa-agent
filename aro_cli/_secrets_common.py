@@ -1,6 +1,6 @@
 """Helpers shared by the Bitwarden and 1Password ``olyqa secrets`` CLIs.
 
-Import-light on purpose: ``hermes_cli.secrets_cli`` must stay free of the Bitwarden backend
+Import-light on purpose: ``aro_cli.secrets_cli`` must stay free of the Bitwarden backend
 (``cryptography``) at import time, so nothing here touches a secret-source backend.
 """
 

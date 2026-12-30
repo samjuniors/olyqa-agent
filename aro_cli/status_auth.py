@@ -1,5 +1,5 @@
 """Credential sections of `olyqa status`, run through ``status._SECTIONS`` with its shared context.
-Origin helpers (``_row``, ``_first_env_value``, ...) are resolved through the ``hermes_cli.status``
+Origin helpers (``_row``, ``_first_env_value``, ...) are resolved through the ``aro_cli.status``
 module object so tests that monkeypatch that module keep working."""
 
 from datetime import datetime, timezone
@@ -10,7 +10,7 @@ from aro_cli.nous_account import (
 from aro_cli.nous_subscription import get_nous_subscription_features
 from tools.tool_backend_helpers import managed_nous_tools_enabled
 from aro_cli import config
-from hermes_time import safe_strftime
+from aro_time import safe_strftime
 
 
 def _format_iso_timestamp(value) -> str:
@@ -202,4 +202,4 @@ def _render_apikey_providers(ctx):
         _status._row("LM Studio", ok, msg, 16, " ")
 
 
-import aro_cli.status as _status  # noqa: E402  (bottom: hermes_cli.status imports this module)
+import aro_cli.status as _status  # noqa: E402  (bottom: aro_cli.status imports this module)

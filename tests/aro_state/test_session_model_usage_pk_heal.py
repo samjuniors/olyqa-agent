@@ -20,7 +20,7 @@ import sqlite3
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_common import SCHEMA_VERSION
 
 LEGACY_SQL = """

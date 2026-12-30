@@ -1,4 +1,4 @@
-"""Session <-> workspace grouping key (hermes_state_sessions.workspace_key).
+"""Session <-> workspace grouping key (aro_state_sessions.workspace_key).
 
 The key is what `hermes sessions list --workspace` groups/filters on. It is a
 coarse workspace identity derived from fields already recorded on sessions
@@ -6,7 +6,7 @@ coarse workspace identity derived from fields already recorded on sessions
 NOT part of the key.
 """
 
-import aro_state_sessions as hermes_state_sessions
+import aro_state_sessions as aro_state_sessions
 from aro_state_sessions import workspace_key
 
 

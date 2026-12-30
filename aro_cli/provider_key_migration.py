@@ -175,7 +175,7 @@ def _prune_legacy_openai_pool_if_present(home: Path) -> None:
     if not (home / "auth.json").is_file():
         return
     from aro_cli.credential_lifecycle import _prune_env_pool_entries
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from aro_constants import reset_hermes_home_override, set_hermes_home_override
 
     token = set_hermes_home_override(home)
     try:

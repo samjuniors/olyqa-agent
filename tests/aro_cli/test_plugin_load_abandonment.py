@@ -13,7 +13,7 @@ import pytest
 @contextmanager
 def _profile(home):
     from agent.secret_scope import reset_secret_scope, set_secret_scope
-    from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+    from aro_constants import reset_hermes_home_override, set_hermes_home_override
 
     home_token = set_hermes_home_override(home)
     secret_token = set_secret_scope({}, profile_home=str(home))
@@ -28,7 +28,7 @@ PLUGIN = '''
 import asyncio
 import json
 import threading
-from hermes_constants import get_hermes_home
+from aro_constants import get_hermes_home
 from _aro_abandon_controls import state
 
 def register(ctx):
@@ -80,7 +80,7 @@ def register(ctx):
 @pytest.fixture
 def timed_out_plugin(tmp_path, monkeypatch):
     from agent.secret_scope import is_multiplex_active, set_multiplex_active
-    from hermes_cli import plugins
+    from aro_cli import plugins
 
     monkeypatch.setattr(plugins, 'get_bundled_plugins_dir', lambda: tmp_path / 'bundled')
     monkeypatch.setattr(plugins.PluginManager, '_scan_entry_points', lambda self: [])

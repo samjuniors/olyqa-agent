@@ -1,9 +1,9 @@
 """Shared runtime provider resolution for CLI, gateway, cron, and helpers: the resolution ORDER
 (:func:`resolve_runtime_provider`), api_mode / base_url helpers and the pool / OAuth / explicit paths.
-Custom-provider lookup lives in :mod:`hermes_cli.runtime_provider_custom`; Azure Foundry,
+Custom-provider lookup lives in :mod:`aro_cli.runtime_provider_custom`; Azure Foundry,
 OpenRouter/bare-custom, Bedrock and external-process builders in
-:mod:`hermes_cli.runtime_provider_backends` — both re-exported here so
-``hermes_cli.runtime_provider.<name>`` imports and test patches keep working."""
+:mod:`aro_cli.runtime_provider_backends` — both re-exported here so
+``aro_cli.runtime_provider.<name>`` imports and test patches keep working."""
 
 from __future__ import annotations
 
@@ -29,14 +29,14 @@ from aro_cli.auth import (  # resolve_external_process_provider_credentials is r
     has_usable_secret, is_actual_local_base_url, looks_like_openrouter_key, normalize_actual_base_url,
 )
 from aro_cli import config as _config_mod
-from aro_cli import models as _models  # attribute access keeps ``hermes_cli.models.<name>`` patches effective
-from hermes_constants import OPENROUTER_BASE_URL
+from aro_cli import models as _models  # attribute access keeps ``aro_cli.models.<name>`` patches effective
+from aro_constants import OPENROUTER_BASE_URL
 from aro_cli.providers import determine_api_mode, get_provider, is_actual_route, is_official_openai_host, nous_api_mode
 from utils import base_url_host_matches, base_url_hostname, base_url_path, env_int
 
 
 # Late-bound delegates, deliberately NOT module-level from-imports: this module is often imported
-# lazily, so its first import can happen while a test has ``hermes_cli.config.load_config`` patched
+# lazily, so its first import can happen while a test has ``aro_cli.config.load_config`` patched
 # — a from-import would bind the MagicMock permanently and poison every later caller.
 def load_config():
     return _config_mod.load_config()

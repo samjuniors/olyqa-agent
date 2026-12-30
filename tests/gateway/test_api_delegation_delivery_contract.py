@@ -7,7 +7,7 @@ import pytest
 from gateway.platforms.api_server import APIServerAdapter
 from gateway.session_context import clear_session_vars
 from gateway.wake import persist_delegation_delivery
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from tools.delegate_tool_dispatch import _resolve_async_wake_sid
 
 

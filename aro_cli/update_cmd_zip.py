@@ -1,6 +1,6 @@
 """ZIP-download fallback for ``olyqa update`` (Windows with broken git): two-phase stage/commit swap, dirty-tree guard.
 
-Split out of ``update_cmd.py``; every name is re-imported there so ``hermes_cli.update_cmd.<name>`` keeps
+Split out of ``update_cmd.py``; every name is re-imported there so ``aro_cli.update_cmd.<name>`` keeps
 resolving/monkeypatching. Origin helpers are imported lazily per function (no cycle; test patches stay effective).
 """
 

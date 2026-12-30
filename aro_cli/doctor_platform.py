@@ -1,5 +1,5 @@
 """Host-platform checks for olyqa doctor: interpreter, SQLite, certificates, macOS TCC, gateway supervision, command install.
-Split out of ``hermes_cli/doctor.py``, which re-exports every name so ``hermes_cli.doctor.<name>`` keeps resolving (and monkeypatching)."""
+Split out of ``hermes_cli/doctor.py``, which re-exports every name so ``aro_cli.doctor.<name>`` keeps resolving (and monkeypatching)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from aro_cli.doctor_report import (
     Finding, _fail_and_issue, _section, check_bool, check_fail, check_info, check_ok, check_warn, doctor_check,
     warn_on_error,
 )
-from hermes_constants import is_termux as _is_termux
+from aro_constants import is_termux as _is_termux
 
 
 def _python_repair_hint() -> str:
@@ -76,7 +76,7 @@ def _read_journal_mode(db_path: Path) -> tuple[str | None, str | None]:
 
     Opening through SQLite — even read-only — creates -wal/-shm sidecars, which a diagnostic must not do.
     ``read_header_bytes_preopen`` rather than a bare ``open()``: closing *any* descriptor cancels this
-    process's POSIX advisory locks (see ``hermes_cli.sqlite_safe_read``), and the dashboard console runs
+    process's POSIX advisory locks (see ``aro_cli.sqlite_safe_read``), and the dashboard console runs
     ``run_doctor`` in-process with live ``SessionDB`` connections — the helper refuses then (unreadable).
     """
     from aro_cli.sqlite_safe_read import has_live_connection, read_header_bytes_preopen

@@ -21,7 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from run_agent import AIAgent
 
 def _flush_agent(db, session_id):
@@ -196,7 +196,7 @@ def test_flush_adopts_exactly_once_no_retry_loop(tmp_path: Path, monkeypatch) ->
 # ---------------------------------------------------------------------------
 
 def test_compression_closed_error_classifies_as_compression_closed() -> None:
-    from hermes_state import classify_persistence_error
+    from aro_state import classify_persistence_error
     from aro_state_errors import CompressionSessionClosedError, PERSISTENCE_ERROR_CAUSES
 
     cause = classify_persistence_error(CompressionSessionClosedError("session-abc"))

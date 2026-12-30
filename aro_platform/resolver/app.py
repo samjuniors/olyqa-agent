@@ -16,8 +16,8 @@ from dataclasses import dataclass
 from typing import Literal
 from urllib.parse import urlsplit
 
-from hermes_platform.resolver.base import Effort, Inspection, Probe
-from hermes_platform.resolver.core import (
+from aro_platform.resolver.base import Effort, Inspection, Probe
+from aro_platform.resolver.core import (
     Candidate,
     CheckState,
     LookupContext,

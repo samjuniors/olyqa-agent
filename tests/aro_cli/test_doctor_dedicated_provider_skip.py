@@ -12,11 +12,11 @@ See: NousResearch/hermes-agent#22346
 """
 
 from __future__ import annotations
-from hermes_cli import doctor_connectivity
+from aro_cli import doctor_connectivity
 
 
 def test_build_apikey_providers_list_skips_dedicated_check_providers():
-    from hermes_cli import doctor
+    from aro_cli import doctor
 
     # Force a rebuild — the module caches the list on first call.
     doctor._APIKEY_PROVIDERS_CACHE = None

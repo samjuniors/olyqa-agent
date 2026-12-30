@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-from hermes_state import SessionDB
+from aro_state import SessionDB
 from aro_state_common import FTS_TRIGRAM_SQL
 
 # The trigram cron-exclusion rebuild is the v30 data migration: a store one version behind IT, not one

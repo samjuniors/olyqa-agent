@@ -2,7 +2,7 @@
 
 ``update_cmd._cmd_update_check`` (a frozen updater surface, see ``tests/compat``) orchestrates
 these. Facade helpers are read through ``_uc()`` at call time and origin helpers are imported
-per function, so test patches on ``hermes_cli.update_cmd`` and the origin modules stay effective.
+per function, so test patches on ``aro_cli.update_cmd`` and the origin modules stay effective.
 """
 
 from __future__ import annotations

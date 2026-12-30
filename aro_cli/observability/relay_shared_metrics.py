@@ -1254,7 +1254,7 @@ class _Runtime:
 
 
 def _raw_config() -> dict[str, Any]:
-    """Read-only config snapshot (lazy import: tests patch ``hermes_cli.config``).
+    """Read-only config snapshot (lazy import: tests patch ``aro_cli.config``).
 
     Collection consent is profile-owned: managed overlays cannot opt a profile in or out.
     The read-only path matters because this gate runs 2-3x per agent turn and the mutable
@@ -1324,7 +1324,7 @@ def _reconcile_send_consent_once() -> None:
     try:
         # Lazy: tests patch ``shared_metrics.SharedMetricsStore`` at its origin.
         from aro_cli.observability.shared_metrics import SharedMetricsStore
-        from hermes_constants import get_hermes_home
+        from aro_constants import get_hermes_home
 
         resolved = _resolved_send_config()
         # Probe WITHOUT constructing a store: the constructor creates the directory and

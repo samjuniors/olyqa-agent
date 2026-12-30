@@ -8,8 +8,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from hermes_cli.web_routers import _common, analytics
-from hermes_state import SessionDB
+from aro_cli.web_routers import _common, analytics
+from aro_state import SessionDB
 
 
 def _malformed_state_db(home: Path) -> Path:
@@ -29,9 +29,9 @@ def _malformed_state_db(home: Path) -> Path:
 
 def test_corrupt_store_polls_return_status_and_warn_once_per_interval(tmp_path, monkeypatch, caplog):
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
-    import hermes_state
+    import aro_state
     db_path = _malformed_state_db(tmp_path)
-    monkeypatch.setattr(hermes_state, "_default_db_path", lambda: db_path)
+    monkeypatch.setattr(aro_state, "_default_db_path", lambda: db_path)
     monkeypatch.setattr(_common, "_corrupt_store_warned_at", {})
     app = FastAPI()
     app.include_router(analytics.router)
@@ -44,7 +44,7 @@ def test_corrupt_store_polls_return_status_and_warn_once_per_interval(tmp_path, 
     for resp in (first, second, third):
         assert resp.status_code == 503
         assert resp.json()["detail"]["error"] == "state_db_corrupt"
-    # Only the dashboard's own warning counts: hermes_state logs an unrelated
+    # Only the dashboard's own warning counts: aro_state logs an unrelated
     # once-per-process SQLite-version advisory on some interpreters (CI's 3.50.4).
     warnings = [
         r for r in caplog.records
@@ -93,7 +93,7 @@ def test_corrupt_store_as_status_maps_replaced_store_errors_to_503_without_fix_n
 
     # Sibling route: GET /api/sessions and the session-id resolver used to let the same
     # RuntimeError family fall through to a generic 500.
-    from hermes_cli.web_routers import sessions
+    from aro_cli.web_routers import sessions
 
     class _RetiredDb:
         db_path = str(tmp_path / "state.db")

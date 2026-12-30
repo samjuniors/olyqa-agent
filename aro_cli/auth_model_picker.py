@@ -1,7 +1,7 @@
 """Interactive model picker used after OAuth login.
 
 Re-exported from ``hermes_cli/auth.py`` (patch targets unchanged); origin helpers are imported
-lazily per function so ``hermes_cli.auth.<helper>`` patches still intercept and no cycle forms.
+lazily per function so ``aro_cli.auth.<helper>`` patches still intercept and no cycle forms.
 """
 
 from __future__ import annotations

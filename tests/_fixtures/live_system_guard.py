@@ -349,7 +349,7 @@ def _live_system_guard(request, monkeypatch):
                 "hermes gateway runtime that outlives the test (it is "
                 "detached), restarts the developer's live gateway, and "
                 "holds the webhook port. Patch the spawn seam where "
-                "production reads it (hermes_cli.web_server_gateway."
+                "production reads it (aro_cli.web_server_gateway."
                 "_spawn_hermes_action), or mark with "
                 "@pytest.mark.spawns_gateway_lookalike a test that spawns "
                 "and reaps its own stub child."

@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.gateway as gateway
-from hermes_cli import dashboard_procs
+import aro_cli.gateway as gateway
+from aro_cli import dashboard_procs
 
 # Named ``hermes`` so ``python <dir>/hermes gateway run`` satisfies the canonical gateway matcher.
 _GATEWAY_STUB = """

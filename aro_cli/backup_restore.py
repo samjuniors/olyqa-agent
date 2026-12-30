@@ -1,9 +1,9 @@
 """SQLite-safe restore and archive-member publish plumbing for backups.
 
-Owns the restore side of ``hermes_cli.backup``: the page-copy SQLite restore
+Owns the restore side of ``aro_cli.backup``: the page-copy SQLite restore
 (``_safe_restore_db`` plus the foreign-holder scan) and the zip-member publish
 helpers used by ``olyqa import`` and ``/snapshot restore``.  Backup
-*creation* (``run_backup``, full-zip writing) stays in ``hermes_cli.backup``,
+*creation* (``run_backup``, full-zip writing) stays in ``aro_cli.backup``,
 which composes these helpers.
 """
 

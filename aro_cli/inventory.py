@@ -410,7 +410,7 @@ def _apply_custom_aliases(rows: list[dict]) -> None:
 
     GUI pickers compare the two to decide which row is active; exact equality never matches for custom
     providers (#87035). Exposing ``aliases`` — every current and legacy spelling from
-    :func:`hermes_cli.providers.custom_provider_aliases` — lets the frontend do a membership check instead.
+    :func:`aro_cli.providers.custom_provider_aliases` — lets the frontend do a membership check instead.
     """
     from aro_cli.providers import custom_provider_aliases
 
@@ -743,7 +743,7 @@ def _prewarm_pricing_async(
 ) -> Optional[Thread]:
     """Warm picker pricing caches without delaying the current payload (one worker per
     profile + endpoint scope; a live worker is reused)."""
-    from hermes_constants import hermes_home_key
+    from aro_constants import hermes_home_key
     from aro_cli.models_pricing import pricing_cache_scope
 
     slugs = {

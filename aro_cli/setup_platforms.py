@@ -1,6 +1,6 @@
 """Messaging-platform setup wizards (Telegram, BlueBubbles, webhooks) and the ``olyqa setup
 gateway`` flow. setup.py re-exports the public names, and tests monkeypatch prompt/print/env
-helpers on hermes_cli.setup, so those are imported lazily per function."""
+helpers on aro_cli.setup, so those are imported lazily per function."""
 
 import contextlib
 import logging
@@ -244,7 +244,7 @@ def _setup_webhooks():
     save_env_value("WEBHOOK_ENABLED", "true")
     print()
     print_success("Webhooks enabled! Next steps:")
-    from hermes_constants import display_hermes_home as _dhh
+    from aro_constants import display_hermes_home as _dhh
     _info(f"   1. Define webhook routes in {_dhh()}/config.yaml",
           "   2. Point your service (GitHub, GitLab, etc.) at:",
           "      http://your-server:8644/webhooks/<route-name>", None,

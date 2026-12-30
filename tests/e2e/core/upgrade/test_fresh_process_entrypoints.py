@@ -106,18 +106,18 @@ _PRELOAD = (
 )
 
 # Import sites the pre-hand-off updater (v2026.9.14 update_cmd_fleet/_maint) reaches AFTER
-# its purge in the pre-pull interpreter: the restart phase (``hermes_cli.gateway`` and what
+# its purge in the pre-pull interpreter: the restart phase (``aro_cli.gateway`` and what
 # it pulls), the maintenance/summary steps, and the atexit browser cleanup that re-imports
-# ``tools.browser_tool`` -> ``hermes_cli.config`` (#112522). Entry points that only ever start
+# ``tools.browser_tool`` -> ``aro_cli.config`` (#112522). Entry points that only ever start
 # in a NEW process (gateway.run, tui_gateway.entry, cron.scheduler) are covered by the
 # fresh-interpreter smoke instead.
 _POST_PURGE_IMPORTS = (
-    "hermes_cli.config", "hermes_cli.managed_scope", "hermes_cli.gateway", "gateway.status",
-    "hermes_cli.gateway_migrate", "hermes_cli.profiles", "hermes_cli.backup", "hermes_cli.model_catalog",
-    "hermes_cli.plugin_compat", "agent.curator", "tools.skills_sync", "tools.browser_tool",
+    "aro_cli.config", "aro_cli.managed_scope", "aro_cli.gateway", "gateway.status",
+    "aro_cli.gateway_migrate", "aro_cli.profiles", "aro_cli.backup", "aro_cli.model_catalog",
+    "aro_cli.plugin_compat", "agent.curator", "tools.skills_sync", "tools.browser_tool",
 )
 # What the pre-hand-off ``hermes update`` process had imported before the pull.
-_OLD_UPDATER_GRAPH = ("hermes_cli.main", "hermes_cli.update_cmd", "hermes_cli.config", "hermes_cli.gateway")
+_OLD_UPDATER_GRAPH = ("hermes_cli.main", "aro_cli.update_cmd", "aro_cli.config", "aro_cli.gateway")
 
 _READY_RE = re.compile(r"^HERMES_(?:BACKEND|DASHBOARD)_READY port=(\d+)", re.M)  # electron/backend-ready.ts
 
@@ -188,7 +188,7 @@ def _shipped_modules() -> tuple[list[dict], set[str]]:
     ``__main__`` modules (executed, never imported). Files a parallel test drops at the repo
     root (``_test_*``) and untracked scratch files are not part of a release checkout.
     Directory plugins whose path is not a Python identifier (``plugins/model-providers/nous``)
-    are imported the way ``hermes_cli.plugins_loader`` imports them.
+    are imported the way ``aro_cli.plugins_loader`` imports them.
     """
     tracked = _tracked()
     roots = [n for n in _root_py_modules()
@@ -467,7 +467,7 @@ def test_relaunch_shim_is_excluded_only_while_it_exits_on_import():
                and isinstance(node.value.func, ast.Name) and node.value.func.id == "stop_for_relaunch"
                for node in top_level)
     entries, _ = _shipped_modules()
-    assert "hermes_cli.psutil_android" not in {entry["id"] for entry in entries}
+    assert "aro_cli.psutil_android" not in {entry["id"] for entry in entries}
 
 def test_optional_import_table_only_names_optional_or_platform_deps():
     """The tolerance table cannot launder a missing CORE dependency into a skip."""
@@ -564,7 +564,7 @@ def _copy_tree(src: Path, dst: Path, names: list[str]) -> None:
 
 def test_pre_handoff_updater_stale_graph_imports_post_update_modules(tmp_path):
     """#114616 / #112522 shape: v2026.9.14's updater purges package prefixes only, keeps root
-    modules (``utils``, ``hermes_constants``) cached, then imports new restart-phase code.
+    modules (``utils``, ``aro_constants``) cached, then imports new restart-phase code.
     Retire this leg together with ``aro_cli/stale_modules.py``."""
     _sandbox_or_skip()
     found = _pre_handoff_tag()
@@ -744,7 +744,7 @@ def test_entrypoint_in_a_fresh_process(case, tmp_path):
     assert not shim_log.exists() or not shim_log.read_text(encoding="utf-8").strip(), (
         f"{case} called a service manager: {shim_log.read_text(encoding='utf-8')}")
     if entry.prints_version:
-        from hermes_cli.version_info import get_version_info
+        from aro_cli.version_info import get_version_info
         info = get_version_info()
         # Names the commit, except exactly on a release tag, where it is the bare version.
         assert info.commit and info.derived_version in cp.stdout, describe(cp)

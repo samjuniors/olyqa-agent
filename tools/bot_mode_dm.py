@@ -60,7 +60,7 @@ _LOCAL_TARGET_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
 
 
 def _default_home() -> str:
-    from hermes_constants import get_process_hermes_home
+    from aro_constants import get_process_hermes_home
     return str(get_process_hermes_home())
 
 

@@ -13,9 +13,9 @@ import urllib.request
 
 import pytest
 
-from hermes_cli import main as cli_main, update_cmd, update_receipt
-from hermes_cli.update_inventory import UpdatePlan
-from hermes_cli.update_cmd import _sync_with_upstream_if_needed
+from aro_cli import main as cli_main, update_cmd, update_receipt
+from aro_cli.update_inventory import UpdatePlan
+from aro_cli.update_cmd import _sync_with_upstream_if_needed
 
 
 def git(root, *args):
@@ -71,7 +71,7 @@ def update_tree(tmp_path, monkeypatch):
         plans.append(plan)
         return plan
 
-    monkeypatch.setattr('hermes_cli.update_inventory.collect_runtime_inventory', inventory)
+    monkeypatch.setattr('aro_cli.update_inventory.collect_runtime_inventory', inventory)
     monkeypatch.setattr(cli_main, '_sync_with_upstream_if_needed',
                         lambda *_a, **_k: pytest.fail('stable update reached upstream branch sync'))
 
@@ -194,8 +194,8 @@ def test_stable_git_uses_remote_identity_without_moving_local_tags(update_tree, 
     """A stable update is pinned to the channel's exact commit: no tag lookup on
     origin, the stale local ``v1.1.0`` never moves, and an explicit --branch
     bypasses the channel."""
-    from hermes_cli import source_releases
-    from hermes_cli.release_channels import ChannelResolution
+    from aro_cli import source_releases
+    from aro_cli.release_channels import ChannelResolution
 
     t = update_tree
     # The stable channel is an R2 record whose published build pins t.wanted
@@ -268,8 +268,8 @@ def test_stable_git_uses_remote_identity_without_moving_local_tags(update_tree, 
 @pytest.mark.platforms('windows')
 @pytest.mark.parametrize('transport', ['gitless', 'no-git', 'git-error', 'dirty'])
 def test_stable_zip_consumes_the_same_commit_through_the_real_swap(update_tree, monkeypatch, tmp_path, transport):
-    from hermes_cli import source_releases
-    from hermes_cli.release_channels import ChannelResolution
+    from aro_cli import source_releases
+    from aro_cli.release_channels import ChannelResolution
 
     t = update_tree
     monkeypatch.setattr(cli_main, '_pause_windows_gateways_for_update',

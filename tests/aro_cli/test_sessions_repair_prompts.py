@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import pytest
 
 from agent.prompt_builder import SKILL_SAFETY_HEADING
-from hermes_cli import sessions_cmd
-from hermes_cli.sessions_cmd import _cmd_repair_prompts
-from hermes_state import SessionDB
+from aro_cli import sessions_cmd
+from aro_cli.sessions_cmd import _cmd_repair_prompts
+from aro_state import SessionDB
 
 HEALTHY = (
     "You are Hermes.\n"

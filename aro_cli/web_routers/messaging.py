@@ -1,6 +1,6 @@
 """Messaging dashboard routes: WhatsApp/Telegram onboarding and per-platform enable/config/test.
 
-Extracted from ``hermes_cli.web_server``; helpers/state that tests monkeypatch on
+Extracted from ``aro_cli.web_server``; helpers/state that tests monkeypatch on
 ``web_server`` stay there and are resolved late at call time (cycle-safe).
 """
 
@@ -26,7 +26,7 @@ from gateway.status import (
     resolve_gateway_liveness, retained_gateway_state)
 from aro_cli._subprocess_compat import windows_hide_flags
 from aro_cli.config import OPTIONAL_ENV_VARS, get_env_path
-from hermes_constants import get_process_hermes_home
+from aro_constants import get_process_hermes_home
 from aro_cli.web_deps import LateState, late
 from aro_cli.web_server_gateway import _restart_gateway_after
 from aro_cli.web_server_messaging import (
@@ -379,7 +379,7 @@ def _ensure_whatsapp_bridge_dependencies(bridge_dir: Path) -> None:
     if (bridge_dir / "node_modules").exists():
         return
 
-    from hermes_constants import find_node_executable, with_hermes_node_path
+    from aro_constants import find_node_executable, with_hermes_node_path
     from utils import env_int
     import pm
 
@@ -412,7 +412,7 @@ def _ensure_whatsapp_bridge_dependencies(bridge_dir: Path) -> None:
 
 def _spawn_whatsapp_pairing_process(session_path: Path, mode: str) -> subprocess.Popen:
     from gateway.platforms.whatsapp_common import resolve_whatsapp_bridge_dir
-    from hermes_constants import find_node_executable, with_hermes_node_path
+    from aro_constants import find_node_executable, with_hermes_node_path
 
     bridge_dir = resolve_whatsapp_bridge_dir()
     bridge_script = bridge_dir / "bridge.js"

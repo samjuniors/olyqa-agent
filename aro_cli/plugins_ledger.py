@@ -1,5 +1,5 @@
 """Registration ownership ledger and unload: every plugin registration is recorded with its inverse so force
-reload / targeted unload unwind registries in reverse order. Mixed into :class:`hermes_cli.plugins.PluginManager`.
+reload / targeted unload unwind registries in reverse order. Mixed into :class:`aro_cli.plugins.PluginManager`.
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from hermes_cli import main, main_desktop
+from aro_cli import main, main_desktop
 from tests.aro_cli.test_source_build import source_checkout, source_products, _events  # noqa: F401
 
 

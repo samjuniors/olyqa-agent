@@ -1,7 +1,7 @@
 """OLYQA update pipeline: dispatchers (``_cmd_update_impl``/``_cmd_update_check``) + git plumbing.
 
 Each concern lives in ``update_cmd_<concern>.py`` and is re-imported here so
-``hermes_cli.update_cmd.<name>`` keeps resolving (and stays monkeypatchable). Imports are one-way:
+``aro_cli.update_cmd.<name>`` keeps resolving (and stays monkeypatchable). Imports are one-way:
 main -> update_cmd -> update_cmd_*; ``_m()`` resolves ``hermes_cli.main`` at call time.
 """
 
@@ -153,7 +153,7 @@ def _m():
 
     Lets callers keep patching ``hermes_cli.main.<helper>`` (the historical
     test surface) and have those patches reach this code path, and defers the
-    import so ``hermes_cli.main`` -> ``hermes_cli.update_cmd`` stays one-way
+    import so ``aro_cli.main`` -> ``aro_cli.update_cmd`` stays one-way
     at import time.
     """
     from aro_cli import main
@@ -388,7 +388,7 @@ def _gateway_prompt(prompt_text: str, default: str = "", timeout: float = 300.0)
     """
     import json as _json
     import uuid as _uuid
-    from hermes_constants import get_hermes_home
+    from aro_constants import get_hermes_home
 
     home = get_hermes_home()
     prompt_path = home / ".update_prompt.json"

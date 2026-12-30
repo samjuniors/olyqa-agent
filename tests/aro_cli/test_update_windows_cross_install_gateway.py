@@ -13,12 +13,12 @@ from pathlib import Path
 
 import pytest
 
-import hermes_cli.main_install_repair as main_install_repair
-from hermes_cli import gateway as gateway_mod
-from hermes_cli import gateway_windows
-from hermes_cli import main as cli_main
-from hermes_cli import update_cmd
-from hermes_cli import update_cmd_windows
+import aro_cli.main_install_repair as main_install_repair
+from aro_cli import gateway as gateway_mod
+from aro_cli import gateway_windows
+from aro_cli import main as cli_main
+from aro_cli import update_cmd
+from aro_cli import update_cmd_windows
 
 
 @pytest.fixture

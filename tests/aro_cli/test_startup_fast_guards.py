@@ -1,10 +1,10 @@
-"""Guards for hermes_cli._startup_fast — the pre-import version fast path.
+"""Guards for aro_cli._startup_fast — the pre-import version fast path.
 
 Two invariants, each of which has been broken before:
 
 1. IMPORT WEIGHT: _startup_fast must stay stdlib-only. The whole point of
    the module is to run before main.py's heavy import wall; one careless
-   ``from hermes_cli.config import ...`` silently makes `hermes --version`
+   ``from aro_cli.config import ...`` silently makes `hermes --version`
    slow again for everyone (the regression would be invisible — everything
    still works, just 40x slower).
 
@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 # Modules that must NEVER be imported by the fast path. Each one either
 # pulls yaml/argparse/logging config or is itself a god-module.
 _FORBIDDEN_MODULES = (
-    "hermes_cli.config",
+    "aro_cli.config",
     "hermes_cli.main",
     "yaml",
     "argparse",
@@ -74,7 +74,7 @@ def test_startup_fast_import_weight():
     """Importing _startup_fast must not drag in any heavy module."""
     probe = (
         "import sys, json\n"
-        "import hermes_cli._startup_fast\n"
+        "import aro_cli._startup_fast\n"
         "print(json.dumps(sorted(sys.modules.keys())))\n"
     )
     result = subprocess.run(
@@ -88,7 +88,7 @@ def test_startup_fast_import_weight():
     loaded = set(json.loads(result.stdout))
     offenders = [m for m in _FORBIDDEN_MODULES if m in loaded]
     assert not offenders, (
-        f"hermes_cli._startup_fast imported heavy modules: {offenders} — "
+        f"aro_cli._startup_fast imported heavy modules: {offenders} — "
         "the fast path must stay stdlib-only (see module docstring)."
     )
 
@@ -152,7 +152,7 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
     assert not (cwd / "~").exists(), sorted(p.name for p in cwd.iterdir())
 
     # Raw-reader observable: the ~30 ``os.environ["HERMES_HOME"]`` readers in hermes_cli/ never
-    # call the resolver, so the entry-point hunk in main.py (not hermes_constants) must have
+    # call the resolver, so the entry-point hunk in main.py (not aro_constants) must have
     # rewritten the env var by the time the module import finishes.
     probe = subprocess.run(
         [sys.executable, "-c", "import hermes_cli.main, os; print(os.environ['HERMES_HOME'])"],
@@ -163,7 +163,7 @@ def test_literal_tilde_hermes_home_expands_before_any_reader(tmp_path):
 
 
 def test_normalize_hermes_home_env_rewrites_tilde_and_leaves_absolute_alone(tmp_path, monkeypatch):
-    from hermes_cli import _startup_fast
+    from aro_cli import _startup_fast
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
@@ -219,7 +219,7 @@ def test_fast_version_parity(tmp_path):
 
 @pytest.mark.parametrize("argv", [["update"], ["pm", "doctor"], ["gateway", "status"]])
 def test_termux_chat_shortcut_leaves_subcommands_to_dispatch(monkeypatch, argv):
-    from hermes_cli import main
+    from aro_cli import main
 
     monkeypatch.setenv("PREFIX", "/data/data/com.termux/files/usr")
     monkeypatch.delenv("HERMES_TERMUX_DISABLE_FAST_CLI", raising=False)

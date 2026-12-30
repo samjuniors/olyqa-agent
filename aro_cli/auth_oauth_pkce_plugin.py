@@ -16,7 +16,7 @@ listener on the literal ``127.0.0.1`` (explicit port, ``0`` = OS-assigned), pers
 
 Lives in ``hermes_cli`` because everything it drives (loopback helpers, the auth store lock, the pool)
 does; every core import is deferred into the callables so a plugin may import this module while
-provider discovery is still running inside ``hermes_cli.auth``'s own import.
+provider discovery is still running inside ``aro_cli.auth``'s own import.
 """
 
 from __future__ import annotations

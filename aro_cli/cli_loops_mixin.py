@@ -136,7 +136,7 @@ class CLILoopsMixin:
 
     def _cmd_title(self, cmd_original: str):
         from cli import _cprint
-        from hermes_state import format_session_db_unavailable
+        from aro_state import format_session_db_unavailable
         parts = cmd_original.split(maxsplit=1)
         if len(parts) == 1:
             # No argument: show current title and session ID.
@@ -163,7 +163,7 @@ class CLILoopsMixin:
         # long) prints that one reason and stops — never a second, contradictory
         # "empty after cleanup" error (SC-05).
         try:
-            from hermes_state import SessionDB
+            from aro_state import SessionDB
             new_title = SessionDB.sanitize_title(raw_title)
         except ValueError as e:
             _cprint(f"  {e}")
@@ -273,7 +273,7 @@ class CLILoopsMixin:
             self._reload_skills()
 
     def _cmd_plugins(self, cmd_original: str):
-        from hermes_constants import display_hermes_home
+        from aro_constants import display_hermes_home
         try:
             # Discover from disk (bundled + user) like `olyqa plugins list`, so
             # installed-but-not-enabled plugins show up; the plugin manager only knows
