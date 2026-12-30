@@ -1167,7 +1167,7 @@ def model_supports_fast_mode(model_id: Optional[str]) -> bool:
 
 
 def _is_anthropic_fast_model(model_id: Optional[str]) -> bool:
-    """Accepts the Anthropic Fast Mode ``speed`` param (Opus 4.8 / Opus 5 / Opus 5.5 only) —
+    """Accepts the Anthropic Fast Mode ``speed`` param (Opus 4.8 / 5 / 5.5, Fable 5.2, Mythos 5.2 only) —
     deliberately NOT a general "fast model" check. The list lives in ``agent.model_metadata``."""
     from agent.model_metadata import is_anthropic_fast_mode_model
 

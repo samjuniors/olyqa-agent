@@ -179,6 +179,9 @@ class TestAnthropicFastMode(unittest.TestCase):
         assert model_supports_fast_mode("anthropic/claude-opus-5.5") is True
         # Dated snapshot ids resolve to their family
         assert model_supports_fast_mode("claude-opus-4-8-20260601") is True
+        # Fable 5.2 / Mythos 5.2 are listed on the Claude API; Fable 5 (unversioned) is not.
+        assert model_supports_fast_mode("claude-fable-5-2") is True
+        assert model_supports_fast_mode("anthropic/claude-mythos-5.2") is True
 
     def test_anthropic_unsupported_models_excluded(self):
         """The speed=fast parameter is gated to Opus 4.8 / Opus 5 / Opus 5.5.
@@ -265,6 +268,7 @@ class TestAnthropicFastModeAdapter(unittest.TestCase):
 
         assert _speed("claude-opus-5-5") == "fast"
         assert _speed("claude-opus-5") == "fast"
+        assert _speed("claude-fable-5-2") == "fast"
         # An Opus the docs don't list answers ``speed`` with an error: never send it.
         assert _speed("claude-opus-5-6") is None
 
