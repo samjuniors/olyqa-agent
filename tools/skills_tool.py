@@ -508,6 +508,10 @@ def _locate_skill(name: str, local_category_name: Optional[str], project_dirs: l
         return _fail(
             "Skills directory does not exist yet. It will be created on first install."), None, None
     candidates = _collect_skill_candidates(name, local_category_name, all_dirs)
+    if not candidates:
+        from agent.skill_utils import RENAMED_SKILLS
+        if new_name := RENAMED_SKILLS.get(name.rsplit("/", 1)[-1]):
+            return _locate_skill(new_name, None, project_dirs, all_dirs)
     if len(candidates) > 1 and project_dirs:
         # A project skill intentionally overrides a same-named local/external skill;
         # ambiguity WITHIN the project tier (two different skills) still refuses.

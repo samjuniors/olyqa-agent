@@ -77,9 +77,9 @@ Two mechanisms narrow broad event streams (e.g. Todoist/GitHub fire on every upd
 - **Route scripts** (`--script` on subscribe, or `script:` on a config route): a script under `~/.olyqa/scripts/` receives the payload as JSON on stdin. JSON stdout replaces the payload before prompt templating; empty stdout, `[SILENT]`, or a nonzero exit ignores the webhook. `.sh`/`.bash` run with bash, everything else with Python. Scripts cannot live outside `~/.olyqa/scripts/` (path traversal is blocked).
 
 ```bash
-olyqa webhook subscribe todoist-hermes \
+olyqa webhook subscribe todoist-olyqa \
   --prompt "Task changed: {payload.content}" \
-  --script "todoist-hermes-label.py" \
+  --script "todoist-olyqa-label.py" \
   --deliver telegram --deliver-chat-id "12345"
 ```
 

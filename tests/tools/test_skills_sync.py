@@ -390,6 +390,38 @@ class TestRenamedBundledSkillRecovery:
         assert "moved-skill" not in result["copied"]
         assert "moved-skill" not in result.get("relocated", [])
 
+    def test_new_name_replaces_an_unedited_copy_and_respects_the_users_changes(self, tmp_path):
+        """A bundled skill whose NAME changed: unedited moves, deleted stays deleted, edited is kept."""
+        old_name, new_name = "hermes-agent-skill-authoring", "olyqa-agent-skill-authoring"
+        for case in ("unedited", "deleted", "edited", "pruned"):
+            root = tmp_path / case
+            bundled, skills_dir = root / "bundled", root / "user_skills"
+            old = self._skill(skills_dir, f"cat/{old_name}", name=old_name)
+            (skills_dir / ".bundled_manifest").write_text(f"{old_name}:{_dir_hash(old)}\n")
+            if case == "edited":
+                (old / "SKILL.md").write_text(f"---\nname: {old_name}\n---\n# MY EDITS\n")
+            elif case != "unedited":
+                shutil.rmtree(old)
+            if case == "pruned":
+                (skills_dir / ".curator_suppressed").write_text(f"{old_name}\n")
+            self._skill(bundled, f"cat/{new_name}", body="# New\n", name=new_name)
+            new = skills_dir / "cat" / new_name
+
+            with self._patches(bundled, skills_dir, skills_dir / ".bundled_manifest"), patch(
+                    "tools.skills_sync._read_suppressed_names",
+                    return_value={old_name} if case == "pruned" else set()):
+                sync_skills(quiet=True)
+                sync_skills(quiet=True)  # a second run changes nothing
+                manifest = _read_manifest()
+
+            assert new.exists() == (case in ("unedited", "edited")), case
+            assert old.exists() == (case == "edited"), case
+            if case == "edited":
+                assert "MY EDITS" in (old / "SKILL.md").read_text()
+            if case == "unedited":
+                assert "# New" in (new / "SKILL.md").read_text()
+                assert set(manifest) == {new_name}
+
 
 class TestSyncSkills:
     def _setup_bundled(self, tmp_path):

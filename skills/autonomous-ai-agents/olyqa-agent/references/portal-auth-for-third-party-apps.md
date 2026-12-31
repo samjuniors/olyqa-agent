@@ -43,7 +43,7 @@ extends to other apps on the same machine.
 
 What OLYQA has that *feels* like OAuth — `olyqa login --provider nous`
 opening a browser, user signs in, token lands in `~/.olyqa/auth.json` — is a
-**Hermes-specific browser flow**. Under the hood it produces a credential
+**OLYQA-specific browser flow**. Under the hood it produces a credential
 OLYQA uses as a bearer. It is not a public OAuth provider that Karakeep et al.
 can implement a client for, because it isn't an OAuth provider at all from the
 outside.

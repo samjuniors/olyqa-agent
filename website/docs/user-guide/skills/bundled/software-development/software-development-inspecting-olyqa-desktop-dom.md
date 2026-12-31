@@ -1,15 +1,33 @@
 ---
-name: inspecting-hermes-desktop-dom
-description: "Read the live OLYQA desktop DOM/CSS over CDP."
-version: 1.0.0
-author: OLYQA
-license: MIT
-platforms: [linux, macos, windows]
-metadata:
-  hermes:
-    tags: [desktop, electron, cdp, dom, ui-verification, self-inspection]
-    related_skills: [node-inspect-debugger, systematic-debugging, dogfood]
+title: "Inspecting Olyqa Desktop Dom — Read the live OLYQA desktop DOM/CSS over CDP"
+sidebar_label: "Inspecting Olyqa Desktop Dom"
+description: "Read the live OLYQA desktop DOM/CSS over CDP"
 ---
+
+{/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
+
+# Inspecting Olyqa Desktop Dom
+
+Read the live OLYQA desktop DOM/CSS over CDP.
+
+## Skill metadata
+
+| | |
+|---|---|
+| Source | Bundled (installed by default) |
+| Path | `skills/software-development/inspecting-olyqa-desktop-dom` |
+| Version | `1.0.1` |
+| Author | OLYQA |
+| License | MIT |
+| Platforms | linux, macos, windows |
+| Tags | `desktop`, `electron`, `cdp`, `dom`, `ui-verification`, `self-inspection` |
+| Related skills | [`node-inspect-debugger`](../../bundled/software-development/software-development-node-inspect-debugger.md), [`systematic-debugging`](../../bundled/software-development/software-development-systematic-debugging.md), [`dogfood`](../../bundled/software-development/software-development-dogfood.md) |
+
+## Reference: full SKILL.md
+
+:::info
+The following is the complete skill definition that OLYQA loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+:::
 
 # Inspecting the live OLYQA desktop DOM
 
@@ -38,8 +56,8 @@ CDP; hand aesthetics to the user.
 - Checking a design token's computed value on a real node
 - Reading renderer console errors the user mentions but can't copy out
 
-**Don't use for:** perf profiling or heap work (`node-inspect-debugger`,
-`debugging-hermes-desktop`), or anything where the real question is "does this
+**Don't use for:** perf profiling or heap work (`node-inspect-debugger`),
+or anything where the real question is "does this
 look right".
 
 ## The port
@@ -122,10 +140,10 @@ When there is no port, or you must not disturb the user's window:
 
 ```bash
 cd apps/desktop
-HERMES_HOME=$HOME/.aro/cache/scratch/cdp-probe-home \
+HERMES_HOME=$HOME/.olyqa/cache/scratch/cdp-probe-home \
 HERMES_DESKTOP_DEV_SERVER=http://127.0.0.1:5174 \
 HERMES_DESKTOP_CDP_PORT=9333 \
-  npx electron . --user-data-dir=$HOME/.aro/cache/scratch/cdp-probe-userdata
+  npx electron . --user-data-dir=$HOME/.olyqa/cache/scratch/cdp-probe-userdata
 ```
 
 The separate `--user-data-dir` dodges Electron's single-instance lock, so it

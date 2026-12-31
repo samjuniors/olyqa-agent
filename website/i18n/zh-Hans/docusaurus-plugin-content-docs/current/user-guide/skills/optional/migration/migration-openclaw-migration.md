@@ -21,7 +21,7 @@ description: "将用户的 OpenClaw 自定义配置迁移到 OLYQA"
 | 许可证 | MIT |
 | 平台 | linux, macos, windows |
 | 标签 | `Migration`, `OpenClaw`, `OLYQA`, `Memory`, `Persona`, `Import` |
-| 相关 skill | [`hermes-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent) |
+| 相关 skill | [`olyqa-agent`](/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-olyqa-agent) |
 
 ## 参考：完整 SKILL.md
 

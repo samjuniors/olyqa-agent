@@ -150,7 +150,7 @@ def _print_macos_fda_tip() -> None:
 
 def _blank_slate_minimal_toolsets(config: dict):
     """Write the minimal toolset state for a Blank Slate install: only ``file``, ``terminal``,
-    ``vision`` (``read_file`` can't read images) and ``skills`` (the seeded ``hermes-agent`` skill
+    ``vision`` (``read_file`` can't read images) and ``skills`` (the seeded ``olyqa-agent`` skill
     needs ``skill_view``) stay on. Two layers enforce it: ``platform_toolsets["cli"]`` (explicit,
     so defaults aren't re-expanded) and ``agent.disabled_toolsets`` (hard-suppression applied last
     in ``_get_platform_tools``, overriding the recovery that would re-add e.g. ``kanban``)."""
@@ -219,7 +219,7 @@ def _run_blank_slate_setup(config: dict, hermes_home, is_existing: bool):
           "Forced on: Provider & Model, File Operations, Terminal, Vision, Skills.",
           "Everything else (web, browser, code exec, memory,",
           "delegation, cron, plugins, MCP, …) starts disabled. The",
-          "essential `hermes-agent` skill is always kept so the agent",
+          "essential `olyqa-agent` skill is always kept so the agent",
           "can help you drive and configure OLYQA itself.", None)
 
     # Step 1: Provider & Model (REQUIRED — the agent cannot run without it)
@@ -272,7 +272,7 @@ def _blank_slate_walkthrough(config: dict, hermes_home):
         print_success(f"Seeded {copied} bundled skills.")
 
     def _opted_out(_result) -> None:
-        _info("No skills seeded (except the essential `hermes-agent`",
+        _info("No skills seeded (except the essential `olyqa-agent`",
               "skill). A .no-bundled-skills marker keeps future",
               "`olyqa update` runs from re-injecting them. Opt back in any",
               "time with `olyqa skills opt-in --sync`.")

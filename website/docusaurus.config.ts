@@ -62,6 +62,19 @@ const config: Config = {
             to: '/developer-guide/plugins',
           },
           {
+            // Built-in skills renamed for OLYQA (Dec 2026)
+            from: '/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent',
+            to: '/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-olyqa-agent',
+          },
+          {
+            from: '/user-guide/skills/bundled/software-development/software-development-hermes-agent-skill-authoring',
+            to: '/user-guide/skills/bundled/software-development/software-development-olyqa-agent-skill-authoring',
+          },
+          {
+            from: '/user-guide/skills/bundled/software-development/software-development-inspecting-hermes-desktop-dom',
+            to: '/user-guide/skills/bundled/software-development/software-development-inspecting-olyqa-desktop-dom',
+          },
+          {
             // Users guess these short paths from abbreviated links and hit
             // raw 404s (consumer-onboarding audit finding #1, Aug 2026).
             from: '/quickstart',

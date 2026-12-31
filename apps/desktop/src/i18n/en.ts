@@ -1592,7 +1592,7 @@ export const en: Translations = {
       cloudAgentProvisioning: 'Provisioning…',
       cloudStatusLabel: status => `Status: ${status}`,
       remoteUrlTitle: 'Remote URL',
-      remoteUrlDesc: 'Base URL for the remote dashboard backend. Path prefixes are supported, for example /aro.',
+      remoteUrlDesc: 'Base URL for the remote dashboard backend. Path prefixes are supported, for example /olyqa.',
       probing: 'Checking how this gateway authenticates…',
       probeError:
         "OLYQA can't reach that address. Check the URL and that the other computer is running OLYQA — sign-in options appear once it answers.",
@@ -3049,7 +3049,7 @@ export const en: Translations = {
       },
       MATRIX_HOMESERVER: { label: 'Homeserver URL', placeholder: 'https://matrix.org' },
       MATRIX_ACCESS_TOKEN: { label: 'Access token' },
-      MATRIX_USER_ID: { label: 'Bot user ID', placeholder: '@aro:example.org' },
+      MATRIX_USER_ID: { label: 'Bot user ID', placeholder: '@olyqa:example.org' },
       MATRIX_ALLOWED_USERS: {
         label: 'Allowed Matrix user IDs',
         help: 'Recommended. Comma-separated user IDs in @user:server format.'
@@ -3190,7 +3190,7 @@ export const en: Translations = {
       title: (profile: string) => `Connect ${profile} to a remote host`,
       description: 'Sessions in this profile will run on the remote OLYQA you point it at, instead of this computer.',
       urlLabel: 'Remote address',
-      urlPlaceholder: 'https://aro.example.com',
+      urlPlaceholder: 'https://olyqa.example.com',
       urlInvalid: 'Enter a full address starting with http:// or https://',
       tokenLabel: 'Access token',
       tokenPlaceholder: 'Paste the remote session token',

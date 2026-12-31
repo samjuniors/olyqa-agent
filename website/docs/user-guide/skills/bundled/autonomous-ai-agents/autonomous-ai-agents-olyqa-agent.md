@@ -1,12 +1,12 @@
 ---
-title: "Hermes Agent — Use, configure, theme, extend, and orchestrate OLYQA"
-sidebar_label: "Hermes Agent"
+title: "Olyqa Agent — Use, configure, theme, extend, and orchestrate OLYQA"
+sidebar_label: "Olyqa Agent"
 description: "Use, configure, theme, extend, and orchestrate OLYQA"
 ---
 
 {/* This page is auto-generated from the skill's SKILL.md by website/scripts/generate-skill-docs.py. Edit the source SKILL.md, not this page. */}
 
-# Hermes Agent
+# Olyqa Agent
 
 Use, configure, theme, extend, and orchestrate OLYQA.
 
@@ -15,12 +15,12 @@ Use, configure, theme, extend, and orchestrate OLYQA.
 | | |
 |---|---|
 | Source | Bundled (installed by default) |
-| Path | `skills/autonomous-ai-agents/hermes-agent` |
-| Version | `3.2.0` |
+| Path | `skills/autonomous-ai-agents/olyqa-agent` |
+| Version | `3.2.1` |
 | Author | OLYQA + Teknium |
 | License | MIT |
 | Platforms | linux, macos, windows |
-| Tags | `hermes`, `setup`, `configuration`, `multi-agent`, `spawning`, `cli`, `gateway`, `bots`, `bot-mode`, `features`, `themes`, `skins`, `desktop-plugins`, `tui-widgets`, `petdex`, `development` |
+| Tags | `olyqa`, `setup`, `configuration`, `multi-agent`, `spawning`, `cli`, `gateway`, `bots`, `bot-mode`, `features`, `themes`, `skins`, `desktop-plugins`, `tui-widgets`, `petdex`, `development` |
 | Related skills | [`claude-code`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code.md), [`codex`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-codex.md), [`opencode`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-opencode.md) |
 
 ## Reference: full SKILL.md
@@ -31,7 +31,7 @@ The following is the complete skill definition that OLYQA loads when this skill 
 
 # OLYQA
 
-OLYQA is an open-source AI agent framework by Nous Research that runs in your terminal, a native desktop app, messaging platforms, and IDEs. It's in the same category as Claude Code (Anthropic), Codex (OpenAI), and OpenClaw — autonomous coding and task-execution agents that use tool calling to interact with your system. OLYQA works with any LLM provider (OpenRouter, Anthropic, OpenAI, Google, DeepSeek, xAI, local models, and 20+ others) and runs on Linux, macOS, Windows, and WSL.
+OLYQA is an open-source AI agent framework that runs in your terminal, a native desktop app, messaging platforms, and IDEs. It's in the same category as Claude Code (Anthropic), Codex (OpenAI), and OpenClaw — autonomous coding and task-execution agents that use tool calling to interact with your system. OLYQA works with any LLM provider (OpenRouter, Anthropic, OpenAI, Google, DeepSeek, xAI, local models, and 20+ others) and runs on Linux, macOS, Windows, and WSL.
 
 What makes OLYQA different:
 
@@ -54,7 +54,7 @@ This skill is a concise operating guide, not the complete source of truth for ev
 Good verification targets, cheapest first:
 
 - **Every shipped feature, one line each: https://hermes-agent.nousresearch.com/docs/llms.txt.** Start here for any "can OLYQA do X?" or "how do I do X?" — it indexes the entire documentation set with a link to the page that answers. It is generated from the docs tree on every build, so it is never behind the product. Fetch it with `web_extract`, or `curl -s https://hermes-agent.nousresearch.com/docs/llms.txt` when web tools are off. The whole documentation set in one file is at `/docs/llms-full.txt`.
-- CLI commands: `olyqa --help`, `olyqa <command> --help`, and `hermes_cli/main.py`
+- CLI commands: `olyqa --help`, `olyqa <command> --help`, and `aro_cli/main.py`
 - Source tree: https://github.com/samjuniors/OLYQA
 
 Never answer "OLYQA can't do that" from memory. OLYQA ships far more than this skill body describes, and the index exists so a negative answer is always checkable.
@@ -162,7 +162,7 @@ OLYQA uses prompt_toolkit, which requires a real terminal. Use tmux for interact
 
 ```
 # Start
-terminal(command="tmux new-session -d -s agent1 -x 120 -y 40 'hermes'", timeout=10)
+terminal(command="tmux new-session -d -s agent1 -x 120 -y 40 'olyqa'", timeout=10)
 
 # Wait for startup, then send a message
 terminal(command="sleep 8 && tmux send-keys -t agent1 'Build a FastAPI auth service' Enter", timeout=15)

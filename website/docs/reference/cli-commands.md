@@ -1119,7 +1119,7 @@ olyqa debug share --local      # Print report to terminal (no upload)
 olyqa backup [options]
 ```
 
-Create a zip archive of your OLYQA configuration, skills, sessions, and data. The backup excludes the hermes-agent codebase itself, and it does not nest earlier backup artifacts (`backups/`, `state-snapshots/`) — each of those already contains its own copy of `state.db`.
+Create a zip archive of your OLYQA configuration, skills, sessions, and data. The backup excludes the OLYQA code itself, and it does not nest earlier backup artifacts (`backups/`, `state-snapshots/`) — each of those already contains its own copy of `state.db`.
 
 | Option | Description |
 |--------|-------------|

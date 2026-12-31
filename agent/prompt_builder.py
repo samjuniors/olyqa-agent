@@ -170,14 +170,14 @@ DEFAULT_AGENT_IDENTITY = (
 )
 
 HERMES_AGENT_HELP_GUIDANCE = (
-    # Injected only when skill_view exists AND the hermes-agent skill is installed (system_prompt.py slot
-    # resolution). OLYQA is built on Hermes Agent, so that skill's commands apply with `olyqa` for `hermes`.
+    # Injected only when skill_view exists AND the olyqa-agent skill is installed (system_prompt.py slot
+    # resolution). The documentation that skill links to is written for Hermes Agent, hence the last sentence.
     "You run on OLYQA, which is built on Hermes Agent (by Nous Research). When the user needs help with OLYQA "
     "itself — configuring, setting up, using, extending, or troubleshooting it — or when you need to understand "
-    "your own features, tools, or capabilities, the `hermes-agent` skill has the actual commands and proven "
-    "workflows — load it with skill_view(name='hermes-agent') before configuring, modifying, or troubleshooting "
-    "OLYQA so you don't guess or invent workarounds. OLYQA's command is `olyqa` wherever that skill says `hermes`, "
-    "and its data folder is ~/.olyqa."
+    "your own features, tools, or capabilities, the `olyqa-agent` skill has the actual commands and proven "
+    "workflows — load it with skill_view(name='olyqa-agent') before configuring, modifying, or troubleshooting "
+    "OLYQA so you don't guess or invent workarounds. OLYQA's command is `olyqa` wherever its linked "
+    "documentation says `hermes`, and its data folder is ~/.olyqa."
 )
 
 # Variant for sessions without the skills toolset (e.g. Blank Slate): naming skill_view() there would dangle.

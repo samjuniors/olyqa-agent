@@ -360,6 +360,15 @@ class TestSkillView:
         assert by_name["success"] is True
         assert "Step 1" in by_name["content"]
 
+    def test_old_name_of_a_renamed_builtin_still_loads_it(self, tmp_path):
+        """Saved references (cron jobs, auto_load) keep the old name; an own skill by that name wins."""
+        with patch("tools.skills_tool.SKILLS_DIR", tmp_path):
+            _make_skill(tmp_path, "olyqa-agent", category="cat")
+            assert json.loads(skill_view("hermes-agent"))["name"] == "olyqa-agent"
+            assert json.loads(skill_view("cat/hermes-agent"))["name"] == "olyqa-agent"
+            _make_skill(tmp_path, "hermes-agent", category="cat")
+            assert json.loads(skill_view("hermes-agent"))["name"] == "hermes-agent"
+
     def test_registered_view_tracks_use_with_task_and_session(self, tmp_path):
         from tools.skills_tool import _skill_view_with_bump
 

@@ -7,6 +7,8 @@ This file records notable, user-facing changes to OLYQA.
 - New installs keep the engine in a folder named `olyqa-agent` inside the OLYQA home. An install you already have stays in its `hermes-agent` folder and keeps updating, backing up and uninstalling as before.
 - The app and the Python package now include OLYQA's LICENSE and NOTICE files. The About page no longer repeats the credit line; it stays in those files and the README.
 - Fixed the About page showing the old version after **Update now** replaced the app, until the engine update that follows it was done.
+- Three built-in skills have new names: `olyqa-agent`, `olyqa-agent-skill-authoring` and `inspecting-olyqa-desktop-dom`. A copy you edited is kept under its old name, one you deleted or turned off stays that way, and scheduled tasks that use an old name keep working. Their guides now give the right folders and commands.
+- Desktop: cleared the last old names shown on empty panes, in the code font preview and in the archive skill message.
 - Fixed an update whose download was cut off leaving files missing from the engine folder. OLYQA now puts them back, and the next update starts clean.
 
 ## [1.0.4] — 2026-12-30

@@ -683,6 +683,28 @@ def _migrate_to_49(results: Dict[str, Any], quiet: bool) -> None:
             print("  ✓ Cleared TERMINAL_VERCEL_RUNTIME from .env (was the old default; the image is used instead)")
 
 
+def _migrate_to_50(results: Dict[str, Any], quiet: bool) -> None:
+    # 49 → 50: three bundled skills changed name, so one the user turned off must stay off under its new
+    # name. The old name stays listed too: an edited copy keeps it, and is still the user's to turn on.
+    from agent.skill_utils import RENAMED_SKILLS, parse_config_string_list
+    config = read_raw_config()
+    skills = config.get("skills")
+    if not isinstance(skills, dict):
+        return
+    per_platform = skills.get("platform_disabled")
+    per_platform = per_platform if isinstance(per_platform, dict) else {}
+    changed = False
+    for holder, key in [(skills, "disabled"), *((per_platform, platform) for platform in per_platform)]:
+        names = parse_config_string_list(holder.get(key))
+        added = [new for old, new in RENAMED_SKILLS.items() if old in names and new not in names]
+        if added:
+            holder[key] = [*names, *added]
+            changed = True
+    if changed:
+        _commit(config, results, quiet, "skills.disabled: renamed built-in skills stay off",
+                "  ✓ Built-in skills you turned off stay off under their new names")
+
+
 MIGRATIONS: Tuple[Tuple[int, Callable[[Dict[str, Any], bool], None]], ...] = (
     (12, _migrate_to_12),
     (13, _migrate_to_13),
@@ -814,6 +836,8 @@ MIGRATIONS: Tuple[Tuple[int, Callable[[Dict[str, Any], bool], None]], ...] = (
     (48, _migrate_to_48),
     # 48 → 49: the seeded Vercel runtime pin is dropped so fresh sandboxes use the managed image (see _migrate_to_49).
     (49, _migrate_to_49),
+    # 49 → 50: a turned-off built-in skill that was renamed stays off (see _migrate_to_50).
+    (50, _migrate_to_50),
 )
 
 #: Steps triggered by a legacy key or identifier (a renamed or retired key, a removed plugin or
@@ -825,7 +849,7 @@ MIGRATIONS: Tuple[Tuple[int, Callable[[Dict[str, Any], bool], None]], ...] = (
 #: out: it clears OPENAI_MODEL from .env, a generic name Hermes never reads but the user's tools may.
 #: v41 is left out too: it rewrites profile SOUL.md on a heading match, an artifact whose
 #: provenance the config stamp says nothing about.
-LEGACY_KEY_STEPS = frozenset({12, 14, 16, 17, 29, 33, 38, 39, 42, 43, 46})
+LEGACY_KEY_STEPS = frozenset({12, 14, 16, 17, 29, 33, 38, 39, 42, 43, 46, 50})
 
 
 def run_migrations(

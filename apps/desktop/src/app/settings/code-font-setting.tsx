@@ -59,7 +59,7 @@ export function CodeFontSetting() {
             <span className="mr-2 text-aro-xs text-(--ui-text-tertiary)">
               {copy.codeFontPreview}
             </span>
-            <span>const aro = {"{ consistent: true, font: 'JetBrains Mono' }"};</span>
+            <span>const olyqa = {"{ consistent: true, font: 'JetBrains Mono' }"};</span>
           </div>
         </div>
       }

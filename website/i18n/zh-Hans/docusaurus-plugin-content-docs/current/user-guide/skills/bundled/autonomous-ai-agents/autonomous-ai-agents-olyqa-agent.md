@@ -15,7 +15,7 @@ Use, configure, theme, extend, and orchestrate OLYQA.
 | | |
 |---|---|
 | Source | Bundled (installed by default) |
-| Path | `skills/autonomous-ai-agents/hermes-agent` |
+| Path | `skills/autonomous-ai-agents/olyqa-agent` |
 | Version | `3.2.0` |
 | Author | OLYQA + Teknium |
 | License | MIT |

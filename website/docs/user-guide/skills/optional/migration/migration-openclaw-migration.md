@@ -21,7 +21,7 @@ Import an OpenClaw setup (memories, skills) into OLYQA.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Migration`, `OpenClaw`, `OLYQA`, `Memory`, `Persona`, `Import` |
-| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
+| Related skills | [`olyqa-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-olyqa-agent.md) |
 
 ## Reference: full SKILL.md
 

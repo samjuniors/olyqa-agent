@@ -290,9 +290,17 @@ def _home_relative(p: Path) -> Path:
     return p if p.is_absolute() else get_hermes_home() / p
 
 
-# Never disableable: `hermes-agent` is the agent's own operating manual and the
+# Never disableable: `olyqa-agent` is the agent's own operating manual and the
 # system prompt points at it unconditionally.
-ESSENTIAL_SKILLS: frozenset = frozenset({"hermes-agent"})
+ESSENTIAL_SKILLS: frozenset = frozenset({"olyqa-agent"})
+
+# Bundled skills that changed name. Sync moves an unedited copy to the new name, and a saved reference
+# (cron job, auto_load, bundle, channel binding) to the old name still loads the skill.
+RENAMED_SKILLS: Dict[str, str] = {
+    "hermes-agent": "olyqa-agent",
+    "hermes-agent-skill-authoring": "olyqa-agent-skill-authoring",
+    "inspecting-hermes-desktop-dom": "inspecting-olyqa-desktop-dom",
+}
 
 
 def get_disabled_skill_names(platform: str | None = None) -> Set[str]:

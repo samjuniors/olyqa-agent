@@ -18,7 +18,7 @@ def build_backup_parser(subparsers, *, cmd_backup: Callable) -> None:
     backup_parser = subparsers.add_parser(
         "backup", help="Back up OLYQA home directory to a zip file",
         description="Create a zip archive of your entire OLYQA configuration, "
-        "skills, sessions, and data (excludes the hermes-agent codebase). "
+        "skills, sessions, and data (excludes OLYQA's own code). "
         "Use --quick for a fast snapshot of just critical state files.")
     backup_parser.add_argument(
         "-o",

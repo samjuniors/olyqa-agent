@@ -64,7 +64,7 @@ export const zhHantCapabilities = {
     edit: '編輯',
     archive: '封存',
     skillArchivedTitle: '技能已封存',
-    skillArchivedMessage: '可透過 hermes curator restore 還原。',
+    skillArchivedMessage: '可透過 olyqa curator restore 還原。',
   },
 
   starmap: {

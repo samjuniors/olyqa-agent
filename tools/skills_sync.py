@@ -24,7 +24,7 @@ for _stream in (sys.stdout, sys.stderr):
         with suppress(ValueError, TypeError):
             _stream.reconfigure(encoding="utf-8", errors="replace")
 from aro_constants import get_bundled_skills_dir, get_hermes_home, get_optional_skills_dir
-from agent.skill_utils import ESSENTIAL_SKILLS, is_excluded_skill_path
+from agent.skill_utils import ESSENTIAL_SKILLS, RENAMED_SKILLS, is_excluded_skill_path
 from tools.skill_usage import _read_skill_name
 from tools.skills_sync_optional import (
     _backfill_optional_provenance, _ignore_runtime_cache, _is_runtime_cache, _read_hub_install_paths,
@@ -222,10 +222,11 @@ def _copy_dir(src: Path, dest: Path) -> None:
     shutil.copytree(src, dest, ignore=_ignore_runtime_cache)
 
 
-def _recover_renamed_skill(st: "_SyncState", skill_name: str, dest: Path) -> Optional[str]:
+def _recover_renamed_skill(st: "_SyncState", skill_name: str, dest: Path, new_name: str = "") -> Optional[str]:
     """Move a bundled skill's stale copy to its new canonical path after an upstream RENAME /
     RECATEGORIZATION (else it is misread as user-deleted and stranded forever). Only a copy
-    byte-identical to the origin hash — proof *we* placed it — moves. Returns rel source path."""
+    byte-identical to the origin hash — proof *we* placed it — moves. Returns rel source path.
+    *new_name* is set when the skill's own name changed too (``RENAMED_SKILLS``)."""
     origin_hash = st.manifest.get(skill_name, "")
     if not origin_hash:
         return None
@@ -245,6 +246,8 @@ def _recover_renamed_skill(st: "_SyncState", skill_name: str, dest: Path) -> Opt
             continue
         if not _matches_origin_hash(candidate, origin_hash):  # moving a customized copy would edit user work
             st.say(
+                f"  ⚠ {skill_name}: this skill is now called {new_name}. Your modified copy at {rel} was "
+                f"kept and will not receive updates." if new_name else
                 f"  ⚠ {skill_name}: upstream moved this skill to {_rel_skills_posix(dest)}, but your "
                 f"modified copy at {rel} was kept — it will not receive updates. "
                 f"Run `olyqa skills reset {skill_name} --restore` to move to the new location.")
@@ -258,6 +261,18 @@ def _recover_renamed_skill(st: "_SyncState", skill_name: str, dest: Path) -> Opt
         st.say(f"  → {skill_name} (moved {rel} → {_rel_skills_posix(dest)})")
         return rel
     return None
+
+
+def _carry_over_new_name(st: "_SyncState", old: str, new: str, dest: Path) -> None:
+    """One-time step for a bundled skill whose NAME changed: an unedited copy moves to the new name, a
+    deleted one stays deleted, and an edited or hub-owned one is left alone beside the new skill."""
+    if new in st.manifest or old not in st.manifest or dest.exists():
+        return
+    if _recover_renamed_skill(st, old, dest, new_name=new):
+        st.relocated.append(new)
+    elif not st.manifest[old] or st.active_index.get(old):
+        return
+    st.manifest[new] = st.manifest.pop(old)
 
 
 @dataclass
@@ -396,7 +411,7 @@ def _seed_category_descriptions(bundled_dir: Path, only_dirs: Optional[Set[Path]
 def sync_skills(quiet: bool = False) -> dict:
     """Sync bundled skills into ~/.hermes/skills/ using the manifest; returns the per-category
     result dict. Opted-out profiles seed ONLY ESSENTIAL_SKILLS (the system prompt always
-    points at ``hermes-agent``)."""
+    points at ``olyqa-agent``)."""
     essential_only = (_hermes_home() / NO_BUNDLED_SKILLS_MARKER).exists()
     if essential_only and not quiet:
         print("  (profile opted out of bundled skills via .no-bundled-skills — seeding essential skills only)")
@@ -409,6 +424,8 @@ def sync_skills(quiet: bool = False) -> dict:
     if essential_only:
         bundled_skills = [(name, src) for name, src in bundled_skills if name in ESSENTIAL_SKILLS]
     suppressed = _read_suppressed_names()
+    suppressed |= {RENAMED_SKILLS[name] for name in suppressed if name in RENAMED_SKILLS}
+    old_names = {new: old for old, new in RENAMED_SKILLS.items()}
     external_index = _build_external_skill_index()
     st = _SyncState(manifest=_read_manifest(), quiet=quiet)
 
@@ -421,6 +438,8 @@ def sync_skills(quiet: bool = False) -> dict:
         bundled_hash = _dir_hash(skill_src)
         # Recoveries run BEFORE classification so a missing dest isn't misread as user-deleted.
         _recover_orphan_backup(dest)
+        if skill_name in old_names:
+            _carry_over_new_name(st, old_names[skill_name], skill_name, dest)
         if not dest.exists() and skill_name in st.manifest and _recover_renamed_skill(st, skill_name, dest):
             st.relocated.append(skill_name)
         if skill_name in external_index:
