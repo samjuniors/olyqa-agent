@@ -20,7 +20,7 @@ set -u
 # hygiene can't break the locked sync the way it used to before pm owned it.
 export UV_NO_CONFIG=1
 
-REPO_URL="${HERMES_REPO_URL:-https://github.com/samjuniors/OLYQA.git}"
+REPO_URL="${HERMES_REPO_URL:-https://github.com/samjuniors/olyqa-agent.git}"
 BRANCH="main"
 INSTALL_COMMIT=""
 INSTALL_DIR="${HERMES_INSTALL_DIR:-}"
@@ -337,7 +337,7 @@ check_platform() {
     # install the phone cannot run (no Android wheels in the lock). The
     # signed APT package is the only supported shape there.
     if [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux/files/usr*) true ;; *) false ;; esac; then
-        fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/getting-started/termux.md)"
+        fail "Termux is installed from its APT repository, not install.sh: pkg install hermes-agent (setup: https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/getting-started/termux.md)"
     fi
     case "$(uname -s 2>/dev/null)" in
         Linux*) : ;;
@@ -458,6 +458,11 @@ stage_repository() {
         # An explicit HERMES_REPO_URL names the source for reruns too, not
         # just the first clone.
         if [ -n "${HERMES_REPO_URL:-}" ]; then
+            git -C "$INSTALL_DIR" remote set-url origin "$REPO_URL" || fail "cannot point origin at $REPO_URL"
+        elif git -C "$INSTALL_DIR" remote get-url origin 2>/dev/null \
+            | grep -qiE '^https://github\.com/samjuniors/(olyqa|aro)(\.git)?/?$'; then
+            # The project moved to a new repository on 31 December 2026; the old
+            # address no longer answers.
             git -C "$INSTALL_DIR" remote set-url origin "$REPO_URL" || fail "cannot point origin at $REPO_URL"
         fi
         # Explicit refspec: a tag-pinned --single-branch checkout from an older

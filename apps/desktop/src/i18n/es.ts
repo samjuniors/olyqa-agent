@@ -1981,7 +1981,7 @@ export const esOverrides = {
       sshErrHostKey:
         'La clave del host CAMBIÓ desde la última conexión. Confirma que sea un cambio esperado, ejecuta ssh-keygen -R <host> y vuelve a conectar.',
       sshErrNotInstalled:
-        'OLYQA no está instalado en el host remoto. Instálalo allí (curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash) o indica la ruta de OLYQA.',
+        'OLYQA no está instalado en el host remoto. Instálalo allí (curl -fsSL https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.sh | bash) o indica la ruta de OLYQA.',
       sshErrPlatform:
         'Plataforma remota no compatible. El modo SSH de OLYQA Desktop admite hosts remotos Linux, macOS y Windows.',
       sshErrTimeout: 'La conexión SSH agotó el tiempo de espera. Es posible que el host no responda o esté en reposo.',

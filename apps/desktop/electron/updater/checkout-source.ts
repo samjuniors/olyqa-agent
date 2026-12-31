@@ -4,6 +4,8 @@ import path from 'node:path'
 import { promisify } from 'node:util'
 
 import { buildDesktopBackendEnv } from '../backend-env'
+import { ARO_RUNTIME_REPOSITORY } from '../bootstrap-runner'
+import { execGit } from '../no-console-git'
 import { resolveInstallationLauncher } from '../updater-process'
 import { hiddenWindowsChildOptions } from '../windows-child-options'
 
@@ -36,6 +38,24 @@ export function sourceUpdateEnvironment(updateRoot: string, hermesHome: string):
   delete env.HERMES_RUNTIME_DIR
 
   return env
+}
+
+const FORMER_ORIGIN = /^https:\/\/github\.com\/samjuniors\/(?:olyqa|aro)(?:\.git)?\/?$/i
+
+/**
+ * The project moved to a new repository on 31 December 2026 and the old address no longer answers.
+ * An engine installed before that can't learn the new one from its own update, so the app sets it.
+ */
+export async function followMovedRepository(git: string, root: string): Promise<boolean> {
+  const origin = await execGit(git, ['-C', root, 'config', '--get', 'remote.origin.url'])
+
+  if (!FORMER_ORIGIN.test(origin.stdout.trim())) {
+    return false
+  }
+
+  const moved = `https://github.com/${ARO_RUNTIME_REPOSITORY}.git`
+
+  return (await execGit(git, ['-C', root, 'remote', 'set-url', 'origin', moved])).code === 0
 }
 
 /** Python owns config identity and publication checks; this bridge only transports them. */

@@ -32,13 +32,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/samjuniors/OLYQA.git"
+    "url": "git+https://github.com/samjuniors/olyqa-agent.git"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/samjuniors/OLYQA/issues"
+    "url": "https://github.com/samjuniors/olyqa-agent/issues"
   },
-  "homepage": "https://github.com/samjuniors/OLYQA#readme",
+  "homepage": "https://github.com/samjuniors/olyqa-agent#readme",
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "eslint-plugin-perfectionist": "5.10.0",

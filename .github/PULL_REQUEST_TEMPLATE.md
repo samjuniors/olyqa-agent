@@ -23,4 +23,4 @@ Describe failure modes, potential data migration, and how to revert safely.
 
 Link CI runs, screenshots, and test artifacts. Do not share credentials.
 
-For security vulnerabilities use [private advisories](https://github.com/samjuniors/OLYQA/security/advisories/new), not a public pull request.
+For security vulnerabilities use [private advisories](https://github.com/samjuniors/olyqa-agent/security/advisories/new), not a public pull request.

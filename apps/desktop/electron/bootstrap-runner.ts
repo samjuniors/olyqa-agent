@@ -228,7 +228,7 @@ function cachedScriptPath(hermesHome, cacheKey) {
 
 // OLYQA's public repository. The first-run installer is fetched from here and clones from here
 // (HERMES_REPO_URL below), so a packaged OLYQA never installs upstream Hermes.
-const ARO_RUNTIME_REPOSITORY = 'samjuniors/OLYQA'
+const ARO_RUNTIME_REPOSITORY = 'samjuniors/olyqa-agent'
 
 function installScriptUrl(ref) {
   return `https://raw.githubusercontent.com/${ARO_RUNTIME_REPOSITORY}/${ref}/scripts/${installScriptName()}`

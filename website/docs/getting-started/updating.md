@@ -372,7 +372,7 @@ You no longer need to wrap `olyqa update` in `screen` or `tmux` to survive a ter
 olyqa --version
 ```
 
-Compare against the latest release at the [GitHub releases page](https://github.com/samjuniors/OLYQA/releases).
+Compare against the latest release at the [GitHub releases page](https://github.com/samjuniors/olyqa-agent/releases).
 
 ### Updating from Messaging Platforms
 

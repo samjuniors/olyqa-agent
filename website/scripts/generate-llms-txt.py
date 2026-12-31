@@ -310,7 +310,7 @@ def emit_llms_index() -> str:
         "(Linux, macOS, WSL2)"
     )
     lines.append("")
-    lines.append("Repo: https://github.com/samjuniors/OLYQA")
+    lines.append("Repo: https://github.com/samjuniors/olyqa-agent")
     lines.append("")
 
     for section, items in SECTIONS:

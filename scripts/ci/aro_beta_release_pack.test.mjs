@@ -71,11 +71,11 @@ test('packaged updater must point at the public mirror, not the private repo', (
   const feedErrors = () => inspectPackagedApp(dir, '1.0.0-beta.2').filter(message => message.includes('updater'))
   try {
     write('aro-public')
-    assert.deepEqual(feedErrors(), ['Packaged updater points away from samjuniors/OLYQA'])
-    write('OLYQA')
+    assert.deepEqual(feedErrors(), ['Packaged updater points away from samjuniors/olyqa-agent'])
+    write('olyqa-agent')
     assert.deepEqual(feedErrors(), [])
     for (const override of ['host: elsewhere.example', 'protocol: http', 'private: true', 'repo: aro-public']) {
-      write('OLYQA')
+      write('olyqa-agent')
       fs.appendFileSync(path.join(resources, 'app-update.yml'), `${override}\n`)
       assert.notEqual(feedErrors().length, 0, `accepted updater override: ${override}`)
     }

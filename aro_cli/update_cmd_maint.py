@@ -49,8 +49,8 @@ _PRE_UPDATE_SNAPSHOT_MAX_FILE_SIZE = 1 << 30  # 1 GiB
 #: Reinstalling through the official installer swaps in a Python whose SQLite is safe; the
 #: one-liner differs per OS (mirrors ``uninstall._REINSTALL_HINT``). windows -> command
 _REINSTALL_ONE_LINER = {
-    True: "iex (irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1)",
-    False: "curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash",
+    True: "iex (irm https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.ps1)",
+    False: "curl -fsSL https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.sh | bash",
 }
 
 
@@ -115,7 +115,7 @@ def _print_curator_first_run_notice() -> None:
     )
     print("  Preview now:  olyqa curator run --dry-run")
     print("  Pause it:     olyqa curator pause")
-    print("  Docs:         https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/features/curator.md")
+    print("  Docs:         https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/user-guide/features/curator.md")
 
 
 def _print_fts_optimize_available_notice() -> None:

@@ -4,4 +4,4 @@
  * (bundled installs with a damaged payload) and any future doc links point
  * at the same place.
  */
-export const DESKTOP_DOCS_URL = 'https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/desktop.md'
+export const DESKTOP_DOCS_URL = 'https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/user-guide/desktop.md'

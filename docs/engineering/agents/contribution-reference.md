@@ -41,7 +41,7 @@ scope authority; these are the rules that matter at submission time:
 - **Undisclosed vulnerabilities go private, never public.** If a finding is in scope under
   `SECURITY.md` §3.1 (isolation escape, unauthorized external-surface access, credential
   exfiltration, trust-model documentation violation), report it via
-  [GitHub Security Advisories](https://github.com/samjuniors/OLYQA/security/advisories/new). Do not open a public issue or PR for it, and keep
+  [GitHub Security Advisories](https://github.com/samjuniors/olyqa-agent/security/advisories/new). Do not open a public issue or PR for it, and keep
   reproduction or exploit details out of commit messages, PR bodies, and comments.
 - **Out-of-scope hardening is ordinary public work.** §3.2 items — approval-gate, redaction,
   or Skills Guard bypasses; prompt injection without a chained §3.1 outcome; consequences of

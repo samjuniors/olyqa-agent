@@ -1,7 +1,7 @@
 # Configuration, Toolsets & Voice
 
 Edit with `olyqa config edit` or `olyqa config set section.key value`.
-Full reference: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/configuration.md
+Full reference: https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/user-guide/configuration.md
 
 ### Config Sections (most-used keys)
 

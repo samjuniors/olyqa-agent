@@ -45,7 +45,7 @@ What makes OLYQA different:
 
 **This skill is a hub.** The body covers identity, quick start, spawning/orchestration, and hard invariants. Everything else lives in reference files — **load the matching reference (below) before answering**; do not answer detail questions from the body alone.
 
-**Docs:** https://github.com/samjuniors/OLYQA/tree/OLYQA/website/docs/
+**Docs:** https://github.com/samjuniors/olyqa-agent/tree/OLYQA/website/docs/
 
 ## Scope & Verification
 
@@ -55,7 +55,7 @@ Good verification targets, cheapest first:
 
 - **Every shipped feature, one line each: https://hermes-agent.nousresearch.com/docs/llms.txt.** Start here for any "can OLYQA do X?" or "how do I do X?" — it indexes the entire documentation set with a link to the page that answers. It is generated from the docs tree on every build, so it is never behind the product. Fetch it with `web_extract`, or `curl -s https://hermes-agent.nousresearch.com/docs/llms.txt` when web tools are off. The whole documentation set in one file is at `/docs/llms-full.txt`.
 - CLI commands: `olyqa --help`, `olyqa <command> --help`, and `aro_cli/main.py`
-- Source tree: https://github.com/samjuniors/OLYQA
+- Source tree: https://github.com/samjuniors/olyqa-agent
 
 Never answer "OLYQA can't do that" from memory. OLYQA ships far more than this skill body describes, and the index exists so a negative answer is always checkable.
 
@@ -63,7 +63,7 @@ Never answer "OLYQA can't do that" from memory. OLYQA ships far more than this s
 
 ```bash
 # Install (shell installer — bootstraps PM, Python, dependencies, and the launcher)
-git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/olyqa-agent.git && cd olyqa-agent && bash ./setup-olyqa.sh
 
 # Interactive chat (default surface; set display.interface: tui to launch the Ink TUI instead)
 olyqa

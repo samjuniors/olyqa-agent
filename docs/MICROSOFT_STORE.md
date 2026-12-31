@@ -57,9 +57,9 @@ The Store shows a package version such as `2026.8716.1947.0`. That is the build 
 | --- | --- |
 | Price | Free |
 | Category | Developer tools |
-| Privacy policy URL | `https://github.com/samjuniors/OLYQA/blob/OLYQA/docs/user/PRIVACY.md` |
-| Website | `https://github.com/samjuniors/OLYQA` |
-| Support contact | `https://github.com/samjuniors/OLYQA/issues` |
+| Privacy policy URL | `https://github.com/samjuniors/olyqa-agent/blob/OLYQA/docs/user/PRIVACY.md` |
+| Website | `https://github.com/samjuniors/olyqa-agent` |
+| Support contact | `https://github.com/samjuniors/olyqa-agent/issues` |
 | Live generative AI | Yes |
 | Collects or transmits personal information | Yes: prompts and files go to the model provider the user chooses |
 

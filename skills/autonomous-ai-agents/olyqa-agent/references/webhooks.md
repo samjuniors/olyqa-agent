@@ -83,7 +83,7 @@ olyqa webhook subscribe todoist-olyqa \
   --deliver telegram --deliver-chat-id "12345"
 ```
 
-Full filter syntax: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/messaging/webhooks.md#payload-filters
+Full filter syntax: https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/user-guide/messaging/webhooks.md#payload-filters
 
 ### List subscriptions
 ```bash

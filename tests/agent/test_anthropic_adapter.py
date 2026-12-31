@@ -82,7 +82,7 @@ class TestBuildAnthropicClient:
             )
             kwargs = mock_sdk.Anthropic.call_args[1]
             headers = kwargs["default_headers"]
-            assert headers["HTTP-Referer"] == "https://github.com/samjuniors/OLYQA"
+            assert headers["HTTP-Referer"] == "https://github.com/samjuniors/olyqa-agent"
             assert headers["X-Title"] == "OLYQA"
             from aro_cli.version_info import get_version_info
             assert headers["User-Agent"] == f"HermesAgent/{get_version_info().base_version}"

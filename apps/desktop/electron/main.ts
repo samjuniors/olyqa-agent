@@ -645,7 +645,7 @@ import { inspectRunningChannelApp } from './updater/channel-native'
 import { ChannelStrategy } from './updater/channel-strategy'
 import { verifyPreparedChannelInstaller } from './updater/channel-windows-host'
 import { createCheckoutStrategy } from './updater/checkout'
-import { readSourceUpdate, type SourceUpdate } from './updater/checkout-source'
+import { followMovedRepository, readSourceUpdate, type SourceUpdate } from './updater/checkout-source'
 import { ExternalStrategy } from './updater/external'
 import { readUpdatesFeedBaseFromConfig, resolveFeedBaseUrl } from './updater/feed-config'
 import { createChannelMacStrategy, createMacStrategy } from './updater/mac-client'
@@ -4113,15 +4113,21 @@ function resolveCheckoutUpdateStrategy(): UpdaterStrategy {
     isMac: IS_MAC,
     defaultUpdateBranch: DEFAULT_UPDATE_BRANCH,
     updateHandoffDwellMs: UPDATE_HANDOFF_DWELL_MS,
-    readSourceUpdate: async (updateRoot: string, opts: { force?: boolean }): Promise<SourceUpdate | null> =>
-      readSourceUpdate({
+    readSourceUpdate: async (updateRoot: string, opts: { force?: boolean }): Promise<SourceUpdate | null> => {
+      // Only the engine this app installed; a developer's own clone keeps its remotes.
+      if (updateRoot === ACTIVE_HERMES_ROOT && (await followMovedRepository(resolveGitBinary(), updateRoot))) {
+        rememberLog('[updates] the engine now follows the new OLYQA repository')
+      }
+
+      return readSourceUpdate({
         python: await findPythonForRoot(updateRoot),
         git: resolveGitBinary(),
         updateRoot,
         hermesHome: HERMES_HOME,
         branchConfigPath: DESKTOP_UPDATE_CONFIG_PATH,
         force: opts.force
-      }),
+      })
+    },
     resolveUpdateRoot,
     resolveUpdaterBinary,
     remoteGatewayActive: globalRemoteActive,

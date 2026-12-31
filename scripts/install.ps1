@@ -74,7 +74,7 @@ $script:BoundParams = $PSBoundParameters
 # Under iex, script scope is the caller's session and outlives a run; start
 # each run without the previous run's answer (see Set-LauncherUserPath).
 $script:BinDirOnCallerPath = $null
-$RepoUrl = if ($env:HERMES_REPO_URL) { $env:HERMES_REPO_URL } else { "https://github.com/samjuniors/OLYQA.git" }
+$RepoUrl = if ($env:HERMES_REPO_URL) { $env:HERMES_REPO_URL } else { "https://github.com/samjuniors/olyqa-agent.git" }
 
 # --- BEGIN GENERATED: bootstrap pins (scripts/gen-bootstrap-pins.py) ---
 # Derived from pm/lock.json. DO NOT EDIT BY HAND:
@@ -807,7 +807,10 @@ function Stage-Repository {
         Log "Updating $InstallDir ($Branch)"
         # An explicit HERMES_REPO_URL names the source for reruns too, not
         # just the first clone.
-        if ($env:HERMES_REPO_URL) {
+        # Checkouts from before 31 December 2026 name the project's old repository, which no longer answers.
+        $origin = Invoke-Native { git -C $InstallDir remote get-url origin 2>$null }
+        $moved = "$origin".Trim() -match '^https://github\.com/samjuniors/(olyqa|aro)(\.git)?/?$'
+        if ($env:HERMES_REPO_URL -or $moved) {
             Invoke-Native { git -C $InstallDir remote set-url origin $RepoUrl }
             if ($LASTEXITCODE) { Fail "cannot point origin at $RepoUrl" }
         }

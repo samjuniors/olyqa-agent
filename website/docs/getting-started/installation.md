@@ -17,7 +17,7 @@ platform-gated features are supported), see **[Platform Support](./platform-supp
 ### Desktop app on Windows
 
 Download the Windows installer from the
-[OLYQA releases page](https://github.com/samjuniors/OLYQA/releases) and run it.
+[OLYQA releases page](https://github.com/samjuniors/olyqa-agent/releases) and run it.
 The installer is not code-signed yet, so Windows shows a "Windows protected your
 PC" warning: check that the file came from that page, then choose **More info**
 and **Run anyway**.
@@ -31,14 +31,14 @@ For a command-line only install without OLYQA Desktop, run:
 
 #### Linux / macOS / WSL2
 ```bash
-git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/olyqa-agent.git && cd olyqa-agent && bash ./setup-olyqa.sh
 ```
 
 #### Windows (native)
 
 Run in powershell:
 ```powershell
-git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
+git clone https://github.com/samjuniors/olyqa-agent.git; cd olyqa-agent; .\setup-olyqa.ps1
 ```
 
 If you want to install & run OLYQA Desktop after a command-line only install, simply run
@@ -180,7 +180,7 @@ configuration, and launcher must belong to that user.
 2. As the service user, run the regular installer:
 
    ```bash
-   git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
+   git clone https://github.com/samjuniors/olyqa-agent.git && cd olyqa-agent && bash ./setup-olyqa.sh
    ```
 
 3. Add the actual launcher directory to the service user's shell environment:

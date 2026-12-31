@@ -5,7 +5,7 @@ import { usePageHeader } from "@/contexts/usePageHeader";
 import { cn } from "@/lib/utils";
 import { PluginSlot } from "@/plugins";
 
-export const HERMES_DOCS_URL = "https://github.com/samjuniors/OLYQA/tree/OLYQA/website/docs";
+export const HERMES_DOCS_URL = "https://github.com/samjuniors/olyqa-agent/tree/OLYQA/website/docs";
 
 const DS_BUTTON_OUTLINED_LINK_CN = cn(
   "group relative inline-grid grid-cols-[auto_1fr_auto] items-center",

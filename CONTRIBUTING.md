@@ -4,15 +4,15 @@ OLYQA is an independently maintained AI agent and desktop workspace. Thanks for 
 
 ## Before starting
 
-Search [issues](https://github.com/samjuniors/OLYQA/issues) and [pull requests](https://github.com/samjuniors/OLYQA/pulls) for prior work. Review the applicable `AGENTS.md` guidance and existing architecture documentation before changing a component.
+Search [issues](https://github.com/samjuniors/olyqa-agent/issues) and [pull requests](https://github.com/samjuniors/olyqa-agent/pulls) for prior work. Review the applicable `AGENTS.md` guidance and existing architecture documentation before changing a component.
 
 Priorities are correctness, security, accessibility, Windows desktop experience, and maintainability. Prefer small focused improvements to wholesale merges or duplicate frameworks. Retained upstream contracts must be traced before renaming or deletion.
 
 ## Development
 
 ```powershell
-git clone https://github.com/samjuniors/OLYQA.git
-cd OLYQA
+git clone https://github.com/samjuniors/olyqa-agent.git
+cd olyqa-agent
 .\setup-olyqa.ps1
 .\activate.ps1
 npm ci
@@ -29,11 +29,11 @@ Include the user problem, affected modules, changes, reproducible verification, 
 - Do not commit credentials, environment files, compiled application artifacts, local state, or downloaded dependencies.
 - Do not claim feature or release readiness without validation.
 - Preserve copyright, attribution, and third-party license notices.
-- Report security bugs privately through [OLYQA Security Advisories](https://github.com/samjuniors/OLYQA/security/advisories/new), never public issues.
+- Report security bugs privately through [OLYQA Security Advisories](https://github.com/samjuniors/olyqa-agent/security/advisories/new), never public issues.
 - Do not publish prereleases, move tags, or update release feeds through routine PRs. Follow [release gates](docs/RELEASING.md).
 
 ## Issues and support
 
-Use [OLYQA's issue forms](https://github.com/samjuniors/OLYQA/issues/new/choose) for bugs, installation help, and feature ideas. Do not upload debug bundles until you have reviewed and removed any secrets and personal data.
+Use [OLYQA's issue forms](https://github.com/samjuniors/olyqa-agent/issues/new/choose) for bugs, installation help, and feature ideas. Do not upload debug bundles until you have reviewed and removed any secrets and personal data.
 
 OLYQA acknowledges its open-source origins in [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -14,7 +14,7 @@ Windows is the supported release platform, and Linux ships as an unsigned previe
 
 ## Install
 
-Download the Windows installer, or the Linux preview AppImage, from the [Releases page](https://github.com/samjuniors/OLYQA/releases).
+Download the Windows installer, or the Linux preview AppImage, from the [Releases page](https://github.com/samjuniors/olyqa-agent/releases).
 
 If you already have the `olyqa` command, you can build and open the app from your existing install:
 
@@ -241,7 +241,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\olyqa\olyqa-agent\venv"
 
 ## Support
 
-See [how to get help](../../docs/user/SUPPORT.md), or [open an issue](https://github.com/samjuniors/OLYQA/issues/new/choose).
+See [how to get help](../../docs/user/SUPPORT.md), or [open an issue](https://github.com/samjuniors/olyqa-agent/issues/new/choose).
 
 ## License
 

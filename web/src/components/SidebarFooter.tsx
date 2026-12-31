@@ -21,7 +21,7 @@ export function SidebarFooter({ status }: SidebarFooterProps) {
       </Typography>
 
       <a
-        href="https://github.com/samjuniors/OLYQA"
+        href="https://github.com/samjuniors/olyqa-agent"
         target="_blank"
         rel="noopener noreferrer"
         className={cn(

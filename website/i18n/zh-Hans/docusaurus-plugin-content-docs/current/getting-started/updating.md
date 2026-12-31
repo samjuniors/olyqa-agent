@@ -129,7 +129,7 @@ tail -f ~/.olyqa/logs/update.log
 olyqa --version
 ```
 
-与 [GitHub releases 页面](https://github.com/samjuniors/OLYQA/releases) 上的最新版本进行比较。
+与 [GitHub releases 页面](https://github.com/samjuniors/olyqa-agent/releases) 上的最新版本进行比较。
 
 ### 从消息平台更新
 

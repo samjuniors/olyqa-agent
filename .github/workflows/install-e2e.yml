@@ -243,7 +243,9 @@ jobs:
             prev_tag="$INSTALL_REF"
             tags="$(jq -cn --arg ref "$INSTALL_REF" '[$ref]')"
           elif [ "${#tags_list[@]}" -eq 0 ]; then
-            tags='["HEAD"]'
+            # Nothing released yet: only the HEAD -> NEXT legs have an update to take.
+            echo "::notice::No release to update from yet; its legs return with the first release"
+            tags='[]'
           elif [ "$TAG_COUNT" -eq 1 ]; then
             tags="$(jq -cn --arg ref "$latest_tag" '[$ref]')"
           else

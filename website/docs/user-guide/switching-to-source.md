@@ -44,8 +44,8 @@ writing the same home while either version performs migrations.
 ## 2. Clone an independent checkout
 
 ```bash
-git clone https://github.com/samjuniors/OLYQA
-cd OLYQA
+git clone https://github.com/samjuniors/olyqa-agent
+cd olyqa-agent
 ```
 
 For development, clone your fork instead and add the canonical repository as
