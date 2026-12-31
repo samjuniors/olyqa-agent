@@ -249,7 +249,7 @@ Services require admin rights to install and tie the gateway's lifecycle to mach
 
 | Path | Contents |
 |---|---|
-| `%LOCALAPPDATA%\olyqa\hermes-agent\` | Source checkout for the script installation; absent from an MSIX-only install. |
+| `%LOCALAPPDATA%\olyqa\olyqa-agent\` | Source checkout for the script installation; absent from an MSIX-only install. |
 | `%LOCALAPPDATA%\olyqa\tools\` | Writable managed-tool store. MSIX base tools remain inside the package. |
 | `%LOCALAPPDATA%\olyqa\installs\` | Per-install runtime selection, journals, and Python generations. |
 | `%LOCALAPPDATA%\olyqa\bin\` | Source-install CLI launchers. MSIX instead provides execution aliases. |

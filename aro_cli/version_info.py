@@ -76,9 +76,9 @@ def _resolve_repo_dir() -> Path | None:
         return repo_dir
     # The PROCESS home: this is the running code's identity and is cached
     # process-wide, so a profile's context-local override must not pick it.
-    from aro_constants import get_process_hermes_home
+    from aro_constants import checkout_dir, get_process_hermes_home
 
-    candidate = get_process_hermes_home() / "hermes-agent"
+    candidate = checkout_dir(get_process_hermes_home())
     if (candidate / ".git").exists():
         return candidate
     return None

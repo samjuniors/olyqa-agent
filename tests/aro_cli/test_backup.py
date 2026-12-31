@@ -127,6 +127,7 @@ class TestShouldExclude:
     def test_excludes_hermes_agent(self):
         from aro_cli.backup import _should_exclude
         assert _should_exclude(Path("hermes-agent/run_agent.py"))
+        assert _should_exclude(Path("olyqa-agent/run_agent.py"))
         assert _should_exclude(Path("hermes-agent/.git/HEAD"))
 
 

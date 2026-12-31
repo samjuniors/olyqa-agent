@@ -210,7 +210,7 @@ def test_gui_summary_classifies_the_agent_root(tmp_path, monkeypatch):
     home = tmp_path / ".hermes"
     gu.gui_install_summary(home)
 
-    assert seen == [home / "hermes-agent"]
+    assert seen == [home / "olyqa-agent"]
 
 
 # ---------------------------------------------------------------------------

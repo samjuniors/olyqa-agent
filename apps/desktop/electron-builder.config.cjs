@@ -139,6 +139,9 @@ module.exports = {
       from: 'build/install-stamp.json',
       to: 'install-stamp.json'
     },
+    // MIT: the copyright and permission notice go with every copy of the app.
+    { from: '../../LICENSE', to: 'LICENSE' },
+    { from: '../../NOTICE', to: 'NOTICE' },
     ...(['bundled', 'store'].includes(process.env.HERMES_DESKTOP_VARIANT || '')
       ? [{ from: 'build/agent-payload', to: 'agent-payload' }]
       : []),

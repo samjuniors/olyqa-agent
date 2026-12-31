@@ -231,7 +231,7 @@ import {
   resolveServedDashboardToken
 } from './dashboard-token'
 import { resolveDashboardWebDist } from './dashboard-web-dist'
-import { isForeignHermesHome, resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
+import { checkoutDir, isForeignHermesHome, resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
 import { loadOrCreateInstallationId, sshOwnershipId } from './desktop-installation'
 import { formatDesktopLogLine, formatLogStamp } from './desktop-log-line'
 import {
@@ -1371,7 +1371,7 @@ let desktopSshPathOverride = ''
 // ACTIVE_HERMES_ROOT — the canonical mutable Hermes install. Same path
 // install.ps1 / install.sh use, so a desktop-only user and a CLI-only user end
 // up with identical layouts and can share one install.
-const ACTIVE_HERMES_ROOT = path.join(HERMES_HOME, 'hermes-agent')
+const ACTIVE_HERMES_ROOT = checkoutDir(HERMES_HOME)
 setNoConsoleGitRoots([!IS_PACKAGED ? SOURCE_REPO_ROOT : null, ACTIVE_HERMES_ROOT])
 // VENV_ROOT — venv lives inside the repo, exactly like install.ps1 does it.
 const VENV_ROOT = path.join(ACTIVE_HERMES_ROOT, 'venv')

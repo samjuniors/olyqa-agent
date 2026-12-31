@@ -6,7 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from aro_constants import get_hermes_home
+from aro_constants import CHECKOUT_DIR_NAMES, checkout_dir, get_hermes_home
 
 from aro_cli.colors import Colors, color
 
@@ -383,7 +383,7 @@ def _hermes_path_markers(hermes_home: Path, *, include_managed_bin: bool = False
     node...). ``include_managed_bin`` adds ``<root>\bin`` (launchers + managed uv) — only when that
     dir is about to be deleted, so a keep-data uninstall keeps the working uv resolvable."""
     root = str(hermes_home).rstrip("\\/")
-    subs = ("hermes-agent", "git", "node", "venv") + (("bin",) if include_managed_bin else ())
+    subs = (*CHECKOUT_DIR_NAMES, "git", "node", "venv") + (("bin",) if include_managed_bin else ())
     return [f"{root}\\{sub}" for sub in subs]
 
 
@@ -739,9 +739,9 @@ def run_gui_uninstall(args):
     print()
     if agent_is_installed(hermes_home):
         print(color("Kept intact:", Colors.GREEN, Colors.BOLD))
-        print(f"  • The OLYQA agent at {hermes_home / 'hermes-agent'}")
+        print(f"  • The OLYQA agent at {checkout_dir(hermes_home)}")
         print(f"  • Your config, sessions, and secrets under {hermes_home}")
-        if (shared_modules := hermes_home / "hermes-agent" / "node_modules").exists():
+        if (shared_modules := checkout_dir(hermes_home) / "node_modules").exists():
             print(f"  • Shared workspace dependencies at {shared_modules}")
         print()
 

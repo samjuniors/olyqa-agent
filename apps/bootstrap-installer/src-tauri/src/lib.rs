@@ -121,7 +121,7 @@ pub fn run() {
     // late: by then the process has already been registered as a regular
     // Dock application.
     if handoff_before_appkit(cfg!(target_os = "macos"), mode, force_setup) {
-        let install_root = paths::hermes_home().join("hermes-agent");
+        let install_root = paths::checkout_dir(&paths::hermes_home());
         if bootstrap::hermes_is_installed(&install_root) {
             match bootstrap::spawn_installed_desktop(&install_root) {
                 Ok(()) => {

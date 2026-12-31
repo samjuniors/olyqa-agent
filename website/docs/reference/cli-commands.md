@@ -1616,7 +1616,7 @@ python -m acp_adapter
 Install support first:
 
 ```bash
-cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 See [ACP Editor Integration](../user-guide/features/acp.md) and [ACP Internals](../developer-guide/acp-internals.md).

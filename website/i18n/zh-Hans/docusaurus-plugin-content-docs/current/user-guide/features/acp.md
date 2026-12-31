@@ -39,7 +39,7 @@ OLYQA 使用专为编辑器工作流设计的精选 `hermes-acp` 工具集运行
 正常安装 OLYQA 后，从安装检出目录添加 ACP 扩展：
 
 ```bash
-cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 这将安装 `agent-client-protocol` 依赖并启用：
@@ -314,7 +314,7 @@ ACP 桥接将这些选项映射到 OLYQA 的内部审批语义——`allow_alway
 
 - 对于手动/本地开发，验证自定义 `agent_servers` 命令是否指向 `olyqa acp`。
 - OLYQA 已安装且在 PATH 中。
-- ACP 扩展已安装（`cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
+- ACP 扩展已安装（`cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
 
 ### ACP 启动后立即报错
 

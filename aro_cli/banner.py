@@ -10,7 +10,7 @@ from pathlib import Path
 from aro_cli import source_check
 # Historical updater import (tests/compat/old_updater_surface.json). In-tree callers use the owner.
 from aro_cli.source_check import _github_compare_behind  # noqa: F401
-from aro_constants import get_hermes_home
+from aro_constants import checkout_dir, get_hermes_home
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 # rich and prompt_toolkit are imported lazily: this module sits on the TUI gateway's critical
@@ -136,12 +136,12 @@ def get_available_skills() -> Dict[str, List[str]]:
 def _resolve_repo_dir() -> Optional[Path]:
     """The active OLYQA git checkout, or None if this isn't a git install.
 
-    Prefers the running code's location: ``$HERMES_HOME/hermes-agent/`` may be a stale copy
+    Prefers the running code's location: the home's own checkout may be a stale copy
     carried over by ``--clone-all``.
     """
     repo_dir = Path(__file__).parent.parent.resolve()
     if not (repo_dir / ".git").exists():
-        repo_dir = get_hermes_home() / "hermes-agent"
+        repo_dir = checkout_dir(get_hermes_home())
     return repo_dir if (repo_dir / ".git").exists() else None
 
 

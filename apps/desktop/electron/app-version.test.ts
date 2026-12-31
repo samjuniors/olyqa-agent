@@ -83,6 +83,17 @@ describe('artifact version identity', (): void => {
     expect((): void => assertSourceUpdateChannel(null)).not.toThrow()
   })
 
+  it.each([
+    ['1.0.4', '1.0.3+1', '1.0.4'], // "Update now" replaced the app; the engine is next
+    ['1.0.4', '1.0.4+3', '1.0.4+3'], // the engine moved on past the app
+    ['0.0.0', '1.0.3+1', '1.0.3+1'], // a preview app carries no version of its own
+    ['1.0.4', '', '1.0.4']
+  ])('an installer app %s over engine %s shows %s', (app: string, engine: string, shown: string): void => {
+    const stamp = { payload: 'bootstrap', tag: null, displayVersion: app, updateMechanism: 'self' } as InstallStamp
+
+    expect(appVersionInfo(stamp, engine, app).appVersion).toBe(shown)
+  })
+
   // #124581: the desktop package.json carries a 0.0.0 placeholder, so the
   // About panel must never repeat it as the running version.
   it('skips the 0.0.0 package placeholder for builds without a baked display version', (): void => {

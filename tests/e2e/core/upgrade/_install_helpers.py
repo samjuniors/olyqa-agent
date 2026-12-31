@@ -101,7 +101,8 @@ class Sandbox:
 
     @property
     def checkout(self) -> Path:
-        return self.hermes_home / "hermes-agent"
+        old = self.hermes_home / "hermes-agent"  # installs made before 1.0.5
+        return old if old.is_dir() else self.hermes_home / "olyqa-agent"
 
     @property
     def hermes(self) -> str:

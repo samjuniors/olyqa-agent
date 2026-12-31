@@ -48,7 +48,7 @@ This guide walks you through the full setup process — from creating your DingT
 Install the required Python packages:
 
 ```bash
-cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['dingtalk'], explicit=True)"
+cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['dingtalk'], explicit=True)"
 ```
 
 This extra supplies the SDKs alongside core OLYQA dependencies:

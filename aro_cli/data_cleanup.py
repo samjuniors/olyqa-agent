@@ -16,7 +16,7 @@ class DataRemovalPlan:
 
 
 def plan_data_removal(home: Path, project: Path, userdata: Path | None = None) -> DataRemovalPlan:
-    from aro_constants import get_default_hermes_root
+    from aro_constants import checkout_dir, get_default_hermes_root
     from pm.environments import base_venv, installs_root, store_root
     from aro_cli.steward import is_bundled_payload
     from tools.checkpoint_pruning import store_lock_path
@@ -42,7 +42,7 @@ def plan_data_removal(home: Path, project: Path, userdata: Path | None = None) -
         except NotBundledApp as exc:
             raise ValueError(str(exc)) from exc
     # The canonical source installation may coexist with the invoking package.
-    canonical = home / "hermes-agent"
+    canonical = checkout_dir(home)
     if (canonical / "aro_cli" / "__init__.py").is_file():
         protected.add(canonical)
     remove: list[Path] = []

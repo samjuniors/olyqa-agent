@@ -79,7 +79,7 @@ $HERMES_HOME/skills/        Installed skills
 ~/.olyqa/sessions/         Gateway routing index, request dumps, *.jsonl transcripts
 ~/.olyqa/logs/             Gateway and error logs
 ~/.olyqa/auth.json         OAuth tokens and credential pools
-~/.olyqa/hermes-agent/     Source code (if git-installed)
+~/.olyqa/olyqa-agent/     Source code (if git-installed)
 ```
 
 Profiles use `~/.olyqa/profiles/<name>/` with the same layout. When a profile is active, resolve the real home from `$HERMES_HOME` — never hardcode `~/.olyqa`.

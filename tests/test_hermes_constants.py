@@ -24,6 +24,14 @@ from aro_constants import (
 )
 
 
+def test_checkout_dir_keeps_an_install_made_before_1_0_5(tmp_path):
+    assert aro_constants.checkout_dir(tmp_path) == tmp_path / "olyqa-agent"
+    (tmp_path / "hermes-agent").mkdir()
+    assert aro_constants.checkout_dir(tmp_path) == tmp_path / "hermes-agent"
+    (tmp_path / "olyqa-agent").mkdir()
+    assert aro_constants.checkout_dir(tmp_path) == tmp_path / "olyqa-agent"
+
+
 class TestGetDefaultHermesRoot:
     """Tests for get_default_hermes_root() — Docker/custom deployment awareness."""
 

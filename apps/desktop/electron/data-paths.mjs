@@ -42,6 +42,14 @@ export function platformDefaultHermesHome(home, env = process.env, platform = pr
   return current
 }
 
+/** The engine checkout inside the home. Installs made before 1.0.5 keep `hermes-agent`
+ * (mirrors aro_constants.checkout_dir, install.ps1 and install.sh). */
+export function checkoutDir(hermesHome, pathExists = existsSync, pathModule = path) {
+  const current = pathModule.join(hermesHome, 'olyqa-agent')
+  const legacy = pathModule.join(hermesHome, 'hermes-agent')
+  return pathExists(legacy) && !pathExists(current) ? legacy : current
+}
+
 /** Upstream Hermes Agent sets a user-level HERMES_HOME. A home whose runtime is
  * an upstream checkout (hermes_cli without aro_cli) is not OLYQA's: adopting it
  * starts an incompatible backend and setup never gets past "Starting OLYQA…". */

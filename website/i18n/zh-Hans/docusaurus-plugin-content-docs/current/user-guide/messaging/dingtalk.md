@@ -47,7 +47,7 @@ group_sessions_per_user: false
 安装所需的 Python 包：
 
 ```bash
-cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['dingtalk'], explicit=True)"
+cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['dingtalk'], explicit=True)"
 ```
 
 或单独安装：

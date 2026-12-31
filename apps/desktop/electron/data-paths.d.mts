@@ -17,6 +17,12 @@ export interface HermesHomeOptions {
 
 export function resolveDesktopHermesHome(options: HermesHomeOptions): string
 
+export function checkoutDir(
+  hermesHome: string,
+  pathExists?: (candidate: string) => boolean,
+  pathModule?: typeof import('node:path'),
+): string
+
 export function isForeignHermesHome(
   hermesHome: string | null | undefined,
   pathExists: (target: string) => boolean,

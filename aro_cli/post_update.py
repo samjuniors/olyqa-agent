@@ -188,13 +188,13 @@ def step_adopt_blessed_checkout(project_root: Path | None = None) -> dict:
     import json
     import tempfile
 
-    from aro_constants import get_hermes_home
+    from aro_constants import checkout_dir, get_hermes_home
 
     root = install_root() if project_root is None else Path(project_root)
 
     # The blessed roots: the canonical locations installers create.
     blessed = (
-        get_hermes_home() / "hermes-agent",
+        checkout_dir(get_hermes_home()),
         Path("/usr/local/lib/hermes-agent"),
     )
 

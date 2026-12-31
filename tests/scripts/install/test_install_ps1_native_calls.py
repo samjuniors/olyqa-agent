@@ -70,7 +70,7 @@ def test_rerun_parks_local_work_and_pins_only_branch_commits(tmp_path):
     _git(origin, "add", "README")
     _git(origin, "commit", "-qm", "one")
     home = tmp_path / "home"
-    install = home / "hermes-agent"
+    install = home / "olyqa-agent"
     assert _stage(origin, home)[1]["ok"] is True
     (install / "README").write_text("local edit")
     (origin / "README").write_text("two")

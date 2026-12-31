@@ -250,7 +250,7 @@ E2EE 需要带有加密扩展的 `mautrix` 库以及 `libolm` C 库：
 python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 
 # 或通过 hermes extras 安装
-cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 你还需要在系统上安装 `libolm`：
@@ -431,7 +431,7 @@ python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 或通过 OLYQA extras：
 
 ```bash
-cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 ### 加密错误/"无法解密事件"

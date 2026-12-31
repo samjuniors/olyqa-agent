@@ -617,7 +617,7 @@ python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 Or with OLYQA extras:
 
 ```bash
-cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 ### Encryption errors / "could not decrypt event"

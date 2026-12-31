@@ -157,6 +157,38 @@ def test_killed_pull_is_restored_on_next_launch_and_update_reruns(checkout, monk
         assert run.stdout.strip().splitlines()[-1:] == ["[]"], (entry, run.stdout[-500:], run.stderr[-2000:])
 
 
+def test_pull_whose_download_drops_puts_the_tree_back(checkout, monkeypatch):
+    """A partial clone fetches blobs while it writes the tree: git fails halfway and exits by itself."""
+    root, a, b = checkout
+    real = update_cmd._git_run
+
+    def dropped_fetch(git_cmd, args, *rest, **kw):
+        if args[:1] == ["merge"]:
+            (root / "gone.py").unlink()
+            (root / "utils.py").write_text("NEW = 1\n", encoding="utf-8", newline="")
+            return subprocess.CompletedProcess(args, 128, "", "fatal: could not fetch from promisor remote")
+        return real(git_cmd, args, *rest, **kw)
+
+    monkeypatch.setattr(update_cmd, "_git_run", dropped_fetch)
+    with pytest.raises(SystemExit):
+        _pull(root)
+    assert _git(root, "rev-parse", "HEAD") == a and _git(root, "status", "--porcelain") == ""
+    assert not er.interrupted_pull_marker(root).exists()
+    monkeypatch.setattr(update_cmd, "_git_run", real)
+    _pull(root)
+    assert _git(root, "rev-parse", "HEAD") == b
+
+
+def test_pull_refused_by_another_gits_lock_leaves_that_lock(checkout):
+    root, a, _b = checkout
+    lock = root / ".git" / "index.lock"
+    lock.touch()
+    with pytest.raises(SystemExit):
+        _pull(root)
+    assert lock.exists() and not er.interrupted_pull_marker(root).exists()
+    assert _git(root, "rev-parse", "HEAD") == a
+
+
 def test_restore_never_touches_user_work_when_git_wrote_nothing(checkout, capsys, monkeypatch):
     """sys.exit on a merge conflict is not a kill, and a marker git never acted on restores nothing."""
     root, a, b = checkout

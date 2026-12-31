@@ -30,7 +30,7 @@ MIGRATION_MARKER_FILE = ".aro_migrated"
 
 # Regenerable or install-owned trees at a home root (or a profiles/<name>/ root).
 _SKIP_ROOT_DIRS = frozenset({
-    "hermes-agent", "bin", "tools", "installs", "models", "runtimes", "node", "cache",
+    "olyqa-agent", "hermes-agent", "bin", "tools", "installs", "models", "runtimes", "node", "cache",
     "image_cache", "audio_cache", "logs", "backups", "state-snapshots", "checkpoints",
     "browser-profiles", "browser-profile", "browser_profiles", "desktop-ssh",
 })

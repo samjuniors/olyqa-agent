@@ -87,13 +87,16 @@ export function appVersionInfo(
   }
 
   const build = stamp.channelBuild
+  const packaged = firstRealVersion([stamp.displayVersion, stamp.baseVersion, packageVersion])
+  // "Update now" replaces the app first and the engine after a restart: in between, the app is the newer one.
+  const appIsNewer = Boolean(runtimeVersion) && packaged.localeCompare(runtimeVersion, 'en', { numeric: true }) > 0
 
   return {
     appVersion: build
       ? `${build.sourceVersion} (${build.channel} #${build.sequence}, ${build.commit.slice(0, 8)})`
-      : stamp.payload === 'bootstrap'
-        ? firstRealVersion([runtimeVersion, stamp.displayVersion, stamp.baseVersion, packageVersion])
-        : firstRealVersion([stamp.displayVersion, stamp.baseVersion, packageVersion, runtimeVersion]),
+      : stamp.payload === 'bootstrap' && !appIsNewer
+        ? firstRealVersion([runtimeVersion, packaged])
+        : firstRealVersion([packaged, runtimeVersion]),
     baseVersion: build?.sourceVersion ?? stamp.baseVersion ?? undefined,
     sequence: build?.sequence,
     buildId: build?.buildId,

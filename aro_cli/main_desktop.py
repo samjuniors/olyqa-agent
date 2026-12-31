@@ -1175,8 +1175,8 @@ def _owns_installed_desktop_apps() -> bool:
     if sys.platform != "darwin":
         return False
     from aro_cli.main import PROJECT_ROOT  # noqa: PLC0415
-    from aro_constants import get_default_hermes_root  # noqa: PLC0415
-    return Path(PROJECT_ROOT).resolve() == (get_default_hermes_root() / "hermes-agent").resolve()
+    from aro_constants import checkout_dir, get_default_hermes_root  # noqa: PLC0415
+    return Path(PROJECT_ROOT).resolve() == checkout_dir(get_default_hermes_root()).resolve()
 
 
 def _installed_desktop_apps() -> list[Path]:

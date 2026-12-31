@@ -76,7 +76,13 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-INSTALL_DIR="${INSTALL_DIR:-$HERMES_HOME/hermes-agent}"
+# Installs made before 1.0.5 keep their hermes-agent folder (as aro_constants.checkout_dir).
+if [ -z "${INSTALL_DIR:-}" ]; then
+    INSTALL_DIR="$HERMES_HOME/olyqa-agent"
+    if [ -d "$HERMES_HOME/hermes-agent" ] && [ ! -d "$INSTALL_DIR" ]; then
+        INSTALL_DIR="$HERMES_HOME/hermes-agent"
+    fi
+fi
 export HERMES_HOME
 
 INSTALL_LOG="$HERMES_HOME/logs/install.log"

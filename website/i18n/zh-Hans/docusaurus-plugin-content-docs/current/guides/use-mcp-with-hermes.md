@@ -45,7 +45,7 @@ description: "将 MCP 服务器连接到 OLYQA、过滤其工具并在实际工�
 如果你在没有附加组件的情况下安装，需要单独添加 MCP：
 
 ```bash
-cd ~/.olyqa/hermes-agent
+cd ~/.olyqa/olyqa-agent
 python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 ```
 

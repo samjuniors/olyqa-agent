@@ -256,8 +256,8 @@ olyqa config set terminal.backend ssh       # 远程服务器
 
 ```bash
 # 在 OLYQA 安装目录下运行（curl 安装器在 Linux/macOS 上将其放置于
-# ~/.olyqa/hermes-agent，在 Windows 上为 %LOCALAPPDATA%\olyqa\hermes-agent）：
-cd ~/.olyqa/hermes-agent
+# ~/.olyqa/olyqa-agent，在 Windows 上为 %LOCALAPPDATA%\olyqa\olyqa-agent）：
+cd ~/.olyqa/olyqa-agent
 python -c "import pm; pm.sync_venv(['voice'], explicit=True)"
 # 包含 faster-whisper，用于免费的本地语音转文字
 ```
@@ -293,7 +293,7 @@ ACP 支持已包含在标准 `[all]` 扩展中，因此 curl 安装器已默认�
 olyqa acp
 ```
 
-（如果安装时未包含 `[all]`，请先运行 `cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`。）
+（如果安装时未包含 `[all]`，请先运行 `cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`。）
 
 参阅 [ACP 编辑器集成](../user-guide/features/acp.md)。
 

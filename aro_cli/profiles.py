@@ -23,6 +23,7 @@ from aro_cli.provider_key_legacy_policy import (
     OPENAI_SLOT, is_provider_key_runtime_path, legacy_slot_revoked, require_unmanaged_profile,
 )
 from aro_constants import (
+    CHECKOUT_DIR_NAMES,
     LOCAL_RUNTIME_ROOT_DIRS, PROFILE_ID_RE, clear_named_profile_deleted, mark_named_profile_deleted,
     named_profile_has_identity, named_profile_is_deleted, named_profile_is_live,
 )
@@ -67,7 +68,7 @@ _CLONE_ALL_STRIP: list[str] = [
 # a clone must run. The runtime trio is ``LOCAL_RUNTIME_ROOT_DIRS``, shared with
 # ``aro_cli.backup._EXCLUDED_ROOT_DIRS`` so the two lists cannot drift.
 _CLONE_ALL_DEFAULT_EXCLUDE_ROOT: frozenset[str] =  frozenset({
-    "hermes-agent",
+    *CHECKOUT_DIR_NAMES,
     ".worktrees",
     "profiles",
     "bin",
@@ -228,7 +229,7 @@ def profile_path_contains_private_store(parts: Tuple[str, ...]) -> bool:
 # artifacts here — not in a downstream copy.
 _DEFAULT_EXPORT_EXCLUDE_ROOT = DEFAULT_EXPORT_EXCLUDE_ROOT = frozenset({
     # Infrastructure
-    "hermes-agent",         # repo checkout (multi-GB)
+    *CHECKOUT_DIR_NAMES,    # repo checkout (multi-GB)
     ".worktrees",           # git worktrees
     "profiles",             # other profiles — never recursive-export
     "bin",                  # installed binaries (tirith, etc.)

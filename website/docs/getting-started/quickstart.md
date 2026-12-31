@@ -337,7 +337,7 @@ ACP support ships with the standard `[all]` extras, so the curl installer alread
 olyqa acp
 ```
 
-(If you installed without `[all]`, run `cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"` first.)
+(If you installed without `[all]`, run `cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"` first.)
 
 See [ACP Editor Integration](../user-guide/features/acp.md).
 

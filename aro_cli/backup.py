@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from aro_constants import (
+    CHECKOUT_DIR_NAMES, checkout_dir,
     LOCAL_RUNTIME_ROOT_DIRS, _get_platform_default_hermes_home, get_default_hermes_root, get_hermes_home,
     display_hermes_home,
 )
@@ -75,7 +76,7 @@ def _snapshot_recovery_hint() -> str:
 # Mostly mirrors ``agent.skill_utils.EXCLUDED_SKILL_DIRS``; ``.cache`` is backup-only. ``.archive``
 # is deliberately NOT excluded: the curator's ``skills/.archive/`` holds restorable user skills.
 _EXCLUDED_DIRS = {
-    "hermes-agent",     # the codebase repo — re-clone instead
+    *CHECKOUT_DIR_NAMES,  # the codebase repo — re-clone instead
     "__pycache__",      # bytecode caches — regenerated on import
     ".git",             # nested git dirs (profiles shouldn't have these, but safety)
     "node_modules",     # js deps — reinstalled on demand
@@ -361,8 +362,8 @@ def _should_exclude(rel_path: Path) -> bool:
     parts = rel_path.parts
     if is_provider_key_runtime_path(parts) or _in_excluded_root_dir(rel_path):
         return True
-    # ``hermes-agent`` only matches at the root level; nested same-named dirs are preserved.
-    if any(p in _EXCLUDED_DIRS and (p != "hermes-agent" or p == parts[0]) for p in parts):
+    # The checkout only matches at the root level; nested same-named dirs are preserved.
+    if any(p in _EXCLUDED_DIRS and (p not in CHECKOUT_DIR_NAMES or p == parts[0]) for p in parts):
         return True
     name = rel_path.name
     return name in _EXCLUDED_NAMES or name.startswith(_EXCLUDED_PREFIXES) or name.endswith(_EXCLUDED_SUFFIXES)
@@ -380,7 +381,7 @@ def _iter_backup_files(hermes_root: Path, out_path: Path, skipped_dirs: Optional
         is_root = rel_dir == Path(".")
         kept = [
             d for d in dirnames
-            if (d not in _EXCLUDED_DIRS or (d == "hermes-agent" and not is_root))
+            if (d not in _EXCLUDED_DIRS or (d in CHECKOUT_DIR_NAMES and not is_root))
             and not _in_excluded_root_dir(rel_dir / d)
             and not is_provider_key_runtime_path((d,))]
         if skipped_dirs is not None:
@@ -1080,8 +1081,8 @@ def _extract_backup_members(
 
         # Guidance
         print()
-        if not (hermes_root / "hermes-agent").is_dir():
-            print("Note: The hermes-agent codebase was not included in the backup.")
+        if not checkout_dir(hermes_root).is_dir():
+            print("Note: The OLYQA codebase was not included in the backup.")
             print("  If this is a fresh install, run: olyqa update")
 
         if restored_profiles:

@@ -26,7 +26,7 @@ from aro_cli.update_channel import adopt_retired_channel
 from pm.receipt import accept_worker_receipt as _accept_completion_pm_receipt
 from aro_cli import update_receipt as _completion_receipt, update_cmd_config as _completion_config
 from aro_cli._old_updater import stop_for_relaunch
-from aro_cli._early_recovery import git_operation_in_progress, interrupted_pull_marker
+from aro_cli._early_recovery import git_operation_in_progress, interrupted_pull_marker, restore_interrupted_pull
 from aro_cli import update_cmd_check as _check
 
 # Re-exports: every split-module name stays reachable (and monkeypatchable) as update_cmd.<name>.
@@ -953,7 +953,13 @@ def _pull_updates(
         except KeyboardInterrupt:
             raise  # Ctrl-C reached git too (same process group): the tree may be torn, keep the marker
         except BaseException:
-            pull_marker.unlink(missing_ok=True)  # git exited on its own (sys.exit on conflict/reset failure)
+            # A dropped lazy blob fetch (partial clone) stops git halfway: put its files back. The marker
+            # stays only if that fails, for the next launch to retry. Git removes its own index.lock on exit, so
+            # one still here is another git's: ours wrote nothing, and the restore would delete that lock.
+            if (pull_marker.parent / "index.lock").exists():
+                pull_marker.unlink(missing_ok=True)
+            else:
+                restore_interrupted_pull(_m().PROJECT_ROOT)
             raise
         pull_marker.unlink(missing_ok=True)  # git is done: the tree is whole again
         if sync_upstream:

@@ -21,7 +21,10 @@ param(
     [string]$Branch = "main",
     [string]$Commit = "",
     [string]$HermesHome = $(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\olyqa" }),
-    [string]$InstallDir = $(if ($env:HERMES_HOME) { "$env:HERMES_HOME\hermes-agent" } else { "$env:LOCALAPPDATA\olyqa\hermes-agent" }),
+    [string]$InstallDir = $(
+        # Installs made before 1.0.5 keep their hermes-agent folder (as aro_constants.checkout_dir).
+        $r = if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\olyqa" }
+        if ((Test-Path "$r\hermes-agent") -and -not (Test-Path "$r\olyqa-agent")) { "$r\hermes-agent" } else { "$r\olyqa-agent" }),
     [switch]$Manifest,
     [string]$Stage,
     [switch]$ProtocolVersion,
@@ -324,7 +327,9 @@ function Initialize-ResolvedPaths {
     $resolvedDir = if ($script:BoundParams.ContainsKey('InstallDir')) {
         ConvertTo-LongPath $InstallDir
     } else {
-        Join-Path $resolvedHome 'hermes-agent'
+        $legacyDir = Join-Path $resolvedHome 'hermes-agent'
+        $currentDir = Join-Path $resolvedHome 'olyqa-agent'
+        if ((Test-Path -LiteralPath $legacyDir) -and -not (Test-Path -LiteralPath $currentDir)) { $legacyDir } else { $currentDir }
     }
     # The param() variables live in the CALLER's scope, which is the script
     # scope only under -File. Under the documented

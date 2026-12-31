@@ -4,7 +4,13 @@ import path from 'node:path'
 
 import { afterEach, test, vi } from 'vitest'
 
-import { isForeignHermesHome, platformDefaultHermesHome, resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
+import {
+  checkoutDir,
+  isForeignHermesHome,
+  platformDefaultHermesHome,
+  resolveDesktopHermesHome,
+  resolveDesktopUserData
+} from './data-paths'
 import { controlSocketPath } from './ssh-connection'
 
 afterEach((): void => {
@@ -85,6 +91,15 @@ test('a separate Hermes Agent install in ~/.hermes is never adopted as the OLYQA
     resolveDesktopHermesHome({ home: windowsHome, env, platform: 'win32', directoryExists: (dir: string): boolean => dir.endsWith('.hermes') }),
     'C:\\Users\\test\\AppData\\Local\\olyqa'
   )
+})
+
+test('a new install uses olyqa-agent; one made before 1.0.5 keeps hermes-agent', (): void => {
+  const at = (...present: string[]): string =>
+    checkoutDir('/home/u/.olyqa', dir => present.includes(path.posix.basename(dir)), path.posix)
+
+  assert.equal(at(), '/home/u/.olyqa/olyqa-agent')
+  assert.equal(at('hermes-agent'), '/home/u/.olyqa/hermes-agent')
+  assert.equal(at('hermes-agent', 'olyqa-agent'), '/home/u/.olyqa/olyqa-agent')
 })
 
 test('a home whose runtime is an upstream Hermes checkout is foreign; an OLYQA one is not', (): void => {

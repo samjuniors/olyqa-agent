@@ -117,7 +117,7 @@ cd /path/to/hermes-agent
 HERMES_UID=$(id -u) HERMES_GID=$(id -g) docker compose up -d gateway
 ```
 
-**Native / systemd install** (typical `olyqa` one-liner installer under `~/.olyqa/hermes-agent`):
+**Native / systemd install** (typical `olyqa` one-liner installer under `~/.olyqa/olyqa-agent`):
 
 ```bash
 olyqa gateway restart

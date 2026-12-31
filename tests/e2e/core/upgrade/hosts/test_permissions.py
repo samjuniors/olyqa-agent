@@ -39,14 +39,14 @@ pytestmark = [
     pytest.mark.skipif(I.real_uv() is None, reason="uv required"),
 ]
 
-# What the install owns; HERMES_HOME itself (config, .env, sessions, logs) stays the user's.
-CODE_DIRS = ("hermes-agent", "tools", "installs")
+# What the install owns, beside the checkout; HERMES_HOME itself (config, .env, sessions, logs) stays the user's.
+CODE_DIRS = ("tools", "installs")
 ACTIONABLE = re.compile(r"(?i)permission denied|read-only|not writable|no write access|EACCES|Errno 13")
 
 
 def _chmod_code(sb: I.Sandbox, *, writable: bool) -> None:
-    for name in CODE_DIRS:
-        subprocess.run(["chmod", "-R", "u+w" if writable else "a-w", str(sb.hermes_home / name)], check=True)
+    for path in (sb.checkout, *(sb.hermes_home / name for name in CODE_DIRS)):
+        subprocess.run(["chmod", "-R", "u+w" if writable else "a-w", str(path)], check=True)
 
 
 @pytest.fixture(scope="module")

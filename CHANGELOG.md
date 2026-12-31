@@ -4,6 +4,11 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
+- New installs keep the engine in a folder named `olyqa-agent` inside the OLYQA home. An install you already have stays in its `hermes-agent` folder and keeps updating, backing up and uninstalling as before.
+- The app and the Python package now include OLYQA's LICENSE and NOTICE files. The About page no longer repeats the credit line; it stays in those files and the README.
+- Fixed the About page showing the old version after **Update now** replaced the app, until the engine update that follows it was done.
+- Fixed an update whose download was cut off leaving files missing from the engine folder. OLYQA now puts them back, and the next update starts clean.
+
 ## [1.0.4] — 2026-12-30
 
 See the [1.0.4 release notes](docs/releases/v1.0.4.md). 1.0.2 and 1.0.3 were tagged but not released; their changes are included here.

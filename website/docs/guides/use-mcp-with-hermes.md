@@ -46,7 +46,7 @@ If you installed OLYQA with the standard install script, MCP support is already 
 If you installed without extras and need to add MCP separately:
 
 ```bash
-cd ~/.olyqa/hermes-agent
+cd ~/.olyqa/olyqa-agent
 python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 ```
 

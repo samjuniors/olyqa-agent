@@ -207,6 +207,7 @@ env_key_names() { # label
 assert_desktop_artifact() {
   # $1: label. After a +desktop install the built app must exist under the
   # checkout -- install.sh builds it there and registers no OS entry point.
+  [ -d "$INSTALL_DIR" ] || INSTALL_DIR="$HERMES_HOME/olyqa-agent"  # hermes-agent before 1.0.5
   local release_dir="$INSTALL_DIR/apps/desktop/release"
   local found=""
   local cand
@@ -232,6 +233,7 @@ assert_desktop_artifact() {
 
 assert_checkout() {
   # $1: expected sha, $2: label
+  [ -d "$INSTALL_DIR" ] || INSTALL_DIR="$HERMES_HOME/olyqa-agent"  # hermes-agent before 1.0.5
   local got label="$2"
   got="$(git -C "$INSTALL_DIR" rev-parse HEAD)"
   [ "$got" = "$1" ] || fail "installed checkout is $got, expected $2 ($1)"

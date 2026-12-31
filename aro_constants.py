@@ -91,6 +91,18 @@ def platform_home_dir_name(name: str = HOME_DIR_NAME) -> str:
     return name if sys.platform == "win32" else "." + name
 
 
+#: The engine checkout's folder inside the home, and its name before 1.0.5 (existing installs keep it).
+CHECKOUT_DIR_NAME = "olyqa-agent"
+LEGACY_CHECKOUT_DIR_NAME = "hermes-agent"
+CHECKOUT_DIR_NAMES = frozenset({CHECKOUT_DIR_NAME, LEGACY_CHECKOUT_DIR_NAME})
+
+
+def checkout_dir(home: Path) -> Path:
+    """The engine checkout under *home*. Same rule in install.ps1, install.sh and data-paths.mjs."""
+    current, legacy = home / CHECKOUT_DIR_NAME, home / LEGACY_CHECKOUT_DIR_NAME
+    return legacy if legacy.is_dir() and not current.is_dir() else current
+
+
 #: What makes a pre-1.0.0 ``~/.aro`` a real home (not a stray empty folder).
 _LEGACY_HOME_MARKERS = ("config.yaml", ".env", "state.db", "hermes-agent")
 

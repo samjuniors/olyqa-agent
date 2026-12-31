@@ -631,7 +631,8 @@ test('pidIsOurDashboard accepts the venv entrypoint an installer wrapper execs i
     await pidIsOurDashboard(ssh, 5, SPAWN_NONCE, '~/.local/bin/hermes', '/Users/cd9c/.hermes', OWNERSHIP_ID, 'ops'),
     true
   )
-  assert.match(ownershipProbe, /hermes-agent.*venv.*bin.*hermes/)
+  // New installs and those made before 1.0.5: the entrypoint may be in either folder.
+  assert.match(ownershipProbe, /venv.*bin.*hermes.*for d in \("olyqa-agent","hermes-agent"\)/)
   assert.match(ownershipProbe, /desktop-ssh.*0123456789abcdef\.token/)
   assert.match(ownershipProbe, /expected_profile=.*ops/)
 })

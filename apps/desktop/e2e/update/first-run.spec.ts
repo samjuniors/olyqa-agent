@@ -11,7 +11,7 @@
  *
  * Real entry point: the packaged app the install built, launched with the
  * install's environment and no HERMES_DESKTOP_HERMES_ROOT override, so the app
- * resolves the backend the way it does for a user ($HERMES_HOME/hermes-agent).
+ * resolves the backend the way it does for a user ($HERMES_HOME/olyqa-agent).
  */
 
 import * as fs from 'node:fs'
@@ -135,7 +135,7 @@ test('a healthy local install opens straight to chat on every launch: no setup c
     }
 
     expect(
-      fs.existsSync(path.join(facts.hermesHome, 'hermes-agent', '.git')),
+      fs.existsSync(path.join(facts.hermesHome, 'olyqa-agent', '.git')),
       'the install is still the git checkout the installer made'
     ).toBe(true)
   } finally {

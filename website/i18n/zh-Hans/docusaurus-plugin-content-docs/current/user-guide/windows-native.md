@@ -194,7 +194,7 @@ olyqa gateway uninstall   # 移除 schtasks 条目、Startup 快捷方式、pid 
 
 | 路径 | 内容 |
 |---|---|
-| `%LOCALAPPDATA%\olyqa\hermes-agent\` | 源码安装的 checkout；纯 MSIX 安装没有此目录。 |
+| `%LOCALAPPDATA%\olyqa\olyqa-agent\` | 源码安装的 checkout；纯 MSIX 安装没有此目录。 |
 | `%LOCALAPPDATA%\olyqa\tools\` | 可写工具存储；MSIX 基础工具保留在包内。 |
 | `%LOCALAPPDATA%\olyqa\installs\` | 每个安装的环境选择、事务日志和 Python 代际。 |
 | `%LOCALAPPDATA%\olyqa\bin\` | 源码安装启动器；MSIX 使用执行别名。 |

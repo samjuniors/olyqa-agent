@@ -60,6 +60,17 @@ pub fn bootstrap_cache_dir() -> PathBuf {
     hermes_home().join("bootstrap-cache")
 }
 
+/// The engine checkout inside `home`. Installs made before 1.0.5 keep `hermes-agent`
+/// (mirrors aro_constants.checkout_dir, install.ps1 and install.sh).
+pub fn checkout_dir(home: &std::path::Path) -> PathBuf {
+    let (current, legacy) = (home.join("olyqa-agent"), home.join("hermes-agent"));
+    if legacy.is_dir() && !current.is_dir() {
+        legacy
+    } else {
+        current
+    }
+}
+
 /// Stable location the installer copies itself to after a successful install.
 /// The desktop app re-invokes this with `--update`, and the start-menu /
 /// desktop shortcuts can point users back to it. Lives directly under

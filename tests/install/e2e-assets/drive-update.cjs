@@ -67,14 +67,16 @@ async function main() {
   const { runUpdateWindowChat } = await import('./update-window-chat.mjs')
   const { isolateUpdateWindowEnvironment, isolatedElectronArgs, updateWindowEnvironment } = await import('./smoke-env.mjs')
   const origin = nativeHandoff ? 'bundled' : 'source'
-  const root = nativeHandoff ? path.join(path.dirname(exePath), 'resources', 'agent-payload') : path.join(process.env.HERMES_HOME, 'hermes-agent')
+  const oldCheckout = path.join(process.env.HERMES_HOME, 'hermes-agent') // installs made before 1.0.5
+  const checkout = fs.existsSync(oldCheckout) ? oldCheckout : path.join(process.env.HERMES_HOME, 'olyqa-agent')
+  const root = nativeHandoff ? path.join(path.dirname(exePath), 'resources', 'agent-payload') : checkout
   const capturedEnv = updateWindowEnvironment(process.env, root, origin)
   const launchEnv = isolateUpdateWindowEnvironment(capturedEnv)
   // The staged NEXT main is unpublished, and api.github.com 404s for the
   // private repo: check it through the staged Git origin, as launch-from-spec does.
   if (expectSha) prepareSourceBranchEnvironment(root, expectSha, process.env.HERMES_E2E_REAL_GIT, capturedEnv, launchEnv)
   const userData = launchEnv.HERMES_DESKTOP_USER_DATA_DIR
-  await allowInspect(exePath, [root, path.join(process.env.HERMES_HOME, 'hermes-agent')], log)
+  await allowInspect(exePath, [root, checkout], log)
   log(`launching ${exePath}`)
 
   const app = await _electron.launch({

@@ -36,7 +36,7 @@ Every call runs against **your** org with your Portal identity, and membership i
 - MCP support installed. If you used the standard install script it's already there; otherwise:
 
   ```bash
-  cd ~/.olyqa/hermes-agent
+  cd ~/.olyqa/olyqa-agent
   python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
   ```
 

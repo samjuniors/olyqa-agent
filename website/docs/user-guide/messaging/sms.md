@@ -24,7 +24,7 @@ The SMS gateway shares credentials with the optional [telephony skill](../../ref
 - **Twilio account** — [Sign up at twilio.com](https://www.twilio.com/try-twilio) (free trial available)
 - **A Twilio phone number** with SMS capability
 - **A publicly accessible server** — Twilio sends webhooks to your server when SMS arrives
-- **aiohttp** — `cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['sms'], explicit=True)"`
+- **aiohttp** — `cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['sms'], explicit=True)"`
 
 ---
 

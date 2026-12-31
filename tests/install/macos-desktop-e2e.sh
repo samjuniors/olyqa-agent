@@ -120,6 +120,7 @@ arm_redirect() {
   export PATH="$HOME/.local/bin:$PATH"
   export HERMES_HOME="$HOME/.hermes"
   export INSTALL_DIR="$HERMES_HOME/hermes-agent"
+  if [ -d "$HERMES_HOME/olyqa-agent" ]; then INSTALL_DIR="$HERMES_HOME/olyqa-agent"; fi  # 1.0.5 and later
   export HERMES_DESKTOP_USER_DATA_DIR="$WORK_ROOT/electron-user-data"
 }
 
@@ -242,6 +243,7 @@ phase_install() {
   grep -Fq "[bootstrap] script $bootstrap_root/scripts/install.sh via dev checkout" "$bootstrap_log" \
     || fail "bootstrap did not confirm using the historical install script"
 
+  [ -d "$INSTALL_DIR" ] || INSTALL_DIR="$HERMES_HOME/olyqa-agent"  # hermes-agent before 1.0.5
   [ -d "$INSTALL_DIR/.git" ] || fail "no checkout landed at $INSTALL_DIR"
   local got
   got="$(git -C "$INSTALL_DIR" rev-parse HEAD)"

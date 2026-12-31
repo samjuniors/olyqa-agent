@@ -133,8 +133,9 @@ def check_legacy_desktop_checkout() -> None:
         return
 
     from aro_cli.doctor import HERMES_HOME, _DHH
+    from aro_constants import checkout_dir
 
-    checkout = HERMES_HOME / "hermes-agent"
+    checkout = checkout_dir(HERMES_HOME)
     if not (checkout / ".git").exists():
         return
 
@@ -170,13 +171,13 @@ def check_legacy_desktop_checkout() -> None:
 
     if pristine:
         check_warn(
-            f"Unused checkout at {_DHH}/hermes-agent{size_note}",
+            f"Unused checkout at {_DHH}/{checkout.name}{size_note}",
             "(the desktop app runs embedded and does not use it; the tree is clean)",
         )
         print("    Review it and decide whether to keep or remove it — doctor does not delete anything.")
     else:
         check_info(
-            f"A checkout exists at {_DHH}/hermes-agent but holds local work "
+            f"A checkout exists at {_DHH}/{checkout.name} but holds local work "
             "(changes, a branch, or stashes). The desktop app does not use "
             "it; review it before you remove anything."
         )

@@ -219,9 +219,9 @@ Boot logs land in `HERMES_HOME/logs/desktop.log` (includes backend output and re
 
 ```bash
 # Force a clean first-launch setup
-rm "$HOME/.aro/hermes-agent/.hermes-bootstrap-complete"
+rm "$HOME/.olyqa/olyqa-agent/.hermes-bootstrap-complete"
 # Rebuild a broken Python venv
-rm -rf "$HOME/.aro/hermes-agent/venv"
+rm -rf "$HOME/.olyqa/olyqa-agent/venv"
 # Reset a stuck macOS microphone prompt (macOS only)
 tccutil reset Microphone com.samjuniors.aro
 ```
@@ -230,9 +230,9 @@ tccutil reset Microphone com.samjuniors.aro
 
 ```powershell
 # Force a clean first-launch setup
-Remove-Item "$env:LOCALAPPDATA\olyqa\hermes-agent\.hermes-bootstrap-complete"
+Remove-Item "$env:LOCALAPPDATA\olyqa\olyqa-agent\.hermes-bootstrap-complete"
 # Rebuild a broken Python venv
-Remove-Item -Recurse -Force "$env:LOCALAPPDATA\olyqa\hermes-agent\venv"
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\olyqa\olyqa-agent\venv"
 ```
 
 > The default OLYQA home on Windows is `%LOCALAPPDATA%\olyqa`. Set the `ARO_HOME` env var if you've relocated it.

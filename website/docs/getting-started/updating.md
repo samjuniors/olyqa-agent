@@ -133,18 +133,19 @@ one, or when markers were lost. `olyqa update` marks those packs and retries the
 an installer rerun marks them before it fetches. An install whose own updater predates that fix
 can't fetch it: rerun the installer, or mark the packs by hand (with OLYQA closed) and update again.
 
-The checkout is `hermes-agent` under your OLYQA home (`~/.olyqa`, or `HERMES_HOME` when set;
+The checkout is `olyqa-agent` (`hermes-agent` if you installed before 1.0.5) under your OLYQA home (`~/.olyqa`, or `HERMES_HOME` when set;
 on Windows `%LOCALAPPDATA%\olyqa` unless `HERMES_HOME` is set).
 
 ```bash
 # macOS / Linux
-repo="${HERMES_HOME:-$HOME/.aro}/hermes-agent"
+repo="${HERMES_HOME:-$HOME/.olyqa}/olyqa-agent"; [ -d "$repo" ] || repo="${repo%/*}/hermes-agent"
 for p in "$repo"/.git/objects/pack/pack-*.pack; do [ -e "${p%.pack}.promisor" ] || : > "${p%.pack}.promisor"; done
 ```
 
 ```powershell
 # Windows
-$repo = Join-Path ($(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\hermes" })) 'hermes-agent'
+$repo = Join-Path ($(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\olyqa" })) 'olyqa-agent'
+if (-not (Test-Path $repo)) { $repo = Join-Path (Split-Path $repo) 'hermes-agent' }
 Get-ChildItem "$repo\.git\objects\pack\pack-*.pack" | ForEach-Object {
   $m = [IO.Path]::ChangeExtension($_.FullName, '.promisor')
   if (-not (Test-Path -LiteralPath $m)) { New-Item -ItemType File -Path $m | Out-Null }
@@ -233,7 +234,7 @@ In the desktop app this is **Settings → Advanced → In-App Update Local Chang
 **Desktop updates never auto-restore.** The desktop updater invokes `olyqa update --keep-stash`: local source edits are still stashed so the update can proceed, but they are **not** re-applied afterward — they stay parked in `git stash` and the update log prints the exact `git stash apply <ref>` command to bring them back. This prevents local edits from silently riding along across desktop updates and breaking the freshly updated install. (`non_interactive_local_changes: discard` still wins if you've opted into discarding.) To restore parked changes manually:
 
 ```bash
-cd ~/.olyqa/hermes-agent   # or your install root
+cd ~/.olyqa/olyqa-agent   # or your install root
 git stash list --format='%gd %H %s'   # find the hermes-update-autostash entry
 git stash apply stash@{0}
 ```

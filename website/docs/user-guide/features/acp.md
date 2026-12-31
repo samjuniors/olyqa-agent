@@ -64,7 +64,7 @@ client asks for them per session, and they are always added.
 Install OLYQA normally, then add the ACP extra from the install checkout:
 
 ```bash
-cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 This installs the `agent-client-protocol` dependency and enables:
@@ -403,7 +403,7 @@ Check:
 
 - For manual/local development, verify the host command points to `olyqa acp`.
 - OLYQA is installed and on your PATH.
-- The ACP extra is installed (`cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
+- The ACP extra is installed (`cd ~/.olyqa/olyqa-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`).
 
 ### ACP starts but immediately errors
 

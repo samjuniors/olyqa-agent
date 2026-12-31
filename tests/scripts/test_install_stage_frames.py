@@ -96,4 +96,8 @@ bash -c 'printf "%s\\n" "$HERMES_HOME"'
                               cwd=tmp_path, env=env, capture_output=True,
                               text=True, encoding="utf-8", timeout=30)
     assert resolved.returncode == 0, resolved.stderr
-    assert resolved.stdout.splitlines() == [(home / "hermes-agent").as_posix(), home.as_posix()]
+    assert resolved.stdout.splitlines() == [(home / "olyqa-agent").as_posix(), home.as_posix()]
+    (home / "hermes-agent").mkdir(parents=True)  # installed before 1.0.5: stays where it is
+    kept = subprocess.run(["bash", "-c", script, "home-test", SCRIPT.as_posix()],
+                          cwd=tmp_path, env=env, capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert kept.stdout.splitlines()[0] == (home / "hermes-agent").as_posix()
