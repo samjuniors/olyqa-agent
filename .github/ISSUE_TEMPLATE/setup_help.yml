@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read [installation guidance](https://github.com/samjuniors/OLYQA/blob/OLYQA/INSTALL.md) and [known issues](https://github.com/samjuniors/OLYQA/blob/OLYQA/docs/user/KNOWN-ISSUES.md).
+        Read [installation guidance](https://github.com/samjuniors/olyqa-agent/blob/OLYQA/INSTALL.md) and [known issues](https://github.com/samjuniors/olyqa-agent/blob/OLYQA/docs/user/KNOWN-ISSUES.md).
         Never share API keys, tokens, or unredacted debug bundles.
   - type: dropdown
     id: install_method

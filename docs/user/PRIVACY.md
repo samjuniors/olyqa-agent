@@ -41,4 +41,4 @@ If you encounter a defect and wish to file an issue:
 ---
 
 ## 5. Contact and Reporting AI Content
-OLYQA's answers are created by the AI model you choose. To report inappropriate AI content, or to ask a privacy question, [open an issue](https://github.com/samjuniors/OLYQA/issues/new/choose). Issues are public, so leave out personal data and keys.
+OLYQA's answers are created by the AI model you choose. To report inappropriate AI content, or to ask a privacy question, [open an issue](https://github.com/samjuniors/olyqa-agent/issues/new/choose). Issues are public, so leave out personal data and keys.

@@ -135,7 +135,7 @@ def cmd_fallback_list(args) -> None:  # noqa: ARG001
         print(f"  Primary:   {primary}\n")
     _print_chain("Fallback chain", chain)
     print("  Tried in order when the primary fails (rate-limit, 5xx, connection errors).")
-    print("  Docs: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/features/fallback-providers.md\n")
+    print("  Docs: https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/user-guide/features/fallback-providers.md\n")
 
 
 def cmd_fallback_add(args) -> None:

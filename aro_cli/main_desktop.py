@@ -1793,7 +1793,7 @@ def cmd_gui(args: argparse.Namespace):
             print(
                 "  This OLYQA came from Homebrew, which does not ship the desktop app's\n"
                 "  source tree, so it cannot be built from this install.\n"
-                "  Install the desktop app from https://github.com/samjuniors/OLYQA/releases,\n"
+                "  Install the desktop app from https://github.com/samjuniors/olyqa-agent/releases,\n"
                 "  or run `olyqa desktop` from a source checkout."
             )
         sys.exit(1)

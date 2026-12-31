@@ -11,7 +11,7 @@ import { providerDisplayName } from '@/lib/model-status-label'
 import { $activeGatewayProfile, $profiles, profileLabel } from '@/store/profile'
 import { $currentProvider } from '@/store/session'
 
-const ARO_HELP_URL = 'https://github.com/samjuniors/OLYQA/issues'
+const ARO_HELP_URL = 'https://github.com/samjuniors/olyqa-agent/issues'
 
 interface CodexProfileMenuProps {
   /** Card only: the quiet text after the name, e.g. the model in use. */

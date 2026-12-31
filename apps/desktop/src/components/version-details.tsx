@@ -66,7 +66,7 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
           <dd className="break-all text-right">
             <ExternalLink
               className="break-all font-aro-mono text-aro-xs text-aro-ink-2 hover:underline"
-              href={`https://github.com/samjuniors/OLYQA/commit/${version.commit}`}
+              href={`https://github.com/samjuniors/olyqa-agent/commit/${version.commit}`}
               native
             >
               {version.commit.slice(0, 14)}

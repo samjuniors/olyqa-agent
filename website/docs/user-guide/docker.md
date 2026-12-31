@@ -19,8 +19,8 @@ OLYQA publishes no prebuilt image. Build it from a checkout of the repository; t
 rest of this page uses the resulting `hermes-agent` tag:
 
 ```sh
-git clone https://github.com/samjuniors/OLYQA.git
-cd OLYQA
+git clone https://github.com/samjuniors/olyqa-agent.git
+cd olyqa-agent
 docker build -t hermes-agent .
 ```
 
@@ -734,7 +734,7 @@ From inside the OLYQA container, the sidecar is reachable at `http://my-tool:<po
 
 ### Broadly useful tools — open an issue or pull request
 
-If a tool is likely to be useful to most OLYQA users, consider contributing it upstream rather than carrying it in a private derived image. Open an issue or pull request on the [hermes-agent repository](https://github.com/samjuniors/OLYQA) describing the tool and its use case. Tools that get bundled into the official image benefit every user and avoid the maintenance overhead of a downstream fork.
+If a tool is likely to be useful to most OLYQA users, consider contributing it upstream rather than carrying it in a private derived image. Open an issue or pull request on the [hermes-agent repository](https://github.com/samjuniors/olyqa-agent) describing the tool and its use case. Tools that get bundled into the official image benefit every user and avoid the maintenance overhead of a downstream fork.
 
 ## Connecting to local inference servers (vLLM, Ollama, etc.)
 

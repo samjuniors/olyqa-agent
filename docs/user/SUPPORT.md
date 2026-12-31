@@ -2,8 +2,8 @@
 
 1. Run `olyqa doctor`. It checks your setup and lists what to fix.
 2. Look through the [installation troubleshooting](../../INSTALL.md#troubleshooting) and [known issues](KNOWN-ISSUES.md).
-3. Search the [existing issues](https://github.com/samjuniors/OLYQA/issues?q=is%3Aissue).
-4. Still stuck? [Open an issue](https://github.com/samjuniors/OLYQA/issues/new/choose) and choose the bug, setup help or feature form.
+3. Search the [existing issues](https://github.com/samjuniors/olyqa-agent/issues?q=is%3Aissue).
+4. Still stuck? [Open an issue](https://github.com/samjuniors/olyqa-agent/issues/new/choose) and choose the bug, setup help or feature form.
 
 OLYQA is maintained by one person, so replies can take a while.
 

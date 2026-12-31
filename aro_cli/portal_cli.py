@@ -9,7 +9,7 @@ from aro_cli.config import load_config
 
 DEFAULT_PORTAL_URL = "https://portal.nousresearch.com"
 SUBSCRIPTION_URL = "https://portal.nousresearch.com/manage-subscription"
-DOCS_URL = "https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/features/tool-gateway.md"
+DOCS_URL = "https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/user-guide/features/tool-gateway.md"
 # Static `portal tools` catalog — the partners Tool Gateway routes to today: (key, label, partner).
 _CATALOG = [
     ("web", "Web search & extract", "Nous-managed"),

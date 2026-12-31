@@ -81,7 +81,7 @@ export function SidebarLoadErrorState({ onRetry }: { onRetry: () => void }) {
 }
 
 const SESSION_STORAGE_RECOVERY_URL =
-  'https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/session-storage-recovery.md#when-the-three-steps-do-not-work'
+  'https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/user-guide/session-storage-recovery.md#when-the-three-steps-do-not-work'
 
 interface SidebarStorageCorruptNoticeProps {
   openRecoveryGuide?: (url: string) => void

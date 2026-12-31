@@ -14,8 +14,8 @@ You don't need to install Python or Node yourself. The setup script downloads pi
 ## Windows (PowerShell)
 
 ```powershell
-git clone -b main https://github.com/samjuniors/OLYQA.git
-cd OLYQA
+git clone -b main https://github.com/samjuniors/olyqa-agent.git
+cd olyqa-agent
 .\setup-olyqa.ps1
 .\activate.ps1
 olyqa setup
@@ -33,8 +33,8 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ## macOS and Linux
 
 ```bash
-git clone -b main https://github.com/samjuniors/OLYQA.git
-cd OLYQA
+git clone -b main https://github.com/samjuniors/olyqa-agent.git
+cd olyqa-agent
 bash ./setup-olyqa.sh
 source ./activate
 olyqa setup
@@ -72,6 +72,6 @@ Your data stays in `~/.olyqa` (Windows: `%LOCALAPPDATA%\olyqa`) until you delete
 | `olyqa: command not found` | Open a new terminal, or run `source ./activate` (PowerShell: `.\activate.ps1`) from the OLYQA folder. |
 | Setup fails while downloading | Check your network or proxy, then run the setup script again. |
 | The model doesn't answer | Run `olyqa doctor`, then `olyqa model` to check the provider, model name and key. |
-| Something else | Run `olyqa logs errors` and `olyqa dump`, then [open an issue](https://github.com/samjuniors/OLYQA/issues/new/choose) with the output. Remove any keys or private paths first. |
+| Something else | Run `olyqa logs errors` and `olyqa dump`, then [open an issue](https://github.com/samjuniors/olyqa-agent/issues/new/choose) with the output. Remove any keys or private paths first. |
 
 Known problems and workarounds are listed in [docs/user/KNOWN-ISSUES.md](docs/user/KNOWN-ISSUES.md).

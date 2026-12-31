@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/samjuniors/OLYQA/actions/workflows/ci.yaml"><img alt="CI" src="https://github.com/samjuniors/OLYQA/actions/workflows/ci.yaml/badge.svg?branch=OLYQA"></a>
-  <a href="https://github.com/samjuniors/OLYQA/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/samjuniors/OLYQA"></a>
+  <a href="https://github.com/samjuniors/olyqa-agent/actions/workflows/ci.yaml"><img alt="CI" src="https://github.com/samjuniors/olyqa-agent/actions/workflows/ci.yaml/badge.svg?branch=OLYQA"></a>
+  <a href="https://github.com/samjuniors/olyqa-agent/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/samjuniors/olyqa-agent"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg">
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
@@ -41,10 +41,10 @@ $ olyqa
 
 | | Windows 10 and 11 | macOS | Linux |
 | --- | --- | --- | --- |
-| **Desktop app** | [Installer (`.exe`)](https://github.com/samjuniors/OLYQA/releases/latest) | Not released | [Preview (AppImage)](https://github.com/samjuniors/OLYQA/releases/latest) |
+| **Desktop app** | [Installer (`.exe`)](https://github.com/samjuniors/olyqa-agent/releases/latest) | Not released | [Preview (AppImage)](https://github.com/samjuniors/olyqa-agent/releases/latest) |
 | **Command line and terminal UI** | [Install](#windows-powershell) | [Install](#macos-and-linux) | [Install](#macos-and-linux) |
 
-The desktop downloads are not code-signed yet, so Windows shows a warning: see [Desktop app](#desktop-app). OLYQA is early software, so expect rough edges and check the [known issues](docs/user/KNOWN-ISSUES.md). Please [report problems](https://github.com/samjuniors/OLYQA/issues).
+The desktop downloads are not code-signed yet, so Windows shows a warning: see [Desktop app](#desktop-app). OLYQA is early software, so expect rough edges and check the [known issues](docs/user/KNOWN-ISSUES.md). Please [report problems](https://github.com/samjuniors/olyqa-agent/issues).
 
 ## Why OLYQA
 
@@ -63,8 +63,8 @@ The desktop downloads are not code-signed yet, so Windows shows a warning: see [
 ### Windows (PowerShell)
 
 ```powershell
-git clone -b main https://github.com/samjuniors/OLYQA.git
-cd OLYQA
+git clone -b main https://github.com/samjuniors/olyqa-agent.git
+cd olyqa-agent
 .\setup-olyqa.ps1
 .\activate.ps1
 ```
@@ -72,8 +72,8 @@ cd OLYQA
 ### macOS and Linux
 
 ```bash
-git clone -b main https://github.com/samjuniors/OLYQA.git
-cd OLYQA
+git clone -b main https://github.com/samjuniors/olyqa-agent.git
+cd olyqa-agent
 bash ./setup-olyqa.sh
 source ./activate
 ```
@@ -207,7 +207,7 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 
 ## Desktop app
 
-OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Download the installer from the [Releases page](https://github.com/samjuniors/OLYQA/releases).
+OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Download the installer from the [Releases page](https://github.com/samjuniors/olyqa-agent/releases).
 
 The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open it. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\olyqa`, the same folder the `olyqa` command uses, and are kept when you update.
 

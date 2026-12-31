@@ -85,7 +85,7 @@ OLYQA may selectively reuse backend improvements from upstream, subject to licen
 The beta line is **not** a stable release. Native prerelease packaging must use the exact version in the tag **and** a distinct beta update channel and user data identity.
 
 First have the release owner approve the release commit, then push its Git
-tag to `samjuniors/OLYQA`. This is distinct from publishing installer assets.
+tag to `samjuniors/olyqa-agent`. This is distinct from publishing installer assets.
 On Windows, check out that exact tag in a clean clone, install the locked
 workspace dependencies, and use the repository-managed Node/npm toolchain
 (see `pm/lock.json`):
@@ -102,7 +102,7 @@ Use `--allow-unsigned` only when an unsigned installer is explicitly approved. I
 The controlled builder validates the installer version, package identity, update feed, installer digest, file size, and blockmap. These checks do not replace native installation and upgrade testing.
 
 `--dry-run` prints the commands without contacting GitHub. `--build`
-requires `samjuniors/OLYQA` to advertise the exact source tag at the checked-out
+requires `samjuniors/olyqa-agent` to advertise the exact source tag at the checked-out
 commit, then packages with publishing disabled. It checks that the packaged
 install stamp points to that commit, so first run can fetch it.
 
@@ -137,7 +137,9 @@ before the GitHub Release is published.
 
 ## Release branch (from beta.2)
 
-`samjuniors/OLYQA` is public, and users install from it directly. There is no separate mirror.
+`samjuniors/olyqa-agent` is public, and users install from it directly. There is no separate mirror.
+It replaced `samjuniors/OLYQA` on 31 December 2026. Tags and releases up to 1.0.4 stayed there, and
+versions up to 1.0.4 look for updates there, so their users need one manual install of a newer version.
 
 The repository history was replaced on 23 December 2026, and the `AroMain` branch is gone. The
 withdrawn 1.0.0 desktop installer looks for its original commit on that branch, so it can no longer
@@ -167,9 +169,9 @@ eligible reviewer can approve owner-authored changes before requiring code-owner
 CLI and TUI (`olyqa`, `olyqa --tui`) then install with:
 
 ```powershell
-irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.ps1 | iex
 ```
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.sh | bash
 ```

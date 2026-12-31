@@ -374,6 +374,6 @@ def run_whatsapp_cloud_setup() -> int:
         "    • Verified badge (the green check):",
         "        Requires Meta's business verification process —",
         "        Business Manager → Security Center → Start Verification.", "",
-        "  Docs: https://github.com/samjuniors/OLYQA/tree/OLYQA/website/docs/user-guide",
+        "  Docs: https://github.com/samjuniors/olyqa-agent/tree/OLYQA/website/docs/user-guide",
         "        messaging/whatsapp-cloud", "")
     return 0

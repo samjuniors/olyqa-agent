@@ -26,7 +26,7 @@ import { ExternalLink, Loader2Icon, Lock } from '@/lib/icons'
 import { $sendDiagnostics, confirmSendDiagnostics, dismissSendDiagnostics } from '@/store/send-diagnostics'
 
 const SUPPORT_LINKS = [
-  { key: 'github', url: 'https://github.com/samjuniors/OLYQA/issues' }
+  { key: 'github', url: 'https://github.com/samjuniors/olyqa-agent/issues' }
 ] as const
 
 export function SendDiagnosticsHost() {

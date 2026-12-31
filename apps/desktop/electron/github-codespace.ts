@@ -18,7 +18,7 @@ const INSTALL_TIMEOUT_MS = 20 * 60_000
 const POLL_MS = 5_000
 /** Starts OLYQA from a login shell: only there does GitHub set its token and the user's codespace secrets, such as a model key. */
 export const CODESPACE_LAUNCHER = '~/.local/bin/olyqa-codespace'
-const INSTALL_URL = 'https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh'
+const INSTALL_URL = 'https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.sh'
 
 /** A codespace answers through `gh`, which is far slower to connect than a plain SSH host. */
 export const CODESPACE_CONNECT_TIMEOUT_MS = 90_000

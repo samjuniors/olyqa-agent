@@ -153,7 +153,6 @@ provider. Its surface roles and explicit light/dark seed palettes repaint the
 whole shell together. Root rem sizing remains 16px; chat and menu text use
 their own 13px roles. Assistant actions align beneath the reply's left edge.
 F11 and View's fullscreen command use the existing native window-control IPC.
-See `LIVE-PARITY-AUDIT.md` for current live coverage and remaining gaps.
 
 1. **Flat, not boxed.** No card-in-card, no divider borders inside a panel.
    Group with whitespace and at most one hairline.

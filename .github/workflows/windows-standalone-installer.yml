@@ -50,7 +50,7 @@ concurrency:
 
 env:
   HERMES_PAYLOAD_TAG: ${{ inputs.tag || 'v0.0.0' }}
-  ARO_RELEASE_REPOSITORY: samjuniors/OLYQA
+  ARO_RELEASE_REPOSITORY: samjuniors/olyqa-agent
   # Partner Center > Product identity. Unset, the MSIX carries placeholders and
   # is a test build only: the Store refuses an identity it did not issue.
   OLYQA_STORE_IDENTITY_NAME: ${{ vars.OLYQA_STORE_IDENTITY_NAME }}

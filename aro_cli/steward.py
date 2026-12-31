@@ -41,7 +41,7 @@ STEWARD_UPDATE_MESSAGES = {
         "\n"
         "Manage updates from within the desktop app.\n"
         "Prefer a self-managed source install? See:\n"
-        "  https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/switching-to-source.md"
+        "  https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/user-guide/switching-to-source.md"
     ),
     STEWARD_NIX: (
         "✗ This OLYQA runs from the Nix store.\n"

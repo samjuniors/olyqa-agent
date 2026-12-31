@@ -24,7 +24,7 @@ import {
   type UpdateTarget
 } from '@/store/updates'
 
-const RELEASE_NOTES_URL = 'https://github.com/samjuniors/OLYQA/releases'
+const RELEASE_NOTES_URL = 'https://github.com/samjuniors/olyqa-agent/releases'
 const INSTALLER_URL = RELEASE_NOTES_URL
 
 export type UpdateStatusTone = 'idle' | 'available' | 'error' | 'unsupported'

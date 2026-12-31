@@ -11,7 +11,7 @@ import { expect, it, vi } from 'vitest'
 import * as updaterProcess from '../updater-process'
 
 import { type CheckoutStrategyDeps, createCheckoutStrategy } from './checkout'
-import { readSourceUpdate, type SourceUpdate } from './checkout-source'
+import { followMovedRepository, readSourceUpdate, type SourceUpdate } from './checkout-source'
 
 const execute: typeof execFile.__promisify__ = promisify(execFile)
 const repository: string = path.resolve(import.meta.dirname, '../../../..')
@@ -109,7 +109,7 @@ function channelRecord(channel: 'stable' | 'canary', sequence: number): FixtureR
   return {
     schema: 1,
     name: channel,
-    repository: 'samjuniors/OLYQA',
+    repository: 'samjuniors/olyqa-agent',
     policy: channel === 'stable' ? 'stable-release' : 'canary-release',
     state: 'active',
     revision: 1,
@@ -159,7 +159,7 @@ function buildManifest(
       schema: 1,
       buildId: id,
       channel,
-      repository: 'samjuniors/OLYQA',
+      repository: 'samjuniors/olyqa-agent',
       commit: sha,
       sourceVersion: tag.replace(/^v/, '').split('+')[0],
       releaseTag: tag,
@@ -257,12 +257,12 @@ it('carries each install channel from Python publication checks into the source 
         })
       )
       responses.set(`/${manifestKey(channel)}`, body)
-      responses.set(`/repos/samjuniors/OLYQA/releases/tags/${tags[channel]}`, {
+      responses.set(`/repos/samjuniors/olyqa-agent/releases/tags/${tags[channel]}`, {
         tag_name: tags[channel],
         draft: false,
         prerelease: channel === 'canary'
       })
-      responses.set(`/repos/samjuniors/OLYQA/commits/${tags[channel]}`, { sha })
+      responses.set(`/repos/samjuniors/olyqa-agent/commits/${tags[channel]}`, { sha })
     }
 
     responses.set('/releases/stable/release-candidates.json', { tag: tags.stable, commit: commits[1] })
@@ -272,7 +272,7 @@ it('carries each install channel from Python publication checks into the source 
       JSON.stringify({
         schema: 1,
         name: 'main',
-        repository: 'samjuniors/OLYQA',
+        repository: 'samjuniors/olyqa-agent',
         policy: 'source-branch',
         state: 'active',
         revision: 1,
@@ -487,3 +487,19 @@ _source_releases._PUBLIC_BASE = 'https://channels.example.invalid'
     fs.rmSync(temporary, { recursive: true, force: true })
   }
 }, 30000)
+
+it('moves an engine from the old repository to the new one, and leaves other remotes alone', async () => {
+  const root: string = fs.mkdtempSync(path.join(os.tmpdir(), 'olyqa-moved-'))
+  const git = (...args: string[]): string => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim()
+  git('init', '-q')
+  git('remote', 'add', 'origin', 'https://github.com/samjuniors/OLYQA.git')
+
+  expect(await followMovedRepository('git', root)).toBe(true)
+  expect(git('config', '--get', 'remote.origin.url')).toBe('https://github.com/samjuniors/olyqa-agent.git')
+  expect(await followMovedRepository('git', root)).toBe(false)
+
+  git('remote', 'set-url', 'origin', 'https://github.com/someone/OLYQA.git')
+  expect(await followMovedRepository('git', root)).toBe(false)
+  expect(git('config', '--get', 'remote.origin.url')).toBe('https://github.com/someone/OLYQA.git')
+  fs.rmSync(root, { recursive: true, force: true })
+})

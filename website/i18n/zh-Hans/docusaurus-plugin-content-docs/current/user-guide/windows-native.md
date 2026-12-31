@@ -20,7 +20,7 @@ OLYQA 可在 Windows 10 和 Windows 11 上原生运行——无需 WSL、Cygwin 
 打开 **PowerShell**（或 Windows Terminal）并运行：
 
 ```powershell
-git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
+git clone https://github.com/samjuniors/olyqa-agent.git; cd olyqa-agent; .\setup-olyqa.ps1
 ```
 
 无需管理员权限。安装程序会写入 `%LOCALAPPDATA%\olyqa\`，并将 `olyqa` 添加到你的**用户 PATH**——安装完成后打开新终端即可使用。
@@ -28,7 +28,7 @@ git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
 **安装程序选项：**
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1))) -NonInteractive -Branch main
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.ps1))) -NonInteractive -Branch main
 ```
 
 | 参数 | 用途 |

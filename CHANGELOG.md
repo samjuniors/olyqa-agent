@@ -4,6 +4,7 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
+- OLYQA moved to a new GitHub repository, `samjuniors/olyqa-agent`. Versions up to 1.0.4 look for updates in the old one, so install the next version once by hand, over the old one. After that, **Update now** works again, and your chats, keys and settings stay.
 - New installs keep the engine in a folder named `olyqa-agent` inside the OLYQA home. An install you already have stays in its `hermes-agent` folder and keeps updating, backing up and uninstalling as before.
 - The app and the Python package now include OLYQA's LICENSE and NOTICE files. The About page no longer repeats the credit line; it stays in those files and the README.
 - Fixed the About page showing the old version after **Update now** replaced the app, until the engine update that follows it was done.

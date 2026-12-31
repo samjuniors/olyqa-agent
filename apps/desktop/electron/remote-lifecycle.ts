@@ -265,7 +265,7 @@ async function locateHermes(ssh, remoteHermesPath) {
 
   const err: any = new Error(
     'OLYQA is not installed on the remote host (could not find its command). ' +
-      'Install it on the remote with:  curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash  ' +
+      'Install it on the remote with:  curl -fsSL https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.sh | bash  ' +
       '— or set the OLYQA path explicitly in the SSH connection settings.'
   )
 

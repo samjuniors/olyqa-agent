@@ -72,9 +72,9 @@ UPDATE_TIMEOUT = 1200.0
 CMD_TIMEOUT = 300.0
 GATEWAY_READY_TIMEOUT = 240.0
 CANONICAL_URLS = (
-    "https://github.com/samjuniors/OLYQA.git",
-    "https://github.com/samjuniors/OLYQA",
-    "git@github.com:samjuniors/OLYQA.git",
+    "https://github.com/samjuniors/olyqa-agent.git",
+    "https://github.com/samjuniors/olyqa-agent",
+    "git@github.com:samjuniors/olyqa-agent.git",
 )
 NEXT_MARKER = ".hermes-e2e-next"
 # Captured before any machine strips PATH: harness plumbing (serve.git, rev-parse) only.

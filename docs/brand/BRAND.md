@@ -114,7 +114,7 @@ their pre-rebrand spelling so beta installs update in place and keep their data:
 | CLI | `olyqa` (plus internal `hermes*` aliases) | Scripts and docs on users' machines |
 | Env vars | `ARO_*` (with legacy `HERMES_*` fallbacks) | Existing configs |
 | MSIX org | `Samjuniors.Aro*` | Package family of existing installs |
-| Repo | `samjuniors/OLYQA` | Release and update URLs |
+| Repo | `samjuniors/olyqa-agent` | Release and update URLs |
 
 The home dir moved to `~/.olyqa` (`%LOCALAPPDATA%\olyqa` on Windows) in 1.0.0; the installers copy
 the user data of a pre-1.0.0 `~/.aro` over once (`aro_migration.py`) and leave the old folder alone.

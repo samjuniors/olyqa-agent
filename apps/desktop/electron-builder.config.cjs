@@ -57,9 +57,9 @@ const channelRequest = channelBuildRequest()
 
 /** @typedef {import("app-builder-lib").Configuration} Configuration */
 
-// Releases and the update feed live in the public samjuniors/OLYQA repository. Set
+// Releases and the update feed live in the public samjuniors/olyqa-agent repository. Set
 // ARO_RELEASE_REPOSITORY to publish a test build elsewhere.
-const [owner, repo] = (process.env.ARO_RELEASE_REPOSITORY || 'samjuniors/OLYQA').split('/')
+const [owner, repo] = (process.env.ARO_RELEASE_REPOSITORY || 'samjuniors/olyqa-agent').split('/')
 if (!owner || !repo) {
   throw new Error(`invalid ARO_RELEASE_REPOSITORY ${process.env.ARO_RELEASE_REPOSITORY}`)
 }
@@ -312,7 +312,7 @@ module.exports = {
   },
   linux: {
     category: 'Development',
-    maintainer: 'samjuniors <https://github.com/samjuniors/OLYQA/issues>',
+    maintainer: 'samjuniors <https://github.com/samjuniors/olyqa-agent/issues>',
     synopsis: light
       ? 'Remote-only desktop client for OLYQA.'
       : 'Native desktop workspace for OLYQA.',

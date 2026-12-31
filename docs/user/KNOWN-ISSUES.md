@@ -1,10 +1,11 @@
 # Known issues
 
-Known limitations of OLYQA, with workarounds. Report anything else on [GitHub Issues](https://github.com/samjuniors/OLYQA/issues).
+Known limitations of OLYQA, with workarounds. Report anything else on [GitHub Issues](https://github.com/samjuniors/olyqa-agent/issues).
 
 ## Install and data
 
-- **`olyqa update` can stall if the OLYQA folder is on a branch you made yourself.** The project history was replaced on 23 December 2026, and comparing the old history with the new one never finishes. Press Ctrl+C, run `git checkout main` in the OLYQA folder, then update again. Your branch is kept.
+- **`olyqa update` can stall if the OLYQA folder is on a branch you made yourself.** The project history was replaced on 23 and 31 December 2026, and comparing the old history with the new one never finishes. Press Ctrl+C, run `git checkout main` in the OLYQA folder, then update again. Your branch is kept.
+- **Versions up to 1.0.4 don't find newer ones by themselves.** OLYQA moved to a new GitHub repository on 31 December 2026, and those versions look at the old one. Download the next Windows or Linux app from the [Releases page](https://github.com/samjuniors/olyqa-agent/releases) once it is there and install it over the old one, or run the install command from [INSTALL.md](../../INSTALL.md) again. Your chats, keys and settings stay.
 - **The withdrawn 1.0.0 Windows installer can't complete a new installation.** Use 1.0.1 or later instead.
 - **OLYQA uses `~/.olyqa`, not `~/.hermes`.** OLYQA never reads an existing Hermes Agent install. To use data from the first beta, set `ARO_HOME` to the old folder or copy its contents into `~/.olyqa`.
 - **Some internal names still say Hermes,** for example the `hermes-gateway` service name and some environment variables (`HERMES_*`). They work as expected and will be renamed over time.

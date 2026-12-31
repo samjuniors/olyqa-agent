@@ -190,3 +190,20 @@ def test_rerun_marks_partial_clone_packs_when_the_fetch_crashes(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     assert (install / "README").read_text() == "two"
     assert all(p.with_suffix(".promisor").exists() for p in packs)
+
+
+def test_rerun_leaves_the_old_repository_and_keeps_the_old_tip(tmp_path):
+    """The project moved to samjuniors/olyqa-agent, whose history shares no commit with older installs."""
+    old = _origin(tmp_path / "old", "old")
+    assert _stage(tmp_path, old).returncode == 0
+    install = tmp_path / "install"
+    before = _git(install, "rev-parse", "HEAD")
+    _git(install, "remote", "set-url", "origin", "https://github.com/samjuniors/OLYQA.git")
+    new = _origin(tmp_path / "new", "new")
+    config = tmp_path / "gitconfig"
+    config.write_text(f'[url "{new.as_posix()}"]\n\tinsteadOf = https://github.com/samjuniors/olyqa-agent.git\n')
+    result = _run(tmp_path, "stage_repository", env={"HERMES_REPO_URL": "", "GIT_CONFIG_GLOBAL": str(config)})
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert _git(install, "config", "--get", "remote.origin.url") == "https://github.com/samjuniors/olyqa-agent.git"
+    assert (install / "README").read_text() == "new"
+    assert before in _git(install, "for-each-ref", "--format=%(objectname)", "refs/hermes-update-backups/")

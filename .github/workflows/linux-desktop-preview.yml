@@ -77,7 +77,7 @@ jobs:
       - name: Build the AppImage
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          ARO_RELEASE_REPOSITORY: samjuniors/OLYQA
+          ARO_RELEASE_REPOSITORY: samjuniors/olyqa-agent
         run: |
           npm run build --workspace apps/desktop
           npm run builder --workspace apps/desktop -- --linux AppImage --x64 \

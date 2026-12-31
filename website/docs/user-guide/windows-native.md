@@ -28,7 +28,7 @@ No admin rights required. The installer goes to `%LOCALAPPDATA%\olyqa\` and adds
 **Installer options** use a scriptblock:
 
 ```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1))) -NonInteractive -Branch main
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/samjuniors/olyqa-agent/main/scripts/install.ps1))) -NonInteractive -Branch main
 ```
 
 | Parameter | Purpose |
