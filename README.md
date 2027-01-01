@@ -211,7 +211,7 @@ OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). 
 
 The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open it. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\olyqa`, the same folder the `olyqa` command uses, and are kept when you update.
 
-From 1.0.4 on, **Update now** in the app updates it in place. To move from 1.0.1, run the new installer once.
+From 1.0.5 on, **Update now** in the app updates it in place. To move from 1.0.4 or older, run the new installer once, over the old version.
 
 To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 
