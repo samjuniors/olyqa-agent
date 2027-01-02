@@ -1,8 +1,8 @@
 """Cross-writer invariant: every private-credential file is 0600 from the moment its temp file exists.
 
 The credential writers (auth.json, MCP OAuth tokens, secret-source cache, iron-proxy state, the
-exchanged-JWT store, the Photon sidecar record, pairing data, the vault blob, the third-party
-credential file, the spawn ledger, the meet-node token) all funnel through ``utils.atomic_json_write`` / ``atomic_write_text`` /
+exchanged-JWT store, the Photon sidecar record, pairing data, the vault blob, the spawn
+ledger, the meet-node token) all funnel through ``utils.atomic_json_write`` / ``atomic_write_text`` /
 ``atomic_write_bytes`` with ``mode=0o600``. The contract under test: the *temp* file is created
 with mode 0600 (``O_EXCL``) BEFORE any byte lands and the final file carries 0600 — never
 "open at umask, then chmod" (the #19673 window). POSIX-only: mode bits are not enforced on Windows.
@@ -43,7 +43,6 @@ def opens_spy(monkeypatch):
 
 def _writers(home: Path, monkeypatch):
     """``(label, callable, target_path)`` for every private-credential writer."""
-    from agent import anthropic_credentials
     from agent.secret_sources._cache import CachedFetch, DiskCache
     from agent.proxy_sources import iron_proxy
     from agent.vault_store import VaultStore
@@ -64,8 +63,6 @@ def _writers(home: Path, monkeypatch):
     return [
         ("auth.json", lambda: auth_mod._save_auth_store({"version": auth_mod.AUTH_STORE_VERSION, "providers": {}}),
          auth_mod._auth_file_path()),
-        ("third-party credentials", lambda: anthropic_credentials._atomic_write_private_json(
-            home / "cc" / ".credentials.json", {"tok": 1}), home / "cc" / ".credentials.json"),
         ("mcp oauth tokens", lambda: mcp_oauth._write_json(home / "mcp" / "probe.tokens.json", {"access_token": "x"}),
          home / "mcp" / "probe.tokens.json"),
         ("secret-source cache", lambda: cache.write("k", CachedFetch(secrets={"A": "b"}, fetched_at=1.0), 60, home),

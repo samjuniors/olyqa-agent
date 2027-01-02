@@ -58,7 +58,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `olyqa whatsapp` | Configure and pair the WhatsApp bridge. |
 | `olyqa whatsapp-cloud` | Configure the official Meta WhatsApp Business Cloud API adapter (Business account + public webhook required). Distinct from `olyqa whatsapp` (Baileys personal-account bridge). |
 | `olyqa slack` | Slack helpers (currently: generate the app manifest with every command as a native slash). |
-| `olyqa auth` | Manage credentials — add, list, remove, reset, status, logout. Handles OAuth flows for Codex/Nous/Anthropic. |
+| `olyqa auth` | Manage credentials — add, list, remove, reset, status, logout. Handles OAuth flows for Codex/Nous. |
 | `olyqa login` / `logout` | **Deprecated** — use `olyqa auth` instead. |
 | `olyqa send` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
 | `olyqa peer` | Register peer OLYQA gateways on other machines and DM their agents' canonical Bot Chats (`olyqa peer dm <peer>[/<agent>] "…"`). The transport behind cross-machine bot-to-bot messaging. |
@@ -277,7 +277,7 @@ olyqa model
 
 Use this when you want to:
 - **add a new provider** (OpenRouter, Anthropic, Copilot, DeepSeek, custom, etc.)
-- log into OAuth-backed providers (Anthropic, Copilot, Codex, Nous Portal)
+- log into OAuth-backed providers (Copilot, Codex, Nous Portal)
 - enter or update API keys
 - pick from provider-specific model lists
 - configure a custom/self-hosted endpoint
@@ -682,7 +682,6 @@ olyqa auth list                                         # Show all pools
 olyqa auth list openrouter                              # Show specific provider
 olyqa auth add openrouter --api-key sk-or-v1-xxx        # Add API key
 olyqa auth add openrouter --type oauth                  # Browser login (OpenRouter PKCE) mints a key for you
-olyqa auth add anthropic --type oauth                   # Add OAuth credential
 olyqa auth add openai-codex --type oauth --priority 0   # Add an account and try it first
 olyqa auth add openai-codex --browser                   # Codex: browser auth-code + PKCE on localhost:1455 instead of device code
 olyqa auth remove openrouter 2                          # Remove by index
@@ -700,7 +699,7 @@ Subcommands: `add`, `list`, `remove`, `reset`, `priority`, `refresh`, `status`, 
 ## `olyqa usage`
 
 The account-limits block of the `/usage` slash command — Codex 5-hour / weekly windows, plan and banked
-resets; Anthropic OAuth windows; OpenRouter credits — without starting a session, so shell scripts and cron
+resets; OpenRouter credits — without starting a session, so shell scripts and cron
 jobs can read it.
 
 ```bash

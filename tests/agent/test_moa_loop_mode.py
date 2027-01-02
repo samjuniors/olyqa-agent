@@ -636,14 +636,11 @@ def test_references_parallel_interrupt_aborts_wait(monkeypatch):
 
 
 
-def test_slot_runtime_anthropic_oauth_routes_through_provider_branch(monkeypatch):
+def test_slot_runtime_anthropic_routes_through_provider_branch(monkeypatch):
     """Native anthropic slots must keep their provider identity, not collapse to custom.
 
-    anthropic OAuth setup-tokens (sk-ant-oat*) require Bearer auth + the
-    ``anthropic-beta: oauth-*`` header, which only the anthropic provider branch
-    of call_llm adds. _slot_runtime forwards the resolved base_url/api_key for
-    every provider now; the single chokepoint that must NOT collapse anthropic
-    to provider=custom (which would send the token as x-api-key → bare 429) is
+    _slot_runtime forwards the resolved base_url/api_key for every provider; the single
+    chokepoint that must not collapse anthropic to provider=custom is
     _resolve_task_provider_model via _preserve_provider_with_base_url.
     """
     from agent import moa_loop

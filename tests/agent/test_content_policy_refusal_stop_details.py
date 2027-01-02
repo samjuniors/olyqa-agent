@@ -12,7 +12,6 @@ def _agent():
 
     agent = MagicMock()
     agent.api_mode, agent.provider, agent.model, agent.log_prefix = "anthropic_messages", "anthropic", "claude", ""
-    agent._is_anthropic_oauth = False
     agent._get_transport.return_value = get_transport("anthropic_messages")
     agent._has_pending_fallback.return_value = False
     agent._try_activate_fallback.return_value = False

@@ -36,8 +36,7 @@ export function currentPickerSelection(
  *  `xai-oauth` never reads as the plain `xai` key path, and internal route names
  *  never reach user-facing copy. */
 export const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
-  anthropic: 'Anthropic Account',
-  'claude-code': 'Anthropic OAuth: Required Extra Usage Credits to Use Subscription',
+  anthropic: 'Anthropic',
   'minimax-oauth': 'MiniMax',
   nous: 'Nous Portal',
   'openai-codex': 'ChatGPT or Codex Subscription',

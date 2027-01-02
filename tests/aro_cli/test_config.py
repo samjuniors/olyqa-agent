@@ -496,7 +496,7 @@ class TestSaveEnvValueSecure:
 
         with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}, clear=False):
             os.environ.pop("ANTHROPIC_TOKEN", None)
-            token = "sk-ant-oat01-abc#xyz#more"
+            token = "bearer-abc#xyz#more"
             save_env_value("ANTHROPIC_TOKEN", token)
 
             content = (tmp_path / ".env").read_text(encoding="utf-8")

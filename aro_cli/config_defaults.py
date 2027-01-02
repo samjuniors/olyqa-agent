@@ -1751,10 +1751,9 @@ DEFAULT_CONFIG = {
     # "tone", "style"}}.
     "personalities": {},
     "auth": {  # Login policy (credentials themselves live in auth.json / .env).
-        # Borrow and refresh the Codex CLI (~/.codex/auth.json) and Claude Code (~/.claude/.credentials.json)
-        # logins automatically when Hermes has no usable login of its own. Their refresh tokens are single-use
-        # and rotate, so two programs on one login can log each other out; set false to make Hermes use only
-        # its own logins (`olyqa auth add <provider>`). `olyqa auth add openai-codex` still offers the import
+        # Borrow and refresh the Codex CLI login (~/.codex/auth.json) automatically when Hermes has no usable
+        # login of its own. Its refresh token is single-use and rotates, so two programs on one login can log
+        # each other out; set false to make Hermes use only its own logins (`olyqa auth add <provider>`). `olyqa auth add openai-codex` still offers the import
         # interactively.
         "adopt_external_logins": True,
         # How `olyqa auth add openai-codex` / `olyqa model` sign in to OpenAI Codex.

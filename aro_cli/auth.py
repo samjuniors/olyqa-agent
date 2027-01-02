@@ -22,7 +22,7 @@ import threading
 import time
 import webbrowser  # noqa: F401  (tests patch auth_mod.webbrowser.open; same module object)
 
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass, field
 from functools import partial
 from datetime import datetime, timezone
@@ -31,6 +31,7 @@ from typing import Any, Callable, Dict, FrozenSet, Iterable, List, Optional, Tup
 from urllib.parse import urlparse
 
 from aro_constants import OPENROUTER_BASE_URL, hermes_home_key, secure_parent_dir
+from agent.anthropic_credentials import CLAUDE_PLAN_NOT_SUPPORTED, is_claude_plan_token
 from agent.credential_persistence import sanitize_borrowed_credential_payload
 from utils import atomic_json_write, env_float, file_signature, is_truthy_value  # noqa: F401  (env_float: agent.credential_pool reads auth_mod.env_float)
 from aro_cli.auth_zai_kimi import (  # noqa: F401  re-exported
@@ -209,13 +210,8 @@ _REGISTRY_ROWS: Tuple[Any, ...] = (
         client_id=MINIMAX_OAUTH_CLIENT_ID, scope=MINIMAX_OAUTH_SCOPE,
         extra={"region": "global", "cn_portal_base_url": MINIMAX_OAUTH_CN_BASE,
                "cn_inference_base_url": MINIMAX_OAUTH_CN_INFERENCE}),
-    # CLAUDE_CODE_OAUTH_TOKEN is NOT an API key despite auth_type="api_key": `claude setup-token`
-    # yields an `sk-ant-oat01…` OAuth token (401s as x-api-key, 429s as bare Bearer). It stays in
-    # this tuple because the tuple doubles as the credential-DISCOVERY list
-    # (agent/credential_pool.py builds its env scan from it); the adapter routes it down the OAuth
-    # path by prefix. Only ANTHROPIC_API_KEY and ANTHROPIC_TOKEN are usable as literal API keys.
     ("anthropic", "Anthropic", "https://api.anthropic.com",
-     ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"), "ANTHROPIC_BASE_URL"),
+     ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN"), "ANTHROPIC_BASE_URL"),
     ("alibaba", "Qwen Cloud", "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
      ("DASHSCOPE_API_KEY",), "DASHSCOPE_BASE_URL"),
     ("alibaba-coding-plan", "Alibaba Cloud (Coding Plan)", "https://coding-intl.dashscope.aliyuncs.com/v1",
@@ -269,7 +265,7 @@ sync_plugin_provider_registry()
 
 
 def get_anthropic_key() -> str:
-    """First usable Anthropic credential (``.env`` preferred over a stale shell export), or ``""``.
+    """First usable Anthropic API key (``.env`` preferred over a stale shell export), or ``""``.
 
     Order mirrors ``PROVIDER_REGISTRY["anthropic"].api_key_env_vars``.
 
@@ -278,7 +274,8 @@ def get_anthropic_key() -> str:
     """
     from aro_cli.config import get_env_value_prefer_dotenv
     env_vars = PROVIDER_REGISTRY["anthropic"].api_key_env_vars
-    return next((v for v in (get_env_value_prefer_dotenv(var) or "" for var in env_vars) if v), "")
+    return next((v for v in (get_env_value_prefer_dotenv(var) or "" for var in env_vars)
+                 if v and not is_claude_plan_token(v)), "")
 
 
 # ── Secret validation ───────────────────────────────────────────────────────────────────────────────
@@ -309,13 +306,14 @@ def _is_placeholder_shape(value: str) -> bool:
 
 
 def has_usable_secret(value: Any, *, min_length: int = 4) -> bool:
-    """Return True when a configured secret looks usable, not empty/placeholder."""
+    """Return True when a configured secret looks usable: not empty, a placeholder or a Claude plan token."""
     if not isinstance(value, str):
         return False
     cleaned = value.strip()
     return (len(cleaned) >= min_length
             and cleaned.lower() not in _PLACEHOLDER_SECRET_VALUES
-            and not _is_placeholder_shape(cleaned))
+            and not _is_placeholder_shape(cleaned)
+            and not is_claude_plan_token(cleaned))
 
 
 # Known API-key prefixes per provider. Only listed providers get prefix validation; everyone else
@@ -954,15 +952,46 @@ def is_runtime_provider_routable(provider_id: str) -> bool:
     return True
 
 
+def _is_claude_plan_row(row: Any) -> bool:
+    """An ``anthropic`` pool row saved by the Claude plan sign-in older versions offered."""
+    if not isinstance(row, dict) or str(row.get("access_token")).startswith("sk-ant-api"):
+        return False  # a Console key, however an older version labelled it
+    return str(row.get("auth_type") or "").strip().lower() == "oauth" or is_claude_plan_token(row.get("access_token"))
+
+
+def _pool_without_claude_plan(store: Dict[str, Any]) -> Dict[str, Any]:
+    pool = store.get("credential_pool")
+    pool = pool if isinstance(pool, dict) else {}
+    rows = pool.get("anthropic")
+    if isinstance(rows, list) and any(map(_is_claude_plan_row, rows)):
+        pool = {**pool, "anthropic": [row for row in rows if not _is_claude_plan_row(row)]}
+    return pool
+
+
+def forget_claude_plan_sign_in() -> None:
+    """Delete a Claude plan sign-in an older version saved in this home: its ``auth.json`` rows and
+    ``.anthropic_oauth.json``. Claude Code's own ``~/.claude`` files are never touched."""
+    with suppress(OSError):
+        for path in get_hermes_home().glob(".anthropic_oauth.json*"):
+            path.unlink()
+
+    store = _load_auth_store()
+    if _pool_without_claude_plan(store) == store.get("credential_pool", {}):
+        return
+    with _auth_store_lock():
+        store = _load_auth_store()
+        store["credential_pool"] = _pool_without_claude_plan(store)
+        _save_auth_store(store)
+    logger.warning("Removed the saved Claude plan sign-in. %s", CLAUDE_PLAN_NOT_SUPPORTED)
+
+
 def read_credential_pool(provider_id: Optional[str] = None) -> Dict[str, Any]:
     """Return the persisted credential pool, or one provider slice.
 
     In profile mode the global-root ``auth.json`` is a read-only fallback applied per provider ONLY
     when the profile has zero entries for it (``olyqa auth add`` in the profile shadows global)."""
-    pool = _load_auth_store().get("credential_pool")
-    pool = pool if isinstance(pool, dict) else {}
-    global_pool = _load_global_auth_store().get("credential_pool")
-    global_pool = global_pool if isinstance(global_pool, dict) else {}
+    pool = _pool_without_claude_plan(_load_auth_store())
+    global_pool = _pool_without_claude_plan(_load_global_auth_store())
 
     if provider_id is None:
         merged = dict(pool)
@@ -1238,9 +1267,7 @@ def _config_selects_provider(normalized: str) -> bool:
     """config.yaml ``model.provider``, or a MoA advisor/aggregator slot naming the provider.
 
     MoA presets are explicit model selections too: ``provider: anthropic`` in a MoA slot opts into
-    Anthropic credentials for that slot even when the main model is another provider; otherwise
-    Claude Code OAuth entries get pruned by ``load_pool("anthropic")`` and MoA advisors fail with
-    "no ANTHROPIC_API_KEY" while the picker says Anthropic is logged in."""
+    Anthropic credentials for that slot even when the main model is another provider."""
     from aro_cli.config import load_config
     cfg = load_config()
     if _slot_selects(cfg.get("model"), normalized):
@@ -1266,13 +1293,11 @@ def _config_selects_provider(normalized: str) -> bool:
 
 def _explicit_pool_entry_present(normalized: str) -> bool:
     """Pool rows from EXPLICIT OLYQA flows (manual add / device-code / PKCE) or live env keys;
-    ambient borrowed sources (gh_cli / claude_code / qwen-cli) are deliberately excluded."""
+    ambient borrowed sources (gh_cli / qwen-cli) are deliberately excluded."""
     return any(_pool_entry_is_explicit(entry) for entry in read_credential_pool(normalized))
 
 
-# Set by Claude Code itself, not by the user explicitly configuring anthropic in Hermes.
-_IMPLICIT_ENV_VARS = frozenset({"CLAUDE_CODE_OAUTH_TOKEN"})
-_EXPLICIT_POOL_SOURCES = frozenset({"device_code", "loopback_pkce", "hermes_pkce", "manual"})
+_EXPLICIT_POOL_SOURCES = frozenset({"device_code", "loopback_pkce", "manual"})
 _VERTEX_PROVIDER_IDS = ("vertex", "google-vertex", "vertex-ai", "gcp-vertex", "vertexai")
 
 
@@ -1305,7 +1330,7 @@ def _explicit_env_credentials_present(normalized: str) -> bool:
         if not pconfig:
             return False
     if pconfig.auth_type == "api_key":
-        return any(_env_secret(v) for v in pconfig.api_key_env_vars if v not in _IMPLICIT_ENV_VARS)
+        return any(_env_secret(v) for v in pconfig.api_key_env_vars)
     if pconfig.auth_type == "aws_sdk":
         return _env_secret("AWS_BEARER_TOKEN_BEDROCK") or (
             _env_secret("AWS_ACCESS_KEY_ID") and _env_secret("AWS_SECRET_ACCESS_KEY"))

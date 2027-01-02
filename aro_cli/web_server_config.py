@@ -110,7 +110,7 @@ _SCHEMA_OVERRIDES: Dict[str, Dict[str, Any]] = {
     "auth.adopt_external_logins": {
         "type": "boolean",
         "description": (
-            "Borrow and refresh the Codex CLI / Claude Code logins when OLYQA has no usable login of its own. "
+            "Borrow and refresh the Codex CLI login when OLYQA has no usable login of its own. "
             "Off: OLYQA uses only its own logins (`olyqa auth add <provider>`)."
         ),
         "category": "security",

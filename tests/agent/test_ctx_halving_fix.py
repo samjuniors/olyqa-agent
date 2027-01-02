@@ -154,7 +154,6 @@ class TestEphemeralMaxOutputTokens:
         agent.tools = []
         agent.max_tokens = None
         agent.reasoning_config = None
-        agent._is_anthropic_oauth = False
         agent._ephemeral_max_output_tokens = None
 
         compressor = MagicMock()

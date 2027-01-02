@@ -18,7 +18,7 @@ sidebar_position: 1
 | **OpenAI Codex** | `olyqa model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth，使用 Codex 模型） |
 | **GitHub Copilot** | `olyqa model`（OAuth 设备码流程，`COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `gh auth token`） |
 | **GitHub Copilot ACP** | `olyqa model`（在本地生成 `copilot --acp --stdio` 子进程） |
-| **Anthropic** | `olyqa model`（Claude Max + 额外用量积分，通过 OAuth；也支持 Anthropic API key 或手动 setup-token——见下方说明） |
+| **Anthropic** | `olyqa model` 或 `ANTHROPIC_API_KEY`（仅支持 API key，见下方说明） |
 | **OpenRouter** | `~/.olyqa/.env` 中的 `OPENROUTER_API_KEY` |
 | **NovitaAI** | `~/.olyqa/.env` 中的 `NOVITA_API_KEY`（provider: `novita`，200+ 模型，Model API、Agent Sandbox、GPU Cloud） |
 | **AI Gateway** | `~/.olyqa/.env` 中的 `AI_GATEWAY_API_KEY`（provider: `ai-gateway`） |
@@ -109,32 +109,20 @@ OLYQA 有**两个**模型命令，用途不同：
 
 ### Anthropic（原生）
 
-通过 Anthropic API 直接使用 Claude 模型——无需 OpenRouter 代理。支持三种认证方式：
+通过 Anthropic API 直接使用 Claude 模型——无需 OpenRouter 代理。你需要一个来自 [Anthropic Console](https://platform.claude.com/settings/keys) 的 API key。
 
-:::caution 需要 Claude Max"额外用量"积分
-通过 `olyqa model` → Anthropic OAuth（或 `olyqa auth add anthropic --type oauth`）认证时，OLYQA 以 Claude Code 身份路由到你的 Anthropic 账户。**仅当你订阅了 Claude Max 计划且购买了额外用量积分时才有效。** Claude Max 基础计划的配额（Claude Code 默认包含的用量）不会被 OLYQA 消耗——只有你额外购买的超额积分才会被使用。Claude Pro 订阅者无法使用此路径。
-
-如果你没有 Max + 额外积分，请改用 `ANTHROPIC_API_KEY`——请求将按 token 计费，从该 key 所属组织扣费（标准 API 定价，与任何 Claude 订阅无关）。
+:::note 无法使用 Claude 订阅
+Anthropic 只允许在其自家应用中使用 Claude 订阅（Pro、Max、Team 或 Enterprise）登录，因此 OLYQA 无法使用它。旧版本保存的订阅登录会在 OLYQA 下次读取 Anthropic 凭据时移除，Claude Code 自身的登录不受影响。
 :::
 
 ```bash
-# 使用 API key（按 token 计费）
-export ANTHROPIC_API_KEY=***
-olyqa chat --provider anthropic --model claude-sonnet-4-6
-
-# 推荐：通过 `olyqa model` 认证
-# 如果已使用 Claude Code，OLYQA 会直接使用其凭据存储
+# 通过设置向导保存 key
 olyqa model
 
-# 使用 setup-token 手动覆盖（备用/旧版）
-export ANTHROPIC_TOKEN=***  # setup-token 或手动 OAuth token
-olyqa chat --provider anthropic
-
-# 自动检测 Claude Code 凭据（如果你已使用 Claude Code）
-olyqa chat --provider anthropic  # 自动读取 Claude Code 凭据文件
+# 或通过环境变量传入
+export ANTHROPIC_API_KEY=***
+olyqa chat --provider anthropic --model claude-sonnet-4-6
 ```
-
-通过 `olyqa model` 选择 Anthropic OAuth 时，OLYQA 优先使用 Claude Code 自身的凭据存储，而不是将 token 复制到 `~/.olyqa/.env`。这样可以保持 Claude 凭据的可刷新性。
 
 或永久设置：
 ```yaml

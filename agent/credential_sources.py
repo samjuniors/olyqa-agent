@@ -8,9 +8,8 @@ dispatcher suppresses ``(provider, source_id)`` in auth.json so the seeding
 branch skips the upsert. Adding a source: wire a reader branch in
 ``_seed_from_*``, gate it behind ``is_source_suppressed``, register a step here.
 
-Also home to the one policy switch over *borrowed* CLI logins (Codex CLI's
-``~/.codex/auth.json``, Claude Code's ``~/.claude/.credentials.json``):
-``auth.adopt_external_logins`` in config.yaml.
+Also home to the one policy switch over the *borrowed* Codex CLI login
+(``~/.codex/auth.json``): ``auth.adopt_external_logins`` in config.yaml.
 """
 
 from __future__ import annotations
@@ -23,7 +22,7 @@ from typing import Callable, List, Optional
 logger = logging.getLogger(__name__)
 
 EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE = (
-    "External CLI logins (Codex CLI, Claude Code) are not adopted: auth.adopt_external_logins is false. "
+    "The Codex CLI login is not adopted: auth.adopt_external_logins is false. "
     "OLYQA uses only its own logins; run `olyqa auth add <provider>` to add one."
 )
 _notice_logged = False
@@ -32,9 +31,9 @@ _notice_logged = False
 def adopt_external_logins_enabled() -> bool:
     """``auth.adopt_external_logins`` (default True).
 
-    Codex and Claude OAuth refresh tokens are single-use and rotate, so once OLYQA borrows a CLI's
+    Codex OAuth refresh tokens are single-use and rotate, so once OLYQA borrows a CLI's
     token pair the two programs hold one token family and whichever refreshes first logs the other
-    out. When the user opts out, OLYQA never reads or refreshes those files and says so once per
+    out. When the user opts out, OLYQA never reads or refreshes that file and says so once per
     process (INFO) the first time it would have."""
     global _notice_logged
     try:
@@ -140,21 +139,6 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
     return result
 
 
-def _remove_hermes_pkce(provider: str, removed) -> RemovalResult:
-    """~/.hermes/.anthropic_oauth.json is ours — delete it outright."""
-    from aro_constants import get_hermes_home
-
-    result = RemovalResult()
-    oauth_file = get_hermes_home() / ".anthropic_oauth.json"
-    if oauth_file.exists():
-        try:
-            oauth_file.unlink()
-            result.cleaned.append("Cleared OLYQA Anthropic OAuth credentials")
-        except OSError as exc:
-            result.hints.append(f"Could not delete {oauth_file}: {exc}")
-    return result
-
-
 def _remove_auth_store_oauth(provider: str, removed) -> RemovalResult:
     """Clear auth.json ``providers.<provider>`` (nous, minimax-oauth, xai-oauth, openai-codex).
 
@@ -218,7 +202,7 @@ def _remove_copilot_gh(provider: str, removed) -> RemovalResult:
 
 def _suppress_only(*hints: str) -> Callable[..., RemovalResult]:
     """remove_fn for sources whose backing file/config belongs to another tool
-    (Claude Code, Qwen CLI, config.yaml): never delete it, just suppress and
+    (Qwen CLI, config.yaml): never delete it, just suppress and
     explain. ``{source}`` in a hint is the removed entry's source string."""
     def remove_fn(provider: str, removed) -> RemovalResult:
         return RemovalResult(hints=[h.format(source=removed.source) for h in hints])
@@ -240,20 +224,6 @@ _REGISTRY: List[RemovalStep] = [
         match_fn=lambda src: src.startswith("env:"),
         remove_fn=_remove_env_source,
         description="Any env-seeded credential (XAI_API_KEY, DEEPSEEK_API_KEY, etc.)",
-    ),
-    RemovalStep(
-        provider="anthropic", source_id="claude_code",
-        remove_fn=_suppress_only(
-            "Suppressed claude_code credential — it will not be re-seeded.",
-            "Note: Claude Code credentials still live in ~/.claude/.credentials.json",
-            "Run `olyqa auth add anthropic` to re-enable if needed.",
-        ),
-        description="~/.claude/.credentials.json",
-    ),
-    RemovalStep(
-        provider="anthropic", source_id="hermes_pkce",
-        remove_fn=_remove_hermes_pkce,
-        description="~/.hermes/.anthropic_oauth.json",
     ),
     RemovalStep(
         provider="nous", source_id="device_code",

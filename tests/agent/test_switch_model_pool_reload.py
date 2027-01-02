@@ -48,7 +48,6 @@ def _make_agent(current_provider, current_model, current_pool):
     agent._anthropic_client = None
     agent._anthropic_api_key = ""
     agent._anthropic_base_url = None
-    agent._is_anthropic_oauth = False
     agent._config_context_length = None
     agent._transport_cache = {}
     agent._cached_system_prompt = "cached-system-prompt"

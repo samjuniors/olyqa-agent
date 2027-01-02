@@ -35,7 +35,6 @@ OLYQA 会在 `Waiting for callback on ...` 一行打印实际绑定的端口—�
 | Spotify | `43827`（默认） | 是，当 OLYQA 在远程时 |
 | MCP 服务器（`auth: oauth`） | 每台服务器自动选择 | 是（或粘贴重定向 URL） |
 | `xai-oauth`（Grok SuperGrok） | 不适用 | 否——设备代码流程 |
-| `anthropic`（Claude Pro/Max） | 不适用 | 否——粘贴代码流程 |
 | `openai-codex`（ChatGPT Plus/Pro） | 不适用 | 否——设备码流程 |
 | `minimax`、`nous-portal` | 不适用 | 否——设备码流程 |
 

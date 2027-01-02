@@ -18,7 +18,7 @@ def _capture_anthropic_kwargs(
 
     captured = {}
     sync_adapter = _AnthropicCompletionsAdapter(
-        MagicMock(name="anthropic_client"), model, is_oauth=False,
+        MagicMock(name="anthropic_client"), model,
     )
     adapter = (
         _AsyncAnthropicCompletionsAdapter(sync_adapter)

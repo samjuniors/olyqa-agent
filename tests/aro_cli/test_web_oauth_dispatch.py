@@ -517,13 +517,13 @@ def test_nous_dashboard_poller_preserves_effective_scope_when_token_omits_scope(
 
 
 
-def test_anthropic_dashboard_oauth_is_removed_and_external():
-    """Anthropic subscription OAuth is not minted by the dashboard anymore."""
+def test_claude_plan_sign_in_is_not_offered():
+    """Claude works by API key only: no account row and no way to start a sign-in."""
 
     resp = client.get("/api/providers/oauth", headers=HEADERS)
     assert resp.status_code == 200, resp.text
     providers = {p["id"]: p for p in resp.json()["providers"]}
-    assert providers["anthropic"]["flow"] == "external"
+    assert not {"anthropic", "claude-code"} & set(providers)
 
     before_sessions = set(_web_server_oauth._oauth_sessions)
     start_resp = client.post(
@@ -576,21 +576,6 @@ def test_external_oauth_disconnect_rejected_before_auth_mutation(monkeypatch):
 
     resp = client.delete("/api/providers/oauth/qwen-oauth", headers=HEADERS)
     assert resp.status_code == 400, resp.text
-
-
-def test_env_sourced_oauth_status_is_not_disconnectable(monkeypatch):
-    """An env/.env-backed Anthropic API key is removed from Keys, not OAuth Accounts."""
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-anthropic-key")
-
-    resp = client.get("/api/providers/oauth", headers=HEADERS)
-    assert resp.status_code == 200, resp.text
-    providers = {p["id"]: p for p in resp.json()["providers"]}
-
-    assert providers["anthropic"]["status"]["source"] == "env_var"
-    assert providers["anthropic"]["disconnectable"] is False
-
-    delete_resp = client.delete("/api/providers/oauth/anthropic", headers=HEADERS)
-    assert delete_resp.status_code == 400, delete_resp.text
 
 
 def test_xai_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path, monkeypatch):

@@ -146,11 +146,9 @@ When provider resolution selects `anthropic`, OLYQA uses:
 - the native Anthropic Messages API
 - `agent/anthropic_adapter.py` for translation
 
-Credential resolution for native Anthropic now prefers refreshable Claude Code credentials over copied env tokens when both are present. In practice that means:
+Native Anthropic uses an API key (`ANTHROPIC_API_KEY`, or a key added with `olyqa auth add anthropic`). Claude plan tokens are rejected before any request is built (`agent/anthropic_credentials.py`).
 
-- Claude Code credential files are treated as the preferred source when they include refreshable auth
-- manual `ANTHROPIC_TOKEN` / `CLAUDE_CODE_OAUTH_TOKEN` values still work as explicit overrides
-- OLYQA preflights Anthropic credential refresh before native Messages API calls
+- OLYQA picks up a replaced key before native Messages API calls
 - OLYQA still retries once on a 401 after rebuilding the Anthropic client, as a fallback path
 
 ## OpenAI Codex path

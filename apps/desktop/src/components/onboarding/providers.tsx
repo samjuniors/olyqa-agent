@@ -6,12 +6,10 @@ import type { OAuthProvider } from '@/types/hermes'
 
 // Titles live in PROVIDER_DISPLAY_NAMES (shared with the model pill); this is
 // the neutral BYOK/OAuth provider ordering (OLYQA does not privilege Nous Portal).
-// Claude, ChatGPT and Grok first; the rest (Nous Portal included) alphabetically.
+// ChatGPT and Grok first; the rest (Nous Portal included) alphabetically.
 const PROVIDER_ORDER: Record<string, number> = {
-  anthropic: 0,
-  'claude-code': 1,
-  'openai-codex': 2,
-  'xai-oauth': 3
+  'openai-codex': 0,
+  'xai-oauth': 1
 }
 
 const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`

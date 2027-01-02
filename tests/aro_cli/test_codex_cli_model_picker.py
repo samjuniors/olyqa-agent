@@ -114,22 +114,15 @@ def claude_code_only_env(tmp_path, monkeypatch):
     return hermes_home
 
 
-def test_claude_code_file_detected_by_model_picker(claude_code_only_env):
-    """anthropic should appear when credentials only exist in ~/.claude/.credentials.json."""
+def test_claude_code_sign_in_is_never_used_by_model_picker(claude_code_only_env):
+    """Claude Code's own sign-in belongs to Claude Code: it must not make anthropic look signed in."""
     from aro_cli.model_switch import list_authenticated_providers
 
     providers = list_authenticated_providers(
-        current_provider="anthropic",
+        current_provider="openrouter",
         max_models=10,
     )
-    slugs = [p["slug"] for p in providers]
-    assert "anthropic" in slugs, (
-        f"anthropic not found in /model picker providers: {slugs}"
-    )
-
-    anthropic = next(p for p in providers if p["slug"] == "anthropic")
-    assert anthropic["is_current"] is True
-    assert anthropic["total_models"] > 0
+    assert "anthropic" not in [p["slug"] for p in providers]
 
 
 def test_no_codex_when_no_credentials(tmp_path, monkeypatch):
