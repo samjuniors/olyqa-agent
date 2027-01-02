@@ -9,6 +9,12 @@ This file records notable, user-facing changes to OLYQA.
 See the [1.0.5 release notes](docs/releases/v1.0.5.md).
 
 - OLYQA moved to a new GitHub repository, `samjuniors/olyqa-agent`. Versions up to 1.0.4 look for updates in the old one, so install 1.0.5 once by hand, over the old one. After that, **Update now** works again, and your chats, keys and settings stay.
+- **Claude works by API key only.** Anthropic doesn't let other apps use a Claude plan (Pro, Max, Team or Enterprise), so OLYQA no longer offers that sign-in and removes the one it had saved. Claude Code's own sign-in and your API keys stay.
+- **Sign in to ChatGPT again.** OLYQA now uses OpenAI's Sign in with ChatGPT under its own name, and removes the older sign-in. On a ChatGPT plan, OLYQA no longer offers image generation, fast mode or your plan's limits, and it no longer imports the Codex CLI's sign-in. Image generation and fast mode work with an OpenAI API key.
+- Desktop: with no model connected, the model button opens the same short list of choices as the first run. The model menu opens upward, and **Effort** opens inside it.
+- Desktop: the left sidebar shows your token use, for the open chat, the last 7 days and the last 30 days, with an estimated cost. **Usage & Costs** shows the same totals, and its spend bar is right.
+- Desktop: scrollbars react to the mouse. Hovering your message no longer covers its text, tables no longer break words in the middle, and labels fit in small windows.
+- OLYQA's name replaces the old one in connector descriptions, approval prompts, skill details and plugin setup. Tab completion works for the `olyqa` command; if you set it up before, run `olyqa completion` again.
 - New installs keep the engine in a folder named `olyqa-agent` inside the OLYQA home. An install you already have stays in its `hermes-agent` folder and keeps updating, backing up and uninstalling as before.
 - The app and the Python package now include OLYQA's LICENSE and NOTICE files. The About page no longer repeats the credit line; it stays in those files and the README.
 - Fixed the About page showing the old version after **Update now** replaced the app, until the engine update that follows it was done.
