@@ -13,6 +13,8 @@ interface SetupFrameProps {
   /** Shown above the heading: the first-run mark. */
   hero?: ReactNode
   resizeWindow?: boolean
+  /** The install, sign in, project track. Only first run walks those steps. */
+  steps?: boolean
   expanded?: boolean
 }
 
@@ -27,6 +29,7 @@ export function SetupFrame({
   action,
   hero,
   resizeWindow = true,
+  steps: showSteps = true,
   expanded = false
 }: SetupFrameProps) {
   const { t } = useI18n()
@@ -74,17 +77,19 @@ export function SetupFrame({
     >
       <div className="aro-setup-task" key={stage}>
         <div className="aro-setup-top">
-          <ol aria-label={t.onboarding.setupLabel} className="aro-setup-steps">
-            {steps.map((label, index) => (
-              <li
-                aria-current={index === current ? 'step' : undefined}
-                data-state={index < current ? 'done' : index === current ? 'current' : 'next'}
-                key={label}
-              >
-                {label}
-              </li>
-            ))}
-          </ol>
+          {showSteps ? (
+            <ol aria-label={t.onboarding.setupLabel} className="aro-setup-steps">
+              {steps.map((label, index) => (
+                <li
+                  aria-current={index === current ? 'step' : undefined}
+                  data-state={index < current ? 'done' : index === current ? 'current' : 'next'}
+                  key={label}
+                >
+                  {label}
+                </li>
+              ))}
+            </ol>
+          ) : null}
           {action ? <div className="aro-setup-close">{action}</div> : null}
         </div>
         {hero}

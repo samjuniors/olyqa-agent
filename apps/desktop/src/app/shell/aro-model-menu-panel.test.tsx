@@ -166,6 +166,17 @@ describe('AroModelMenuPanel', () => {
     expect(selectModelMock).toHaveBeenCalledTimes(1)
   })
 
+  it('sets the effort in the same menu, then returns to the models', async () => {
+    inOpenMenu(<AroModelMenuPanel {...hostProps} />)
+
+    fireEvent.click(await screen.findByText('Effort'))
+    expect(screen.queryByText('More models')).toBeNull()
+
+    fireEvent.click(screen.getByText('High'))
+    expect(screen.getByText('More models')).not.toBeNull()
+    await waitFor(() => expect(screen.getByText('High')).not.toBeNull())
+  })
+
   it('opens the full catalog one step away and comes back', async () => {
     inOpenMenu(
       <AroModelMenuPanel {...hostProps}>

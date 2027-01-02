@@ -5441,6 +5441,7 @@ export const en: Translations = {
     recoveryTitle: 'Connect a provider to continue',
     recoveryDesc: 'Your workspace is ready. Connect or repair a provider to send your message.',
     manualTitle: 'Add a provider',
+    connectFirstTitle: 'Connect a model to start',
     manualDesc: 'Connect another provider for this workspace.',
     apiKeyPitch: 'Use a provider API key or a custom endpoint.',
     explorePitch: 'Open the workspace and connect a provider in Settings when you’re ready.',
@@ -5465,11 +5466,10 @@ export const en: Translations = {
     welcomeApiKey: 'Paste an API key',
     signInDesc: 'Sign in with a plan you already have, or bring a key. OLYQA runs on this computer and talks to your model provider directly.',
     planRows: {
-      anthropic: { title: 'Continue with Claude', description: 'Pro or Max plan · opens your browser' },
       'openai-codex': { title: 'Continue with ChatGPT', description: 'Plus or Pro plan · opens your browser' }
     },
     moreProviders: 'More providers',
-    moreProvidersDesc: 'OpenRouter free models, Copilot, Grok, Kimi, Qwen and more. Add others later in Settings.',
+    moreProvidersDesc: 'OpenRouter, Copilot, Grok, Kimi, Qwen and more.',
     projectTitle: 'Pick a project',
     projectDesc: 'OLYQA works inside one folder at a time and asks before it changes files.',
     projectOpenFolder: 'Open folder…',
@@ -5478,7 +5478,7 @@ export const en: Translations = {
     projectClonePlaceholder: 'Clone from https://github.com/…',
     projectClone: 'Clone',
     projectSkip: 'Skip, start without a project',
-    localModelsPitch: 'No account needed — download a model and run it on this machine',
+    localModelsPitch: 'No account needed. Downloads a free model first.',
     openRouterPitch: 'One key, hundreds of models — a solid default',
     apiKeyOptions: {
       fireworks: {

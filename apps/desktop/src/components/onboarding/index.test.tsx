@@ -62,13 +62,13 @@ describe('onboarding Picker', () => {
     expect(labels.at(-1)).toBe('Set up later')
   })
 
-  it('leads with Claude and ChatGPT plan sign-in, Claude recommended', () => {
-    setProviders([makeOAuthProvider('openai-codex', 'OpenAI'), makeOAuthProvider('anthropic', 'Anthropic')])
+  it('leads with ChatGPT plan sign-in, recommended, and offers Claude by API key only', () => {
+    setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
     const labels = screen.getAllByRole('button').map(button => button.textContent ?? '')
-    expect(labels[0]).toContain('Continue with Claude')
+    expect(labels[0]).toContain('Continue with ChatGPT')
     expect(labels[0]).toContain('Recommended')
-    expect(labels[1]).toContain('Continue with ChatGPT')
+    expect(labels.some(text => text.includes('Continue with Claude'))).toBe(false)
   })
 
   it('offers running a model locally when local models are available', () => {
@@ -116,9 +116,22 @@ describe('onboarding Picker', () => {
     expect(window.localStorage.getItem('hermes-onboarding-skipped-v1')).toBe('1')
   })
 
+  it('leads with the short list when opened from a chat that has no model yet, and comes back to it', () => {
+    setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), manual: true })
+    render(<Picker ctx={ctx} />)
+
+    expect(screen.getByRole('button', { name: 'Continue with ChatGPT' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Set up later' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'More providers' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('button', { name: 'Continue with ChatGPT' })).toBeTruthy()
+  })
+
   it('hides "choose later" in manual (add-provider) mode', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal')])
-    $desktopOnboarding.set({ ...$desktopOnboarding.get(), manual: true })
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), configured: true, manual: true })
     render(<Picker ctx={ctx} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Add API Key' }))
