@@ -3522,6 +3522,18 @@ export interface Translations {
     noPlan: string
     implPlan: string
   }
+  aroUsage: {
+    title: string
+    thisChat: string
+    week: string
+    month: string
+    tokens: (count: string) => string
+    weekShort: (count: string) => string
+    estimate: string
+    unavailable: string
+    details: string
+    sentReceived: string
+  }
   aroBilling: {
     costTitle: string
     estimatedSpend: string

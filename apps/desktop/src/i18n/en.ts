@@ -4136,8 +4136,21 @@ export const en: Translations = {
     noPlan: 'No active plan',
     implPlan: 'Implementation plan'
   },
+  aroUsage: {
+    title: 'Usage',
+    thisChat: 'This chat',
+    week: 'Last 7 days',
+    month: 'Last 30 days',
+    tokens: n => `${n} tokens`,
+    weekShort: n => `${n} in 7 days`,
+    estimate:
+      'Cached tokens are not counted. Costs are estimates; your provider’s bill is exact.',
+    unavailable: 'Past usage can’t be read right now.',
+    details: 'Usage details',
+    sentReceived: 'Sent / received'
+  },
   aroBilling: {
-    costTitle: 'OLYQA Token & Cost Forensics (BYOK & Local)',
+    costTitle: 'Usage and cost',
     estimatedSpend: 'Estimated Spend',
     totalTokens: 'Total Tokens',
     promptCacheHit: 'Prompt Cache Hit',

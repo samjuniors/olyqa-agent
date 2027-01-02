@@ -1,11 +1,3 @@
-/**
- * ARO COST & TOKEN ANALYTICS DASHBOARD
- *
- * Provides native OLYQA usage forensics and budget controls for BYOK
- * (Bring Your Own Key: OpenAI, Anthropic, Gemini, Groq, Ollama) and local models.
- * Calculates real-time spend from local token burn and SQLite session history.
- */
-
 import { useStore } from '@nanostores/react'
 import { useId, useState } from 'react'
 
@@ -20,6 +12,7 @@ import {
   setAroBudgetLimits,
 } from '@/aro/cost-hud'
 import { IconCoin } from '@/aro/Icons'
+import { UsageTotals, useChatUsage } from '@/aro/UsageTotals'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
@@ -36,6 +29,7 @@ export function AroCostDashboard() {
   const ids = useId()
   const { t } = useI18n()
   const usage = useStore($currentUsage)
+  const chat = useChatUsage()
   const budget = useStore($aroBudgetLimits)
   const currentProvider = useStore($currentProvider)
   const currentModel = useStore($currentModel)
@@ -44,7 +38,7 @@ export function AroCostDashboard() {
   const [softInput, setSoftInput] = useState(budget.softLimitUsd.toString())
   const [hardInput, setHardInput] = useState(budget.hardLimitUsd.toString())
 
-  const costUsd = usage.cost_usd ?? 0
+  const costUsd = chat.cost
   const status = getBudgetStatus(costUsd, budget.softLimitUsd, budget.hardLimitUsd)
 
   const percentOfHard =
@@ -89,14 +83,15 @@ export function AroCostDashboard() {
       title={t.aroBilling.costTitle}
     >
       <div className="mb-4">
+        <div className="mb-6 max-w-md rounded-control bg-(--ui-bg-quaternary) p-3">
+          <UsageTotals />
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-aro-md font-medium text-foreground">
-                Local Session & Direct API Key Spend
-              </span>
-              <span className="rounded-full bg-aro-mint-tint px-2 py-0.5 text-xs font-medium text-aro-mint-fg">
-                Direct Provider Mode
+                {t.aroUsage.thisChat}
               </span>
               <span
                 className="rounded-full border border-(--ui-stroke-secondary) px-2 py-0.5 text-xs text-(--ui-text-tertiary)"
@@ -106,16 +101,11 @@ export function AroCostDashboard() {
                 {currentModel ? ` · ${currentModel}` : ''}
               </span>
             </div>
-            <p className="mt-1 text-xs text-(--ui-text-tertiary)">
-              Tokens and costs are estimated locally from observed session activity and reference rates. Estimates may
-              differ from authoritative provider invoices — check your model provider&apos;s billing dashboard for exact
-              charges.
-            </p>
           </div>
         </div>
 
         {/* 4 Stat Cards */}
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
           <div className="rounded-control bg-(--ui-bg-quaternary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.estimatedSpend}</span>
             <div className={cn('mt-1 text-lg font-semibold tabular-nums', statusTone)}>
@@ -126,14 +116,14 @@ export function AroCostDashboard() {
           <div className="rounded-control bg-(--ui-bg-quaternary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.totalTokens}</span>
             <div className="mt-1 text-lg font-semibold tabular-nums text-foreground">
-              {formatTokensCount(usage.total)}
+              {formatTokensCount(chat.input + chat.output)}
             </div>
           </div>
 
           <div className="rounded-control bg-(--ui-bg-quaternary) p-3">
-            <span className="text-xs text-(--ui-text-tertiary)">Prompt / Completion</span>
+            <span className="text-xs text-(--ui-text-tertiary)">{t.aroUsage.sentReceived}</span>
             <div className="mt-1 text-sm font-medium tabular-nums text-foreground">
-              {formatTokensCount(usage.input)} / {formatTokensCount(usage.output)}
+              {formatTokensCount(chat.input)} / {formatTokensCount(chat.output)}
             </div>
           </div>
 
@@ -165,7 +155,7 @@ export function AroCostDashboard() {
                     : undefined
               }
               size="default"
-              value={percentOfHard}
+              value={percentOfHard / 100}
             />
           </div>
         </div>
