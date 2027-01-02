@@ -885,68 +885,6 @@ class TestCodexBuildKwargs:
 
 
 
-    @pytest.mark.parametrize("length", [64, 65])
-    def test_codex_cache_scope_boundary(self, transport, length):
-        session_id = "s" * length
-        kw = transport.build_kwargs(
-            model="gpt-5.4",
-            messages=[{"role": "user", "content": "Hi"}],
-            tools=[],
-            session_id=session_id,
-            is_codex_backend=True,
-            request_overrides={"extra_headers": {"x-test": "1"}},
-        )
-        headers = kw["extra_headers"]
-
-        assert headers["x-test"] == "1"
-        # session_id header carries the raw physical id untouched regardless
-        # of length (#57012); x-client-request-id mirrors the body's
-        # effective (already-bounded) prompt_cache_key.
-        assert headers["session_id"] == session_id
-        assert headers["x-client-request-id"] == kw["prompt_cache_key"]
-        assert len(headers["x-client-request-id"]) <= 64
-
-    def test_codex_cache_scope_headers_normalize_cron_session_id(self, transport):
-        """x-client-request-id shares a cache scope across cron re-fires of the
-        same job (cron per-fire timestamp stripped, same as prompt_cache_key),
-        while session_id stays the raw per-fire physical id (#57012)."""
-        first_run = transport.build_kwargs(
-            model="gpt-5.4",
-            messages=[{"role": "user", "content": "Hi"}],
-            tools=[],
-            session_id="cron_job42_20260801_090000",
-            is_codex_backend=True,
-        )["extra_headers"]
-        second_run = transport.build_kwargs(
-            model="gpt-5.4",
-            messages=[{"role": "user", "content": "Hi"}],
-            tools=[],
-            session_id="cron_job42_20260802_090000",
-            is_codex_backend=True,
-        )["extra_headers"]
-        other_job = transport.build_kwargs(
-            model="gpt-5.4",
-            messages=[{"role": "user", "content": "Hi"}],
-            tools=[],
-            session_id="cron_job99_20260801_090000",
-            is_codex_backend=True,
-        )["extra_headers"]
-
-        assert first_run["session_id"] == "cron_job42_20260801_090000"
-        assert second_run["session_id"] == "cron_job42_20260802_090000"
-        assert first_run["x-client-request-id"].startswith("pck_")
-        assert first_run["x-client-request-id"] == second_run["x-client-request-id"]
-        assert first_run["x-client-request-id"] != other_job["x-client-request-id"]
-
-
-
-
-
-
-
-
-
-
     def test_xai_injects_native_web_search_when_client_web_search_present(self, transport, monkeypatch):
         """When the active/configured search backend is xAI, swap client
         ``web_search`` for Grok's native built-in so server-side search
@@ -1846,7 +1784,7 @@ class TestCodexTransportXaiServiceTierStrip:
         assert "service_tier" not in kw
 
     def test_non_xai_codex_preserves_service_tier(self, transport):
-        """The strip is xAI-only — native Codex DOES accept
+        """The strip is for xAI and ChatGPT plans — the OpenAI API DOES accept
         service_tier=priority (OpenAI Priority Processing).  Stripping
         it elsewhere would silently disable the user's fast-mode opt-in.
         """
@@ -1855,7 +1793,7 @@ class TestCodexTransportXaiServiceTierStrip:
             messages=[{"role": "user", "content": "hi"}],
             tools=[],
             is_xai_responses=False,
-            is_codex_backend=True,
+            base_url="https://api.openai.com/v1",
             request_overrides={"service_tier": "priority"},
         )
         assert kw.get("service_tier") == "priority", (

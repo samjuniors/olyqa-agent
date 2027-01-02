@@ -48,7 +48,7 @@ hermes [global-options] <command> [subcommand/options]
 | `olyqa setup` | 全部或部分配置的交互式设置向导。 |
 | `olyqa whatsapp` | 配置并配对 WhatsApp 桥接。 |
 | `olyqa slack` | Slack 辅助工具（当前功能：生成将每条命令注册为原生斜杠命令的 app manifest）。 |
-| `olyqa auth` | 管理凭据——添加、列出、删除、重置、设置策略。处理 Codex/Nous/Anthropic 的 OAuth 流程。 |
+| `olyqa auth` | 管理凭据——添加、列出、删除、重置、设置策略。处理 Codex/Nous 的 OAuth 流程。 |
 | `olyqa login` / `logout` | **已弃用** — 请改用 `olyqa auth`。 |
 | `olyqa status` | 显示 agent、auth 和平台状态。 |
 | `olyqa cron` | 检查并触发 cron 调度器。 |
@@ -162,7 +162,7 @@ olyqa model
 
 在以下情况使用此命令：
 - **添加新 provider**（OpenRouter、Anthropic、Copilot、DeepSeek、自定义等）
-- 登录基于 OAuth 的 provider（Anthropic、Copilot、Codex、Nous Portal）
+- 登录基于 OAuth 的 provider（Copilot、Codex、Nous Portal）
 - 输入或更新 API 密钥
 - 从 provider 特定的模型列表中选择
 - 配置自定义/自托管端点
@@ -343,7 +343,6 @@ olyqa auth                                              # 交互式向导
 olyqa auth list                                         # 显示所有池
 olyqa auth list openrouter                              # 显示特定 provider
 olyqa auth add openrouter --api-key sk-or-v1-xxx        # 添加 API 密钥
-olyqa auth add anthropic --type oauth                   # 添加 OAuth 凭据
 olyqa auth remove openrouter 2                          # 按索引删除
 olyqa auth reset openrouter                             # 清除冷却时间
 olyqa auth status anthropic                             # 显示某 provider 的认证状态

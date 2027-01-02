@@ -181,15 +181,13 @@ class TestMinimaxSwitchModelCredentialGuard:
             agent.api_mode = "anthropic_messages"
             agent._anthropic_base_url = "https://api.anthropic.com"
             agent._anthropic_api_key = "sk-ant-fake"
-            agent._is_anthropic_oauth = False
             agent._client_kwargs = {}
             agent.client = None
             agent._anthropic_client = MagicMock()
             agent._fallback_chain = []
 
         with patch("agent.anthropic_adapter.build_anthropic_client") as mock_build, \
-             patch("agent.anthropic_credentials.resolve_anthropic_token", return_value="sk-ant-leaked") as mock_resolve, \
-             patch("agent.anthropic_credentials._is_oauth_token", return_value=False):
+             patch("agent.anthropic_credentials.resolve_anthropic_token", return_value="sk-ant-leaked") as mock_resolve:
 
             agent.switch_model(
                 new_model="MiniMax-M2.7",

@@ -371,13 +371,13 @@ class TestResponseCapture:
                         {
                             "type": "compaction",
                             "encrypted_content": "blob123",
-                            "_issuer_kind": "codex_backend",
+                            "_issuer_kind": "chatgpt_plan",
                         }
                     ],
                 },
                 {"role": "user", "content": "next"},
             ],
-            current_issuer_kind="codex_backend",
+            current_issuer_kind="chatgpt_plan",
             native_compaction_eligible=True,
         )
         replayed = [item for item in items if item.get("type") == "compaction"]
@@ -398,7 +398,7 @@ class TestResponseCapture:
                         {
                             "type": "compaction",
                             "encrypted_content": "blob123",
-                            "_issuer_kind": "codex_backend",
+                            "_issuer_kind": "chatgpt_plan",
                         }
                     ],
                 },
@@ -621,7 +621,7 @@ class TestCheckpointGatedOnCurrentEligibility:
                     {
                         "type": "compaction",
                         "encrypted_content": "blob",
-                        "_issuer_kind": "codex_backend",
+                        "_issuer_kind": "chatgpt_plan",
                     }
                 ],
             },
@@ -634,7 +634,7 @@ class TestCheckpointGatedOnCurrentEligibility:
         history = self._history()
         items = _chat_messages_to_responses_input(
             history,
-            current_issuer_kind="codex_backend",
+            current_issuer_kind="chatgpt_plan",
             native_compaction_eligible=False,
         )
         pre_feature = _chat_messages_to_responses_input(
@@ -642,7 +642,7 @@ class TestCheckpointGatedOnCurrentEligibility:
                 {k: v for k, v in msg.items() if k != "codex_reasoning_items"}
                 for msg in history
             ],
-            current_issuer_kind="codex_backend",
+            current_issuer_kind="chatgpt_plan",
         )
         assert items == pre_feature
         # Specifically: no checkpoint on the wire, no deleted history.
@@ -654,7 +654,7 @@ class TestCheckpointGatedOnCurrentEligibility:
 
         items = _chat_messages_to_responses_input(
             self._history(),
-            current_issuer_kind="codex_backend",
+            current_issuer_kind="chatgpt_plan",
             native_compaction_eligible=True,
         )
         assert items[0]["type"] == "compaction"
@@ -728,7 +728,8 @@ class TestCheckpointGatedOnCurrentEligibility:
                 raise RuntimeError("stop before network")
 
         class _Client:
-            base_url = "https://chatgpt.com/backend-api/codex"
+            base_url = "https://api.openai.com/v1"
+            _hermes_aux_effective_provider = "openai-codex"
             responses = _Responses()
 
         with pytest.raises(RuntimeError, match="stop before network"):

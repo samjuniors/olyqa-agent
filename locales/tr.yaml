@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "Tahmini bağlam: ~{count} token"
     detailed_after_first: "_(Ayrıntılı kullanım, ilk ajan yanıtından sonra kullanılabilir)_"
     no_data: "Bu oturum için kullanım verisi yok."
-    unknown_subcommand: "Bilinmeyen /usage alt komutu: `{args}`. `/usage` veya `/usage reset [--force]` deneyin."
-    reset_wrong_provider: "Biriktirilen limit sıfırlamaları yalnızca openai-codex sağlayıcısında kullanılabilir. Önce `/model` ile geçiş yapın."
+    unknown_subcommand: "Bilinmeyen /usage alt komutu: `{args}`. `/usage` deneyin."
   credits:
     not_logged_in: "Nous Portal'a giriş yapılmadı. Bakiyenizi görmek ve yükleme yapmak için giriş yapın."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "Aktif çalışmalar bitince gateway'i düzgün biçimde yeniden başlat"
   usage:
-    description: "Token kullanımını ve hız sınırlarını göster; `reset` biriktirilmiş Codex sınır sıfırlamasını kullanır"
+    description: "Token kullanımını ve hız sınırlarını göster"
   subscription:
     description: "Nous planınızı görüntüleyin ve tarayıcıda değiştirin"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "İpucu: Tüm araç setlerini etkinleştirmek için 'all' veya '*' kullanın"
     example: "Örnek: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Bilinmeyen /usage alt komutu: {args}. /usage veya /usage reset [--force] deneyin."
-    reset_wrong_provider: "Birikmiş kullanım sıfırlamaları yalnızca openai-codex sağlayıcısında kullanılabilir."
-    reset_switch_hint: "Önce `/model` veya `olyqa auth` ile geçiş yapın."
-    checking_reset_credits: "⏳ Birikmiş sıfırlama kredileri kontrol ediliyor..."
-    codex_timeout: "❌ Codex arka ucuyla iletişim zaman aşımına uğradı — kısa süre sonra yeniden deneyin."
+    unknown_subcommand: "Bilinmeyen /usage alt komutu: {args}. /usage deneyin."
     no_api_calls: "(._.) Bu oturumda henüz API çağrısı yapılmadı."
     header_session: "📊 Oturum Token Kullanımı"
     label_model: "Model:"

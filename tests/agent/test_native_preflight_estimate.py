@@ -48,7 +48,7 @@ def _history_with_checkpoint():
             {
                 "type": "compaction",
                 "encrypted_content": "blob",
-                "_issuer_kind": "codex_backend",
+                "_issuer_kind": "chatgpt_plan",
             }
         ],
     }

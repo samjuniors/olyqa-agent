@@ -1790,71 +1790,38 @@ _codex_oauth_context_cache: Dict[str, Tuple[Dict[str, int], float]] = {}
 _codex_oauth_max_context_cache: Dict[str, Dict[str, int]] = {}
 _CODEX_OAUTH_CONTEXT_CACHE_TTL = 3600  # 1 hour
 _CODEX_OAUTH_CONTEXT_NEGATIVE_TTL = 300  # a probe that found no catalog is retried after 5 minutes; must stay < TTL
-# The Codex models endpoint reads ``client_version`` as a Codex CLI compatibility version and
-# hides models whose ``minimal_client_version`` is newer. "0.0.0" used to be the ungated sentinel
-# returning the whole account catalog, but since the GPT-6 Sol/Luna rollout it returns a FROZEN
-# legacy list (astra + the 5.6 trio) while any version at or above the newest
-# ``minimal_client_version`` (0.155.0, 1.0.0, 99.0.0 alike, live 2026-09-22) returns everything the
-# account is entitled to (#119412). So ask as the newest possible client first and keep "0.0.0" as
-# the fallback for the day the backend rejects out-of-sequence versions again (it used to return an
-# empty catalog for them; omitting the parameter is HTTP 400).
-CODEX_MODELS_CATALOG_ENDPOINT = "https://chatgpt.com/backend-api/codex/models"
-CODEX_NEWEST_CLIENT_VERSION = "99.0.0"
-CODEX_UNGATED_CLIENT_VERSION = "0.0.0"
-
-
-def _codex_catalog_urls(base_url: str = "") -> Tuple[str, ...]:
-    """Catalog URLs against ``base_url`` when it names a Codex-compatible gateway, else the
-    hard-coded endpoint. A custom base's credential belongs to that service — sending it to
-    chatgpt.com (or fetching the direct catalog behind a gateway's back) is wrong (#121486)."""
-    base = (base_url or "").strip().rstrip("/")
-    endpoint = f"{base}/models" if base else CODEX_MODELS_CATALOG_ENDPOINT
-    return tuple(
-        f"{endpoint}?client_version={v}"
-        for v in (CODEX_NEWEST_CLIENT_VERSION, CODEX_UNGATED_CLIENT_VERSION)
-    )
-
-
-CODEX_MODELS_CATALOG_URLS = _codex_catalog_urls()
+# https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference
 
 
 def _codex_catalog_probe_allowed(access_token: str, base_url: str = "") -> bool:
     """Whether a catalog probe may carry ``access_token`` to ``base_url``'s ``/models``.
 
     The caller binds ``base_url`` to the credential's own route, so a custom gateway is asked with
-    its own key (opaque or JWT). chatgpt.com only accepts ChatGPT OAuth access tokens — JWTs — so a
-    non-JWT credential aimed there is a gateway key composed with the wrong host: refuse it
-    (defense in depth, mirroring ``_probe_codex_quota_restored``'s gate; #121486).
+    its own key (opaque or JWT). A ChatGPT plan sign-in is always a JWT, so a non-JWT credential aimed
+    at OpenAI is a gateway key composed with the wrong host: refuse it (#121486).
     """
     if not access_token:
         return False
-    base = (base_url or "").strip() or CODEX_MODELS_CATALOG_ENDPOINT
-    if not base_url_host_matches(base, "chatgpt.com"):
+    if base_url and not base_url_host_matches(base_url, "api.openai.com"):
         return True
     from aro_cli.auth_constants import _decode_jwt_claims
     return bool(_decode_jwt_claims(access_token))
 
 
 def fetch_codex_catalog_entries(get: Callable[[str], Any], base_url: str = "") -> Tuple[List[Any], Optional[int]]:
-    """``(models, last_status)`` from the first catalog URL that answers HTTP 200 with a non-empty
-    ``models`` list; ``get(url)`` is any client returning an object with ``status_code``/``json()``.
-    An empty or non-200 answer on the newest-client URL falls through to the ``0.0.0`` sentinel."""
-    status: Optional[int] = None
-    for url in _codex_catalog_urls(base_url):
-        resp = get(url)
-        status = resp.status_code
-        if status != 200:
-            continue
-        data = resp.json()
-        entries = data.get("models") if isinstance(data, dict) else None
-        if isinstance(entries, list) and entries:
-            return entries, status
-    return [], status
+    """``(models, status)`` of the models this sign-in may use; ``get(url)`` is any client returning an
+    object with ``status_code``/``json()``. A custom base's credential belongs to that service, so the
+    catalog is asked there and never at OpenAI behind its back (#121486)."""
+    from aro_cli.auth_constants import DEFAULT_CODEX_BASE_URL
+    resp = get(f"{(base_url or '').strip().rstrip('/') or DEFAULT_CODEX_BASE_URL}/models")
+    data = resp.json() if resp.status_code == 200 else None
+    entries = data.get("models") if isinstance(data, dict) else None
+    return (entries if isinstance(entries, list) else []), resp.status_code
 
 
 def _codex_oauth_token_fingerprint(access_token: str, base_url: str = "") -> str:
     """Non-secret cache key for a Codex OAuth access token (plus the base it was probed against —
-    a gateway's catalog can differ from chatgpt.com's for the same forwarded token)."""
+    a gateway's catalog can differ from OpenAI's for the same forwarded token)."""
     return hashlib.sha256(f"{access_token}\n{(base_url or '').strip().rstrip('/')}".encode("utf-8")).hexdigest()[:16]
 
 
@@ -1883,10 +1850,7 @@ def _fetch_codex_oauth_context_lengths_with_source(access_token: str, base_url: 
     cached = _codex_oauth_context_cache.get(cache_key)
     if cached is not None and now - cached[1] < _CODEX_OAUTH_CONTEXT_CACHE_TTL:
         return cached[0], False
-    # Without ChatGPT-Account-ID /backend-api/codex/models returns ``{"models":[]}`` (HTTP 200) and
-    # the probe silently falls back; residency-enforced workspaces 401 without the residency header.
-    from agent.codex_headers import codex_account_headers
-    headers = {"Authorization": f"Bearer {access_token}", **codex_account_headers(access_token)}
+    headers = {"Authorization": f"Bearer {access_token}"}
     try:
         entries, status = fetch_codex_catalog_entries(
             lambda url: model_metadata_http.get(url, headers=headers, timeout=(5, 10), verify=model_metadata_http.resolve_verify()),

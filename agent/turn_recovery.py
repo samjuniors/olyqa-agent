@@ -354,7 +354,6 @@ def _print_nous_401_diagnostics(agent: Any, api_error: Exception) -> None:
 
 def _print_anthropic_401_diagnostics(agent: Any, key: Any) -> None:
     """Anthropic 401 that survived a credential refresh: show auth method + fixes."""
-    from agent.anthropic_credentials import _is_oauth_token
     from agent.azure_identity_adapter import is_token_provider
     from aro_constants import display_hermes_home
     _plines(agent, "🔐 Anthropic 401 — authentication failed.")
@@ -368,20 +367,17 @@ def _print_anthropic_401_diagnostics(agent: Any, key: Any) -> None:
             "   `az login` if your developer session expired.",
         )
     else:
-        auth_method = "Bearer (OAuth/setup-token)" if _is_oauth_token(key) else "x-api-key (API key)"
         _plines(
             agent,
-            f"   Auth method: {auth_method}",
+            "   Auth method: x-api-key (API key)",
             f"   Token prefix: {key[:12]}..." if isinstance(key, str) and len(key) > 12 else "   Token: (empty or short)",
         )
     _dhh = display_hermes_home()
     _plines(
         agent,
         "   Troubleshooting:",
-        f"     • Check ANTHROPIC_TOKEN in {_dhh}/.env for OLYQA-managed OAuth/setup tokens",
-        f"     • Check ANTHROPIC_API_KEY in {_dhh}/.env for API keys or legacy token values",
-        "     • For API keys: verify at https://platform.claude.com/settings/keys",
-        "     • OLYQA login (OAuth): run 'olyqa auth add anthropic' to sign in again, then retry",
+        f"     • Check ANTHROPIC_API_KEY in {_dhh}/.env",
+        "     • Verify the key at https://platform.claude.com/settings/keys",
         "     • Inspect what OLYQA holds: olyqa auth list anthropic",
         "     • Legacy cleanup: olyqa config set ANTHROPIC_TOKEN \"\"",
         "     • Clear stale keys: olyqa config set ANTHROPIC_API_KEY \"\"",
@@ -763,27 +759,6 @@ def recover_after_classification(
             return True, recovered_with_pool
         logger.info("image-corrupt recovery: no image parts found to strip; surfacing original error.")
 
-    # Anthropic OAuth subscription rejected the 1M-context beta: disable it for this
-    # session, rebuild the client, retry once. Reactive so capable subscriptions keep 1M.
-    if (
-        # See PR #17680 for the original report (we chose reactive recovery over the proposed unconditional
-        # omit so capable subscriptions don't silently lose the capability).
-        classified.reason == FailoverReason.oauth_long_context_beta_forbidden
-        and agent.api_mode == "anthropic_messages"
-        and agent._is_anthropic_oauth
-        and not _retry.oauth_1m_beta_retry_attempted
-    ):
-        _retry.oauth_1m_beta_retry_attempted = True
-        if not getattr(agent, "_oauth_1m_beta_disabled", False):
-            agent._oauth_1m_beta_disabled = True
-            try:
-                agent._anthropic_client.close()
-            except Exception:
-                pass
-            agent._rebuild_anthropic_client()
-            _vlines(agent, "🔕 OAuth subscription doesn't support the 1M-context beta — disabled for this session and retrying...")
-            return True, recovered_with_pool
-
     if _refresh_credentials_after_401(agent, api_error, _retry, status_code):
         return True, recovered_with_pool
 
@@ -863,7 +838,7 @@ def _print_nonretryable_auth_guidance(
 
     if classified.reason == FailoverReason.billing and _print_billing_or_entitlement_guidance(
         agent, capability="model access", provider=provider, base_url=str(base_url),
-        model=model, unverified=classified.billing_unverified,
+        model=model,
     ):
         return
     if provider == "nous" and _print_nous_entitlement_guidance(agent, "Nous model access"):
@@ -874,8 +849,8 @@ def _print_nonretryable_auth_guidance(
 
             _vlines(
                 agent,
-                "   💡 Codex OAuth token was rejected (HTTP 401). Your token may have been",
-                "      refreshed by another client (Codex CLI, VS Code) or another OLYQA profile.",
+                "   💡 ChatGPT sign-in was rejected (HTTP 401). Your token may have been",
+                "      refreshed by another OLYQA profile, or disconnected in ChatGPT settings.",
                 f"      Sign this profile in again: `{oauth_relogin_command(provider)}`",
             )
         elif provider == "xai-oauth":
@@ -1163,7 +1138,6 @@ def max_retries_exhausted_result(
             agent._emit_diagnostic_status(f"❌ Billing or credits exhausted — {_final_summary}")
         _billing_kw = dict(
             capability="model access", provider=provider, base_url=str(base_url), model=model,
-            unverified=classified.billing_unverified,
         )
         _billing_guidance = _billing_or_entitlement_message(**_billing_kw)
         _print_billing_or_entitlement_guidance(agent, **_billing_kw)

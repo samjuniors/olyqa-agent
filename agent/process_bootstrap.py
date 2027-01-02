@@ -68,8 +68,8 @@ class _HappyEyeballsSyncBackend:
         self._default_backend().sleep(seconds)
 
 
-def _uses_codex_cloud_transport(base_url: str) -> bool:
-    return base_url_hostname(base_url).lower() == "chatgpt.com" and "/backend-api/codex" in str(base_url).lower()
+def _uses_openai_cloud_transport(base_url: str) -> bool:
+    return base_url_hostname(base_url).lower() == "api.openai.com"
 
 
 def _enable_happy_eyeballs(transport, skip_pool_types: tuple = ()) -> None:
@@ -239,7 +239,7 @@ def _shared_transport_key(base_url: str, verify: Any, proxy: Optional[str]) -> t
         verify_key = ("path", verify)
     else:
         verify_key = ("id", id(verify))  # SSLContext / custom object: share by identity only
-    return (verify_key, proxy, _uses_codex_cloud_transport(base_url))
+    return (verify_key, proxy, _uses_openai_cloud_transport(base_url))
 
 
 def _get_shared_transport(key: tuple, build) -> Any:
@@ -292,7 +292,7 @@ def build_keepalive_http_client(base_url: str = "", *, async_mode: bool = False,
         client_cls = httpx.AsyncClient if async_mode else httpx.Client
         mounts = None
         if proxy is None:
-            happy_eyeballs = not async_mode and _uses_codex_cloud_transport(base_url)
+            happy_eyeballs = not async_mode and _uses_openai_cloud_transport(base_url)
             # One pool serves every agent in the process, so its ceiling must cover a whole
             # fan-out of concurrently streaming children. (Client-level ``limits`` never reach
             # mounted transports — they used to run on httpx defaults, keepalive_expiry=5s.)

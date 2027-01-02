@@ -34,7 +34,6 @@ class TestSwitchModelReasoningOverride:
         agent._cached_system_prompt = None
         agent._anthropic_api_key = ""
         agent._anthropic_base_url = None
-        agent._is_anthropic_oauth = False
         agent._anthropic_prompt_cache_policy = MagicMock(
             return_value=(False, False)
         )
@@ -69,7 +68,6 @@ class TestSwitchModelReasoningOverride:
             "compressor_threshold_tokens": 0,
             "anthropic_api_key": "key",
             "anthropic_base_url": "https://api.anthropic.com",
-            "is_anthropic_oauth": False,
         }
         agent._fallback_activated = True
         agent._fallback_index = 0

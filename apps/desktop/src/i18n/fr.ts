@@ -7,6 +7,7 @@ export const frOverrides = {
   intro: introFr,
   connectors: {
     title: 'Connectez vos applications',
+    throughNous: 'Ces applications se connectent via Nous Research, une autre entreprise, avec votre compte Nous gratuit.',
     connect: 'Connecter',
     skip: 'Pas maintenant',
     cancel: "Arrêter l'attente",
@@ -174,7 +175,11 @@ export const frOverrides = {
       appSwitch: (name: string) => `OLYQA peut utiliser ${name}`,
       waysTitle: (name: string) => `Où ${name} s'exécute`,
       wayNotConnected: (name: string) => `Pas encore connecté. Connectez-vous à ${name} dans votre navigateur.`,
-      wayHosted: 'Géré',
+      wayHosted: 'Via Nous',
+      nousTitle: (name: string) => `Connecter ${name} via Nous ?`,
+      nousBody: (name: string) =>
+        `Nous Research, une autre entreprise, gère cette connexion avec votre compte Nous gratuit. Elle conserve votre connexion à ${name} et transmet ce que demande OLYQA. Sa page s’ouvre dans votre navigateur.`,
+      nousConfirm: 'Continuer avec Nous',
       bothOn: (name: string) => `Les deux sont activés : OLYQA voit donc chaque outil ${name} en double.`,
       turnOffLocal: 'Désactiver le serveur local',
       providedByPlugin: (plugin: string) => `Fourni par le plugin ${plugin}`,
@@ -1517,7 +1522,7 @@ export const frOverrides = {
       },
       compression: {
         enabled: 'Résumer le contexte ancien quand les conversations grossissent.',
-        codexGpt55Autoraise: 'Relever la compression à 85 % pour les modèles ChatGPT Codex OAuth pris en charge.'
+        codexGpt55Autoraise: 'Relever la compression à 85 % pour les modèles ChatGPT pris en charge.'
       },
       auxiliary: {
         compression: {
@@ -4170,6 +4175,7 @@ export const frOverrides = {
     addAndSignIn: 'Ajouter et se connecter',
     adding: 'Vérification et ajout…',
     added: name => `${name} ajouté`,
+    addedMark: 'Ajouté',
     tryIt: 'Essayer',
     tryItem: name => `Essayer ${name}`,
     toggle: name => `Utiliser ${name}`,
@@ -4185,6 +4191,7 @@ export const frOverrides = {
     factSecurity: 'Sécurité',
     needsNothing: 'Rien d’autre',
     needsSignIn: 'Votre connexion',
+    needsNous: 'Un compte Nous gratuit',
     needsKey: 'Une clé API',
     securityPending: 'Vérifié lors de l’ajout',
     securityPassed: 'Contrôle de sécurité réussi',
@@ -4375,8 +4382,21 @@ export const frOverrides = {
     noPlan: 'Aucun plan actif',
     implPlan: 'Plan d’implémentation'
   },
+  aroUsage: {
+    title: 'Utilisation',
+    thisChat: 'Ce chat',
+    week: '7 derniers jours',
+    month: '30 derniers jours',
+    tokens: n => `${n} jetons`,
+    weekShort: n => `${n} en 7 jours`,
+    estimate:
+      'Les jetons en cache ne sont pas comptés. Les coûts sont estimés ; la facture du fournisseur fait foi.',
+    unavailable: 'L’utilisation passée est illisible pour le moment.',
+    details: 'Détails d’utilisation',
+    sentReceived: 'Envoyés / reçus'
+  },
   aroBilling: {
-    costTitle: 'Analyse des jetons et coûts d’OLYQA (BYOK et local)',
+    costTitle: 'Utilisation et coût',
     estimatedSpend: 'Dépense estimée',
     totalTokens: 'Total des jetons',
     promptCacheHit: 'Succès du cache de prompts',
@@ -4935,8 +4955,7 @@ export const frOverrides = {
       '/blueprint': 'Configurer une automatisation à partir d’un modèle',
       '/browser': 'Gérer le navigateur de l’agent [connect|disconnect|status|use]',
       '/palette': 'Ouvrir la palette de commandes floue (aussi Ctrl+P)',
-      '/usage':
-        'Afficher l’utilisation des jetons et les limites de débit ; `reset` utilise une réinitialisation de limite Codex en réserve',
+      '/usage': 'Afficher l’utilisation des jetons et les limites de débit',
       '/subscription': 'Voir votre forfait Nous et le modifier dans le navigateur',
       '/topup': 'Afficher votre solde Nous et gérer la facturation sur le portail',
       '/platform': 'Suspendre, reprendre ou lister une plateforme de gateway en échec',

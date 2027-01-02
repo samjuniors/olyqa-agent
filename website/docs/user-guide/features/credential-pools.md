@@ -26,7 +26,7 @@ Your request
   → Pick key from pool (round_robin / least_used / fill_first / random)
   → Send to provider
   → 429 rate limit?
-      → Plan/usage limit reached (e.g. ChatGPT/Codex "usage limit reached")?
+      → Plan/usage limit reached (e.g. ChatGPT "usage limit reached")?
           → Rotate to next pool key immediately (no retry — the cap won't clear on retry)
       → Generic / transient 429?
           → Retry same key once (transient blip)
@@ -40,7 +40,7 @@ Your request
   → 400 "model is not supported when using Codex with a ChatGPT account"?
       → Bench this key for that model only, rotate to the next key (other models stay usable)
       → Every key rejects the model → fallback_model; the model is skipped for the session
-  → HTTP 200 but `response.status: failed` (ChatGPT/Codex reports usage limits this way)?
+  → HTTP 200 but `response.status: failed` (ChatGPT reports usage limits this way)?
       → Same rules as above, keyed on the embedded error code/message:
         quota/billing/auth → pool rotation first, provider fallback only once the pool is exhausted;
         content-policy and other failures → no rotation
@@ -60,10 +60,6 @@ olyqa auth add openrouter --type oauth
 
 # Add a second Anthropic key
 olyqa auth add anthropic --type api-key --api-key sk-ant-api03-your-second-key
-
-# Add an Anthropic OAuth credential (requires Claude Max plan + extra usage credits)
-olyqa auth add anthropic --type oauth
-# Opens browser for OAuth login
 ```
 
 Check your pools:
@@ -78,10 +74,9 @@ openrouter (2 credentials):
   #1  OPENROUTER_API_KEY   api_key id=ab12cd34 priority=0 env:OPENROUTER_API_KEY ←
   #2  backup-key           api_key id=ef56gh78 priority=1 manual
 
-anthropic (3 credentials):
-  #1  hermes_pkce          oauth   id=ab12cd34 priority=0 hermes_pkce ←
-  #2  claude_code          oauth   id=cd34ef56 priority=1 claude_code
-  #3  ANTHROPIC_API_KEY    api_key id=ef56gh78 priority=2 env:ANTHROPIC_API_KEY
+anthropic (2 credentials):
+  #1  second-key           api_key id=cd34ef56 priority=0 manual ←
+  #2  ANTHROPIC_API_KEY    api_key id=ab12ef78 priority=1 env:ANTHROPIC_API_KEY
 ```
 
 The `←` marks the currently selected credential. `id=` is the entry id accepted by
@@ -107,10 +102,10 @@ What would you like to do?
   5. Exit
 ```
 
-For providers that support both API keys and OAuth (Anthropic, Nous, Codex), the add flow asks which type:
+For providers that support both API keys and OAuth (Nous, Codex, OpenRouter), the add flow asks which type:
 
 ```
-anthropic supports both API keys and OAuth login.
+openrouter supports both API keys and OAuth login.
   1. API key (paste a key from the provider dashboard)
   2. OAuth login (authenticate via browser)
 Type [1/2]:
@@ -128,7 +123,6 @@ Each `olyqa auth add openai-codex` login becomes its own pool entry, but only **
 | `olyqa auth add <provider>` | Add a credential (prompts for type and key) |
 | `olyqa auth add <provider> --type api-key --api-key <key>` | Add an API key non-interactively |
 | `olyqa auth add <provider> --type oauth` | Add an OAuth credential via browser login |
-| `olyqa auth add openai-codex --browser` | Codex only: sign in with the browser authorization-code + PKCE flow on `localhost:1455` instead of the default device code (for orgs that disable device-code grants); falls back to device code when the port is busy. Default for every Codex login via `auth.codex_login_flow: browser` |
 | `olyqa auth add <provider> --priority 0` | Add a credential and place it first in the `fill_first` order |
 | `olyqa auth priority <provider> <target> <n>` | Move a credential to priority `n` (0 = tried first); the rest are renumbered |
 | `olyqa auth remove <provider> <index>` | Remove credential by 1-based index |
@@ -178,8 +172,8 @@ credential_pool_strategies:
 
 ### Subscription and API key in one pool {#subscription-and-api-key-in-one-pool}
 
-A pool can hold a subscription sign-in (OAuth) and an API key for the same provider — for example a Claude
-subscription plus an `ANTHROPIC_API_KEY` from your environment. When the subscription hits its limit, the session
+A pool can hold a subscription sign-in (OAuth) and an API key for the same provider — for example a Nous
+Portal login plus a `NOUS_API_KEY` from your environment. When the subscription hits its limit, the session
 moves to the key, which is billed per token, and the reply carries a "Billing switch" notice naming both.
 To never fall onto the key (useful for scheduled jobs and gateway rooms nobody watches), set:
 
@@ -236,7 +230,7 @@ does not trigger this; an explicit `/model` switch cancels a pending switch-back
 
 **Anthropic 429s are per model.** Anthropic enforces its rate limits per model, so a generic 429 for
 one Claude model cools that credential down for *that model only* — the same key keeps serving every
-other Claude model, and `ANTHROPIC_API_KEY` / borrowed Claude Code tokens honour the same per-model
+other Claude model, and `ANTHROPIC_API_KEY` honours the same per-model
 cooldown. Billing (`402`, usage-limit) and auth (`401`) failures still bench the whole credential.
 
 **A dead OAuth login is reported, not benched.** When a refresh token is rejected for good
@@ -244,18 +238,13 @@ cooldown. Billing (`402`, usage-limit) and auth (`401`) failures still bench the
 holding the same login rotated it first — or, for Nous, the profile holds no Portal login or token
 pair to refresh with), the pool logs one WARNING naming the entry and the repair
 command (`olyqa auth add <provider>`), and the credential leaves rotation — marked `dead`, or dropped
-when it only mirrored a token file the pool has just cleared — until you sign in again. This applies to Anthropic, Codex, xAI
+when it only mirrored a token file the pool has just cleared — until you sign in again. This applies to Codex, xAI
 and Nous OAuth logins alike. A dead credential never re-enters rotation on a timer, so a lost login
 shows up once in the log instead of failing quietly every hour.
 
-**Every Codex login in an always-on home is dead: sign in again, do not wait for adoption.** OLYQA
-imports the Codex CLI's `~/.codex/auth.json` automatically only to *repair a login it already has*
-— when its own refresh of the `openai-codex` entry fails and `auth.adopt_external_logins` is on
-(see [Borrowed CLI logins](../security.md#borrowed-cli-logins)). A pool whose Codex entries are
-all `dead` (or removed) has nothing left to repair, so a headless gateway or cron profile stays
-without a Codex credential until you run `olyqa auth add openai-codex` in *that* home
-(`olyqa -p <profile> auth add openai-codex` for a named profile), which offers the Codex CLI import
-interactively. Profiles that should share one login can point at the same `HERMES_HOME` instead of
+**Every ChatGPT sign-in in an always-on home is dead: sign in again.** A headless gateway or cron
+profile stays without a ChatGPT credential until you run `olyqa auth add openai-codex` in *that*
+home (`olyqa -p <profile> auth add openai-codex` for a named profile). Profiles that should share one login can point at the same `HERMES_HOME` instead of
 each holding a copy of a single-use refresh token.
 
 **A cooling-down or dead credential is not a blank install.** When a configured profile starts the
@@ -300,9 +289,7 @@ OLYQA automatically discovers credentials from multiple sources and seeds the po
 |--------|---------|-------------|
 | Environment variables | `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` | Yes |
 | Numbered env siblings | `OPENROUTER_API_KEY_2`, `OPENROUTER_API_KEY_3`, … | Yes (see below) |
-| OAuth tokens (auth.json) | Codex device code, Nous device code | Yes |
-| Claude Code credentials | `~/.claude/.credentials.json` | Yes (Anthropic) |
-| OLYQA PKCE OAuth | `~/.olyqa/auth.json` | Yes (Anthropic) |
+| OAuth tokens (auth.json) | ChatGPT, Nous device code | Yes |
 | Custom endpoint config | `model.api_key` in config.yaml | Yes (custom endpoints) |
 | Manual entries | Added via `olyqa auth add` | Persisted in auth.json |
 

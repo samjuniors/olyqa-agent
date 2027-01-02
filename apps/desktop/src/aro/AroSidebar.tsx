@@ -147,6 +147,7 @@ import {
 } from './project-session-map'
 import { publishSidebarWidth } from './sidebar-width'
 import { Button, IconButton, Input, Kbd, Menu, MenuItem, MenuLabel, MenuSep, Modal, Tip } from './ui'
+import { SidebarUsage } from './UsageTotals'
 import { WorkspaceModeMenu } from './WorkspaceModeMenu'
 
 export type ViewId = 'projects' | 'skills' | 'connectors' | 'settings'
@@ -1897,6 +1898,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
           </div>
         </>
       )}
+
+      <SidebarUsage />
 
       {/* ── Codex footer: who is signed in, which model, and Settings (rev3 prototype) ── */}
       <div className="aro-user-card">

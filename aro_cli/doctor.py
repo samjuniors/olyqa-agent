@@ -18,7 +18,6 @@ _DHH = display_hermes_home()  # user-facing display path (e.g. ~/.hermes or ~/.h
 from aro_cli.colors import Colors, color
 from aro_cli.doctor_report import Finding, _section, check_bool, check_info, doctor_check, warn_on_error
 from aro_cli.doctor_connectivity import _has_healthy_oauth_fallback_for_apikey_provider, build_probes, run_probes
-from aro_cli.doctor_tools import _safe_which
 
 from aro_cli.doctor_config import (
     _check_config_drift,
@@ -71,10 +70,7 @@ def _check_auth_providers(should_fix: bool, f: Finding) -> None:
         nous_status = get_nous_auth_status_local()
         if nous_status.get("logged_in"):
             _login_row("External portal auth", nous_status)
-        # Native OAuth is Hermes' own device-code flow; the Codex CLI only imports existing ~/.codex/auth.json
-        # tokens, so the hint sits under the Codex row (not as another provider's remedy).
-        if not _login_row("OpenAI Codex auth", get_codex_auth_status(), show_error=True) and not _safe_which("codex"):
-            check_info("codex CLI not installed (optional — only required to import tokens from an existing Codex CLI login)")
+        _login_row("ChatGPT", get_codex_auth_status(), show_error=True)
         minimax_status = get_minimax_oauth_auth_status()
         _login_row("MiniMax OAuth", minimax_status, f"(logged in, region={minimax_status.get('region', 'global')})")
     with warn_on_error(""):  # xAI OAuth separately, so an import failure cannot disrupt the rows already printed

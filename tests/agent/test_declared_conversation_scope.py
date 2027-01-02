@@ -363,22 +363,6 @@ class TestPromptCacheKeyStability:
 
         assert key(RUN_1) == key(RUN_2)
 
-    def test_transcript_identity_is_not_rewritten(self, db):
-        """#57012: the session header still carries the physical id."""
-        from agent.transports.codex import ResponsesApiTransport
-
-        db.create_session(RUN_1, source="api_server")
-        kwargs = ResponsesApiTransport().build_kwargs(
-            model="gpt-5.5",
-            messages=[{"role": "system", "content": self.INSTRUCTIONS}],
-            tools=[],
-            session_id=RUN_1,
-            cache_scope_id=resolve_prompt_cache_scope(_agent(RUN_1, db, CHAT_KEY)),
-            is_codex_backend=True,
-        )
-        assert kwargs["extra_headers"]["session_id"] == RUN_1
-
-
 class TestProviderStickyKeys:
     """OpenRouter / Nous sticky ids and x-grok-conv-id read the same scope."""
 

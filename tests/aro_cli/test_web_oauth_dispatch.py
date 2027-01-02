@@ -269,80 +269,6 @@ def test_oauth_session_cannot_be_polled_or_cancelled_from_another_profile(
 
 
 
-def test_codex_dashboard_worker_stops_polling_after_cancel(tmp_path, monkeypatch):
-    """A real DELETE mid-poll must stop the worker before it exchanges/saves tokens.
-
-    Regression for IA-01: cancelling only popped the session dict; the
-    background worker kept polling/exchanging/saving regardless, and once
-    the session was gone `_oauth_session_profile()` fell back to the
-    caller's current profile scope instead of the one the login started
-    in. The fix marks the dict `cancelled` before popping, and the worker
-    checks that flag before every remaining step.
-
-    Exercises the actual `DELETE /api/providers/oauth/sessions/{id}`
-    endpoint (rather than mutating the session dict directly) so the
-    endpoint/worker race and the real removal from `_oauth_sessions` are
-    both under test.
-    """
-    from aro_cli import auth as auth_mod
-    from aro_cli import web_server as ws
-
-    class _Resp:
-        def __init__(self, status_code, payload):
-            self.status_code = status_code
-            self._payload = payload
-
-        def json(self):
-            return self._payload
-
-    class _Client:
-        def __init__(self, *args, **kwargs):
-            pass
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            return False
-
-        def post(self, url, **kwargs):
-            if url.endswith("/deviceauth/usercode"):
-                return _Resp(200, {
-                    "device_auth_id": "device-auth-id",
-                    "interval": 3,
-                    "user_code": "CODEX-1234",
-                })
-            raise AssertionError(
-                f"worker must stop before calling {url} once cancelled"
-            )
-
-    saved = []
-    _make_profile_home(tmp_path, monkeypatch, profile="coder")
-    monkeypatch.setattr(httpx, "Client", _Client)
-    monkeypatch.setattr(auth_mod, "_save_codex_tokens", lambda tokens: saved.append(tokens))
-
-    sid, _ = _rt_oauth._new_oauth_session("openai-codex", "device_code", profile="coder")
-
-    def fake_sleep(_interval):
-        # Simulate a real concurrent DELETE /api/providers/oauth/sessions/{sid}
-        # firing while the worker is asleep between polls.
-        resp = client.delete(
-            f"/api/providers/oauth/sessions/{sid}?profile=coder",
-            headers=HEADERS,
-        )
-        assert resp.status_code == 200, resp.text
-
-    monkeypatch.setattr(ws.time, "sleep", fake_sleep)
-
-    try:
-        _rt_oauth._codex_full_login_worker(sid)
-
-        assert saved == []
-        assert sid not in _web_server_oauth._oauth_sessions
-    finally:
-        _web_server_oauth._oauth_sessions.pop(sid, None)
-
-
 def test_codex_worker_final_save_is_atomic_with_cancel_delete(tmp_path, monkeypatch):
     """The final cancellation check and the token save must be one atomic
     section under `_oauth_sessions_lock`.
@@ -360,50 +286,17 @@ def test_codex_worker_final_save_is_atomic_with_cancel_delete(tmp_path, monkeypa
     from aro_cli import auth as auth_mod
     from aro_cli import web_server as ws
 
-    class _Resp:
-        def __init__(self, status_code, payload):
-            self.status_code = status_code
-            self._payload = payload
-
-        def json(self):
-            return self._payload
-
-    class _Client:
-        def __init__(self, *args, **kwargs):
-            pass
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *args):
-            return False
-
-        def post(self, url, **kwargs):
-            if url.endswith("/deviceauth/usercode"):
-                return _Resp(200, {
-                    "device_auth_id": "device-auth-id",
-                    "interval": 0,
-                    "user_code": "CODEX-1234",
-                })
-            return _Resp(200, {
-                "authorization_code": "auth-code",
-                "code_verifier": "verifier",
-            })
-
-    class _TokenClient(_Client):
-        def post(self, url, **kwargs):
-            return _Resp(200, {"access_token": "at", "refresh_token": "rt"})
-
-    clients = iter([_Client, _Client, _TokenClient])
+    tokens_from_openai = {"access_token": "at", "refresh_token": "rt"}
+    monkeypatch.setattr("aro_cli.auth_chatgpt.finish_chatgpt_sign_in", lambda attempt, **_kw: {
+        "tokens": tokens_from_openai, "last_refresh": "now", "label": "me@example.com"})
     _make_profile_home(tmp_path, monkeypatch, profile="coder")
-    monkeypatch.setattr(httpx, "Client", lambda *a, **k: next(clients)(*a, **k))
 
     saved = []
     delete_threads = []
     delete_started = threading.Event()
     delete_finished = threading.Event()
 
-    def fake_save(tokens):
+    def fake_save(tokens, *_args):
         # We are inside the worker's critical section right now (holding
         # _oauth_sessions_lock). Fire a real DELETE from another thread and
         # prove it cannot complete until this section releases the lock.
@@ -440,9 +333,10 @@ def test_codex_worker_final_save_is_atomic_with_cancel_delete(tmp_path, monkeypa
 
     monkeypatch.setattr(_rt_oauth, "_profile_scope", recording_scope)
 
-    sid, _ = _rt_oauth._new_oauth_session("openai-codex", "device_code", profile="coder")
+    sid, sess = _rt_oauth._new_oauth_session("openai-codex", "device_code", profile="coder")
+    sess["_attempt"] = None
 
-    _rt_oauth._codex_full_login_worker(sid)
+    _rt_oauth._chatgpt_poller(sid)
     assert session_lock_held_at_scope == [False], "profile scope entered while holding the session lock"
 
     # The lock is released now (worker returned), so the DELETE thread can
@@ -517,13 +411,13 @@ def test_nous_dashboard_poller_preserves_effective_scope_when_token_omits_scope(
 
 
 
-def test_anthropic_dashboard_oauth_is_removed_and_external():
-    """Anthropic subscription OAuth is not minted by the dashboard anymore."""
+def test_claude_plan_sign_in_is_not_offered():
+    """Claude works by API key only: no account row and no way to start a sign-in."""
 
     resp = client.get("/api/providers/oauth", headers=HEADERS)
     assert resp.status_code == 200, resp.text
     providers = {p["id"]: p for p in resp.json()["providers"]}
-    assert providers["anthropic"]["flow"] == "external"
+    assert not {"anthropic", "claude-code"} & set(providers)
 
     before_sessions = set(_web_server_oauth._oauth_sessions)
     start_resp = client.post(
@@ -576,21 +470,6 @@ def test_external_oauth_disconnect_rejected_before_auth_mutation(monkeypatch):
 
     resp = client.delete("/api/providers/oauth/qwen-oauth", headers=HEADERS)
     assert resp.status_code == 400, resp.text
-
-
-def test_env_sourced_oauth_status_is_not_disconnectable(monkeypatch):
-    """An env/.env-backed Anthropic API key is removed from Keys, not OAuth Accounts."""
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-anthropic-key")
-
-    resp = client.get("/api/providers/oauth", headers=HEADERS)
-    assert resp.status_code == 200, resp.text
-    providers = {p["id"]: p for p in resp.json()["providers"]}
-
-    assert providers["anthropic"]["status"]["source"] == "env_var"
-    assert providers["anthropic"]["disconnectable"] is False
-
-    delete_resp = client.delete("/api/providers/oauth/anthropic", headers=HEADERS)
-    assert delete_resp.status_code == 400, delete_resp.text
 
 
 def test_xai_dashboard_poller_seeds_single_entry_and_clears_suppression(tmp_path, monkeypatch):

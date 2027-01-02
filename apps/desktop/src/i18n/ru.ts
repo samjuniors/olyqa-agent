@@ -1015,7 +1015,7 @@ export const ru = defineLocale({
       },
       compression: {
         enabled: 'Сжимать более старый контекст, когда диалоги становятся большими.',
-        codexGpt55Autoraise: 'Повышает порог сжатия до 85% для поддерживаемых моделей ChatGPT Codex OAuth.'
+        codexGpt55Autoraise: 'Повышает порог сжатия до 85% для поддерживаемых моделей ChatGPT.'
       },
       auxiliary: {
         compression: {
@@ -2938,7 +2938,7 @@ export const ru = defineLocale({
       '/blueprint': 'Настроить автоматизацию по шаблону',
       '/browser': 'Управлять браузером агента [connect|disconnect|status|use]',
       '/palette': 'Открыть палитру команд',
-      '/usage': 'Показать расход токенов и лимиты; reset использует накопленный сброс лимита Codex',
+      '/usage': 'Показать расход токенов и лимиты',
       '/subscription': 'Показать план Nous и изменить его в браузере',
       '/topup': 'Показать баланс Nous и управлять оплатой',
       '/platform': 'Приостановить, возобновить или перечислить сбоящие платформы шлюза',

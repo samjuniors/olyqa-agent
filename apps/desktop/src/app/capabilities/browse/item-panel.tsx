@@ -46,6 +46,7 @@ export function ItemPanel({
   useEffect(() => headingRef.current?.focus({ preventScroll: true }), [item.key])
 
   const auth = item.card?.ways.local?.authType
+  const throughNous = item.card?.residency === 'hosted'
   const needsKey = item.card?.ways.local?.needsEnv === true
 
   const facts: [string, string][] = [
@@ -54,11 +55,13 @@ export function ItemPanel({
       ? ([
           [
             copy.factNeeds,
-            needsKey || auth === 'apiKey'
-              ? copy.needsKey
-              : auth === 'oauth' || item.card.ways.hosted
-                ? copy.needsSignIn
-                : copy.needsNothing
+            throughNous
+              ? copy.needsNous
+              : needsKey || auth === 'apiKey'
+                ? copy.needsKey
+                : auth === 'oauth'
+                  ? copy.needsSignIn
+                  : copy.needsNothing
           ]
         ] satisfies [string, string][])
       : []),

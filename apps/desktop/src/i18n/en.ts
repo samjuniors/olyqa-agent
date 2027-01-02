@@ -17,6 +17,7 @@ export const en: Translations = {
   intro: { stock: {}, custom: () => [] },
   connectors: {
     title: 'Connect your apps',
+    throughNous: 'These apps connect through Nous Research, a separate company, with your free Nous account.',
     connect: 'Connect',
     skip: 'Not now',
     cancel: 'Stop waiting',
@@ -191,7 +192,11 @@ export const en: Translations = {
       appSwitch: (name: string) => `OLYQA can use ${name}`,
       waysTitle: (name: string) => `Where ${name} runs`,
       wayNotConnected: (name: string) => `Not connected yet. Sign in to ${name} in your browser.`,
-      wayHosted: 'Managed',
+      wayHosted: 'Through Nous',
+      nousTitle: (name: string) => `Connect ${name} through Nous?`,
+      nousBody: (name: string) =>
+        `Nous Research, a separate company, runs this connection with your free Nous account. It keeps your ${name} sign-in and passes on what OLYQA asks for. Its page opens in your browser.`,
+      nousConfirm: 'Continue with Nous',
       bothOn: (name: string) => `Both are on, so OLYQA sees every ${name} tool twice.`,
       turnOffLocal: 'Turn off the local server',
       providedByPlugin: (plugin: string) => `Provided by plugin ${plugin}`,
@@ -3844,6 +3849,7 @@ export const en: Translations = {
     addAndSignIn: 'Add and sign in',
     adding: 'Checking and adding…',
     added: name => `${name} added`,
+    addedMark: 'Added',
     tryIt: 'Try',
     tryItem: name => `Try ${name}`,
     toggle: name => `Use ${name}`,
@@ -3859,6 +3865,7 @@ export const en: Translations = {
     factSecurity: 'Security',
     needsNothing: 'Nothing else',
     needsSignIn: 'You to sign in',
+    needsNous: 'A free Nous account',
     needsKey: 'An API key',
     securityPending: 'Checked when you add it',
     securityPassed: 'Security check passed',
@@ -4136,8 +4143,21 @@ export const en: Translations = {
     noPlan: 'No active plan',
     implPlan: 'Implementation plan'
   },
+  aroUsage: {
+    title: 'Usage',
+    thisChat: 'This chat',
+    week: 'Last 7 days',
+    month: 'Last 30 days',
+    tokens: n => `${n} tokens`,
+    weekShort: n => `${n} in 7 days`,
+    estimate:
+      'Cached tokens are not counted. Costs are estimates; your provider’s bill is exact.',
+    unavailable: 'Past usage can’t be read right now.',
+    details: 'Usage details',
+    sentReceived: 'Sent / received'
+  },
   aroBilling: {
-    costTitle: 'OLYQA Token & Cost Forensics (BYOK & Local)',
+    costTitle: 'Usage and cost',
     estimatedSpend: 'Estimated Spend',
     totalTokens: 'Total Tokens',
     promptCacheHit: 'Prompt Cache Hit',
@@ -4856,7 +4876,7 @@ export const en: Translations = {
       '/blueprint': 'Set up an automation from a blueprint template',
       '/browser': 'Manage the agent browser [connect|disconnect|status|use]',
       '/palette': 'Open the fuzzy command palette (also Ctrl+P)',
-      '/usage': 'Show token usage and rate limits; `reset` redeems a banked Codex limit reset',
+      '/usage': 'Show token usage and rate limits',
       '/subscription': 'View your Nous plan and change it in the browser',
       '/topup': 'Show your Nous balance and manage billing on the portal',
       '/platform': 'Pause, resume, or list a failing gateway platform',

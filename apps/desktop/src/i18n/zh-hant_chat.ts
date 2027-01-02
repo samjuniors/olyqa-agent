@@ -125,7 +125,7 @@ export const zhHantChat = {
       '/blueprint': '使用 blueprint 範本設定自動化',
       '/browser': '管理代理瀏覽器 [connect|disconnect|status|use]',
       '/palette': '開啟模糊搜尋指令面板（也可使用 Ctrl+P）',
-      '/usage': '顯示 Token 用量與速率限制；`reset` 可兌換保留的 Codex 限額重設',
+      '/usage': '顯示 Token 用量與速率限制',
       '/subscription': '檢視你的 Nous 方案，並在瀏覽器中變更',
       '/topup': '顯示你的 Nous 餘額，並在 Portal 管理帳務',
       '/platform': '暫停、恢復或列出故障的閘道平台',

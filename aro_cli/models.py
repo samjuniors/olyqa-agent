@@ -1156,8 +1156,10 @@ def _strip_vendor_prefix(model_id: str) -> str:
     return raw.split("/", 1)[1] if "/" in raw else raw
 
 
-def model_supports_fast_mode(model_id: Optional[str]) -> bool:
-    """Return whether OLYQA should expose the /fast toggle for this model."""
+def model_supports_fast_mode(model_id: Optional[str], provider: Optional[str] = None) -> bool:
+    """Return whether OLYQA should expose the /fast toggle for this model (never on a ChatGPT plan)."""
+    if provider and normalize_provider(provider) == "openai-codex":
+        return False
     from agent.model_metadata import is_grok_46_family
 
     return (
@@ -1189,7 +1191,6 @@ def _fast_mode_route_supported(
         allowed = {
             "openai": "api.openai.com",
             "openai-api": "api.openai.com",
-            "openai-codex": "chatgpt.com",
         }
     if provider and normalize_provider(provider) not in allowed:
         return False
@@ -1336,7 +1337,7 @@ def _codex_catalog(normalized: str, force_refresh: bool) -> list[str]:
     # refreshes or persists a credential, so an expired stored token means the hardcoded catalog
     # until the runtime lease refreshes it.
     # The token and the host it is routed to come from the same resolution (#121486): a pooled
-    # gateway key is only ever sent to that gateway, never to the chatgpt.com default.
+    # gateway key is only ever sent to that gateway, never to OpenAI.
     base_url = None
     try:
         from aro_cli.auth import _codex_access_token_is_expiring, resolve_codex_runtime_credentials
@@ -2128,8 +2129,8 @@ def clear_provider_models_cache(provider: Optional[str] = None) -> None:
 
 
 def _resolve_anthropic_pool_catalog_credentials() -> tuple[str, str]:
-    """Read-only API-key pool credential for model discovery (``resolve_anthropic_token()`` ignores
-    ``api_key`` pool entries — its runtime contract is OAuth-oriented)."""
+    """Read-only API-key pool credential for model discovery (``resolve_anthropic_token()`` reads
+    only the env slots)."""
     try:
         from agent.credential_pool import AUTH_TYPE_API_KEY
         from aro_cli.auth import read_credential_pool
@@ -2149,10 +2150,10 @@ def _fetch_anthropic_models(
     timeout: float = 5.0, *, base_url: Optional[str] = None, api_key: Optional[str] = None
 ) -> Optional[list[str]]:
     """Sorted model ids from the Anthropic /v1/models endpoint, or None. Credentials: explicit
-    ``api_key``, else ``resolve_anthropic_token()`` (env / OAuth / Claude Code), else a read-only
+    ``api_key``, else ``resolve_anthropic_token()`` (env), else a read-only
     API-key credential_pool entry."""
     try:
-        from agent.anthropic_credentials import resolve_anthropic_token, _is_oauth_token
+        from agent.anthropic_credentials import resolve_anthropic_token
     except ImportError:
         return None
 
@@ -2166,33 +2167,11 @@ def _fetch_anthropic_models(
         return None
 
     headers: dict[str, str] = {"anthropic-version": "2023-06-01"}
-    is_oauth = _is_oauth_token(token)
-    if is_oauth:
-        headers["Authorization"] = f"Bearer {token}"
-        from agent.anthropic_adapter import _COMMON_BETAS, _OAUTH_ONLY_BETAS, _CONTEXT_1M_BETA
-        headers["anthropic-beta"] = ",".join(_COMMON_BETAS + _OAUTH_ONLY_BETAS)
-    else:
-        headers["x-api-key"] = token
+    headers["x-api-key"] = token
 
     url = _anthropic_models_url(resolved_base_url)
     try:
-        try:
-            data = _get_json(url, timeout=timeout, headers=headers)
-        except urllib.error.HTTPError as http_err:
-            # OAuth subscriptions that 400 the 1M context beta ("long context beta is not yet
-            # available for this subscription"): retry once without it; re-raise anything else.
-            if not (is_oauth and http_err.code == 400):
-                raise
-            try:
-                body_text = http_err.read().decode(errors="ignore").lower()
-            except Exception:
-                body_text = ""
-            if not ("long context beta" in body_text and "not yet available" in body_text):
-                raise
-            headers["anthropic-beta"] = ",".join(
-                [b for b in _COMMON_BETAS if b != _CONTEXT_1M_BETA] + list(_OAUTH_ONLY_BETAS)
-            )
-            data = _get_json(url, timeout=timeout, headers=headers)
+        data = _get_json(url, timeout=timeout, headers=headers)
         models = [m["id"] for m in data.get("data", []) if m.get("id")]
         seen_cursors: set[str] = set()
         for _page in range(_ANTHROPIC_MODELS_MAX_PAGES):

@@ -422,7 +422,7 @@ class TestBuildApiKwargsCodex:
         assert kwargs["store"] is False
 
 
-    def test_includes_service_tier_via_request_overrides(self, monkeypatch):
+    def test_leaves_out_service_tier_on_a_chatgpt_plan(self, monkeypatch):
         agent = _make_agent(monkeypatch, "openai-codex", api_mode="codex_responses",
                             base_url="https://chatgpt.com/backend-api/codex")
         agent.model = "gpt-5.4"
@@ -430,7 +430,7 @@ class TestBuildApiKwargsCodex:
         agent.request_overrides = {"service_tier": "priority"}
         messages = [{"role": "user", "content": "hi"}]
         kwargs = agent._build_api_kwargs(messages)
-        assert kwargs["service_tier"] == "priority"
+        assert "service_tier" not in kwargs  # a ChatGPT plan rejects it
 
 
 

@@ -130,6 +130,8 @@ describe('ConnectorTool operation card', () => {
       ]
     })
 
+    expect(screen.getByText(/connect through Nous Research/)).toBeTruthy()
+
     expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
       'Connect',
       'Try again',

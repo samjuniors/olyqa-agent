@@ -50,10 +50,10 @@ fallback_model:
 | AI Gateway | `ai-gateway` | `AI_GATEWAY_API_KEY` |
 | OpenRouter | `openrouter` | `OPENROUTER_API_KEY` |
 | Nous Portal | `nous` | `olyqa setup --portal`（全新安装）或 `olyqa auth add nous`（OAuth） |
-| OpenAI Codex | `openai-codex` | `olyqa model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth） |
+| ChatGPT | `openai-codex` | `olyqa model` → **ChatGPT subscription** |
 | GitHub Copilot | `copilot` | `COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `GITHUB_TOKEN` |
 | GitHub Copilot ACP | `copilot-acp` | 外部进程（编辑器集成） |
-| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` 或 Claude Code 凭据 |
+| Anthropic | `anthropic` | `ANTHROPIC_API_KEY` |
 | z.ai / GLM | `zai` | `GLM_API_KEY` |
 | Kimi / Moonshot | `kimi-coding` | `KIMI_API_KEY` |
 | MiniMax | `minimax` | `MINIMAX_API_KEY` |
@@ -269,9 +269,9 @@ fallback_model:
 | `"auto"` | 按顺序尝试各提供商直到找到可用的（默认） | 至少配置一个提供商 |
 | `"openrouter"` | 强制使用 OpenRouter | `OPENROUTER_API_KEY` |
 | `"nous"` | 强制使用 Nous Portal | `olyqa auth` |
-| `"codex"` | 强制使用 Codex OAuth | `olyqa model` → ChatGPT or Codex Subscription |
+| `"codex"` | 强制使用 ChatGPT 套餐 | `olyqa model` → ChatGPT subscription |
 | `"main"` | 使用主 Agent 当前的提供商（仅限辅助任务） | 已配置活跃的主提供商 |
-| `"anthropic"` | 强制使用 Anthropic 原生 | `ANTHROPIC_API_KEY` 或 Claude Code 凭据 |
+| `"anthropic"` | 强制使用 Anthropic 原生 | `ANTHROPIC_API_KEY` |
 
 ### 直接端点覆盖
 

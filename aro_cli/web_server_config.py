@@ -107,14 +107,6 @@ _SCHEMA_OVERRIDES: Dict[str, Dict[str, Any]] = {
         "description": "Refuse Docker sandboxes when egress is enabled but not configured/running",
         "category": "security",
     },
-    "auth.adopt_external_logins": {
-        "type": "boolean",
-        "description": (
-            "Borrow and refresh the Codex CLI / Claude Code logins when OLYQA has no usable login of its own. "
-            "Off: OLYQA uses only its own logins (`olyqa auth add <provider>`)."
-        ),
-        "category": "security",
-    },
     "wake_word.provider": _select(
         "Wake engine. Auto selects a platform-supported engine; Porcupine requires PORCUPINE_ACCESS_KEY.",
         "auto", *_PROVIDER_PREFERENCE,

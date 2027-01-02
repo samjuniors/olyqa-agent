@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from typing import Any, Callable
 import uuid
 
+from agent.anthropic_credentials import CLAUDE_PLAN_NOT_SUPPORTED, is_claude_plan_token
 from agent.credential_pool import (
     AUTH_TYPE_API_KEY, AUTH_TYPE_OAUTH, CUSTOM_POOL_PREFIX, SOURCE_MANUAL,
     SOURCE_MANUAL_DEVICE_CODE, STATUS_EXHAUSTED, STRATEGY_FILL_FIRST, STRATEGY_ROUND_ROBIN,
@@ -27,12 +28,10 @@ from aro_cli.secret_prompt import masked_secret_prompt
 
 
 # Providers that support OAuth login in addition to API keys.
-_OAUTH_CAPABLE_PROVIDERS = {"anthropic", "nous", "openai-codex", "xai-oauth", "qwen-oauth", "minimax-oauth", "openrouter"}
+_OAUTH_CAPABLE_PROVIDERS = {"nous", "openai-codex", "xai-oauth", "qwen-oauth", "minimax-oauth", "openrouter"}
 # ...and default to it when ``--type`` is omitted. OpenRouter stays API-key-first: the documented
 # ``olyqa auth add openrouter --api-key sk-or-...`` must keep working with no ``--type``.
 _OAUTH_DEFAULT_PROVIDERS = _OAUTH_CAPABLE_PROVIDERS - {"openrouter"}
-# Providers whose sibling CLI login Hermes may borrow (``auth.adopt_external_logins``).
-EXTERNAL_LOGIN_PROVIDERS = {"anthropic", "openai-codex"}
 
 
 def _get_custom_provider_entries() -> list[dict]:
@@ -199,14 +198,6 @@ def _format_exhausted_status(entry) -> str:
     return f"{head} ({wait} left)"
 
 
-def _anthropic_oauth_login(args) -> dict:
-    from agent import anthropic_credentials as anthropic_mod
-    creds = anthropic_mod.run_hermes_oauth_login_pure()
-    if not creds:
-        raise SystemExit("Anthropic OAuth login did not return credentials.")
-    return creds
-
-
 def _qwen_oauth_login(args) -> dict:
     from aro_cli.auth_qwen import _mark_qwen_oauth_active
 
@@ -221,9 +212,7 @@ class _OAuthAddSpec:
 
     login: Callable[[Any], dict]
     token: Callable[[dict], str]
-    # Pool ``source`` string, or a callable deriving it from the login result when one provider
-    # offers several flows (Codex: device code vs browser PKCE).
-    source: str | Callable[[dict], str]
+    source: str
     fields: Callable[[dict, str], dict]
     activate_first: bool = False
     # OpenRouter's PKCE exchange mints a plain API key (no refresh pair), so its pool entry is an
@@ -232,29 +221,15 @@ class _OAuthAddSpec:
 
 
 def _codex_login(args) -> dict:
-    from aro_cli.auth_codex_browser import codex_oauth_login
-    return codex_oauth_login(args)
-
-
-def _codex_pool_source(creds: dict) -> str:
-    if creds.get("source") == "loopback_pkce":
-        return f"{SOURCE_MANUAL}:loopback_pkce"
-    return SOURCE_MANUAL_DEVICE_CODE
+    from aro_cli.auth_chatgpt import chatgpt_login
+    return chatgpt_login(args, another_account=bool(load_pool("openai-codex").entries()))
 
 
 _OAUTH_ADD_SPECS: dict[str, _OAuthAddSpec] = {
-    "anthropic": _OAuthAddSpec(
-        login=_anthropic_oauth_login,
-        token=lambda creds: creds["access_token"],
-        source=f"{SOURCE_MANUAL}:hermes_pkce",
-        fields=lambda creds, provider: {
-            "refresh_token": creds.get("refresh_token"),
-            "expires_at_ms": creds.get("expires_at_ms"),
-            "base_url": _provider_base_url(provider)}),
     "openai-codex": _OAuthAddSpec(
         login=_codex_login,
         token=lambda creds: creds["tokens"]["access_token"],
-        source=_codex_pool_source,
+        source=SOURCE_MANUAL_DEVICE_CODE,
         fields=lambda creds, provider: {
             "refresh_token": creds["tokens"].get("refresh_token"),
             "base_url": creds.get("base_url"),
@@ -347,7 +322,7 @@ def _add_nous_oauth_credential(args, provider: str) -> PooledCredential:
 
 def _unsuppress_provider_sources(provider: str) -> None:
     """Clear ALL suppressions for this provider — re-adding a credential is a strong signal the
-    user wants auth re-enabled. Covers env:* (shell-exported vars), gh_cli (copilot), claude_code,
+    user wants auth re-enabled. Covers env:* (shell-exported vars), gh_cli (copilot),
     qwen-cli, device_code (codex), etc. — one consistent re-engagement pattern."""
     try:
         suppressed = auth_mod._load_auth_store().get("suppressed_sources", {})
@@ -362,6 +337,8 @@ def _add_api_key_credential(args, provider: str, pool) -> PooledCredential:
              or masked_secret_prompt("Paste your API key: ").strip())
     if not token:
         raise SystemExit("No API key provided.")
+    if provider == "anthropic" and is_claude_plan_token(token):
+        raise SystemExit(CLAUDE_PLAN_NOT_SUPPORTED)
     default_label = f"api-key-{len(pool.entries()) + 1}"
     label = (getattr(args, "label", None) or "").strip()
     if not label and sys.stdin.isatty():
@@ -418,19 +395,21 @@ def _add_credential(args, provider: str, pool, requested_type: str) -> PooledCre
         return _add_nous_oauth_credential(args, provider)
 
     spec = _OAUTH_ADD_SPECS.get(provider)
+    if provider == "anthropic":
+        raise SystemExit(CLAUDE_PLAN_NOT_SUPPORTED)
     if spec is None:
         raise SystemExit(f"`olyqa auth add {provider}` is not implemented for auth type {requested_type} yet.")
 
     creds = spec.login(args)
     token = spec.token(creds)
-    label = (getattr(args, "label", None) or "").strip() or label_from_token(
+    label = (getattr(args, "label", None) or "").strip() or creds.get("label") or label_from_token(
         token, f"{provider}-oauth-{len(pool.entries()) + 1}")
     # Every account gets a distinct, self-contained pool entry instead of routing through a
     # singleton save path (which collapsed every added account into the latest login).
     # ``manual:*`` entries refresh from their own token pair, so they need no singleton shadow.
     entry = PooledCredential(
         provider=provider, id=uuid.uuid4().hex[:6], label=label, auth_type=spec.auth_type, priority=0,
-        source=spec.source(creds) if callable(spec.source) else spec.source,
+        source=spec.source,
         access_token=token, **spec.fields(creds, provider))
     existing = pool.entries()
     entry = pool.add_entry(entry)
@@ -540,18 +519,6 @@ def auth_list_command(args) -> None:
             )
             print(row.rstrip())
         print()
-    if not provider_filter or provider_filter in EXTERNAL_LOGIN_PROVIDERS:
-        _print_external_login_notice()
-
-
-def _print_external_login_notice() -> None:
-    """One line telling the user why no Codex CLI / Claude Code login shows up when adoption is off."""
-    from agent.credential_sources import EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE, adopt_external_logins_enabled
-    if not adopt_external_logins_enabled():
-        print(EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE)
-
-
-    _print_oauth_heal_notices()
 
 
 def _print_oauth_heal_notices() -> None:

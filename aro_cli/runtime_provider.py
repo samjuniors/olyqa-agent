@@ -28,6 +28,7 @@ from aro_cli.auth import (  # resolve_external_process_provider_credentials is r
     resolve_external_process_provider_credentials,  # noqa: F401
     has_usable_secret, is_actual_local_base_url, looks_like_openrouter_key, normalize_actual_base_url,
 )
+from aro_cli.auth_codex import chatgpt_plan_base_url
 from aro_cli import config as _config_mod
 from aro_cli import models as _models  # attribute access keeps ``aro_cli.models.<name>`` patches effective
 from aro_constants import OPENROUTER_BASE_URL
@@ -292,8 +293,8 @@ def _maybe_apply_codex_app_server_runtime(*, provider: str, api_mode: str, model
 # ── base_url / credential helpers ──────────────────────────────────────────────────────────
 
 _ANTHROPIC_DEFAULT_BASE_URL = "https://api.anthropic.com"
-_NO_ANTHROPIC_CREDENTIALS_MSG = ("No Anthropic credentials found. Run 'olyqa auth add anthropic' to sign in, "
-                                 "or set ANTHROPIC_TOKEN / ANTHROPIC_API_KEY.")
+_NO_ANTHROPIC_CREDENTIALS_MSG = ("No Anthropic API key found. Run 'olyqa auth add anthropic' to add one, or set ANTHROPIC_API_KEY. "
+                                 "Claude plan sign-ins (Pro or Max) can't be used in OLYQA.")
 
 
 def _runtime(provider: str, api_mode: str, base_url: Any, api_key: Any, **extra: Any) -> Dict[str, Any]:
@@ -314,7 +315,10 @@ def _config_base_url_for_provider(model_cfg: Dict[str, Any], provider: str) -> s
     configured_provider = _cfg_provider(model_cfg)
     if provider == "actual":
         configured_provider = _models.normalize_provider(configured_provider)
-    return str(model_cfg.get("base_url") or "").strip().rstrip("/") if _same_registered_provider(provider, configured_provider) else ""
+    if not _same_registered_provider(provider, configured_provider):
+        return ""
+    base_url = str(model_cfg.get("base_url") or "").strip().rstrip("/")
+    return chatgpt_plan_base_url(base_url) if provider == "openai-codex" else base_url
 
 
 def is_foreign_provider_endpoint(provider: Optional[str], base_url: Optional[str]) -> bool:
@@ -323,7 +327,10 @@ def is_foreign_provider_endpoint(provider: Optional[str], base_url: Optional[str
     A persisted session route that pairs one provider with another's endpoint is left over from a
     switch that kept the old URL (openai-codex + the Nous Portal URL sent the Codex slug to the Portal).
     Only registered providers are judged: a custom or proxy URL is never another provider's canonical one.
+    ChatGPT's private backend, which older versions used for openai-codex, counts as foreign too.
     """
+    if base_url_host_matches(str(base_url or ""), "chatgpt.com"):
+        return True
     pconfig = PROVIDER_REGISTRY.get(str(provider or "").strip().lower())
     url = str(base_url or "").strip().rstrip("/")
     if pconfig is None or not url or url == (pconfig.inference_base_url or "").rstrip("/"):
@@ -524,7 +531,7 @@ def _pool_entry_mode_and_url(provider, entry, model_cfg, effective_model, base_u
     if provider in _POOL_ENTRY_SIMPLE_MODES:
         api_mode, default_url = _POOL_ENTRY_SIMPLE_MODES[provider]
         if provider == "openai-codex":
-            # Pool entries retain the canonical ChatGPT URL, but the profile-wide
+            # Pool entries retain the canonical OpenAI URL, but the profile-wide
             # HERMES_CODEX_BASE_URL override must apply consistently to every
             # credential source, including pooled OAuth credentials.
             override_url = get_secret_str("HERMES_CODEX_BASE_URL", "").strip().rstrip("/")
@@ -532,6 +539,7 @@ def _pool_entry_mode_and_url(provider, entry, model_cfg, effective_model, base_u
                 return api_mode, override_url
             # model.base_url is the secondary proxy override (same rule as the generic tail below:
             # only when the pool row still carries the canonical URL).
+            base_url = chatgpt_plan_base_url(base_url)
             if base_url in ("", default_url):
                 base_url = _config_base_url_for_provider(model_cfg, provider) or base_url
         if provider == "xai":
@@ -776,7 +784,7 @@ _OAUTH_RUNTIME_PROVIDERS: Dict[str, _OAuthRuntimeSpec] = {
     "nous": _OAuthRuntimeSpec(_resolve_nous_creds, nous_api_mode, "portal", "expires_at",
                               "Auto-detected Nous provider but credentials failed"),
     "openai-codex": _OAuthRuntimeSpec(lambda: resolve_codex_runtime_credentials(), "codex_responses", "hermes-auth-store",
-                                      "last_refresh", "Auto-detected Codex provider but credentials failed"),
+                                      "last_refresh", "Auto-detected ChatGPT sign-in but it could not be used"),
     "xai-oauth": _OAuthRuntimeSpec(lambda: resolve_xai_oauth_runtime_credentials(), "codex_responses", "hermes-auth-store",
                                    "last_refresh", "Auto-detected xAI OAuth provider but credentials failed", DEFAULT_XAI_OAUTH_BASE_URL),
     "qwen-oauth": _OAuthRuntimeSpec(lambda: resolve_qwen_runtime_credentials(), "chat_completions", "qwen-cli",
@@ -822,8 +830,7 @@ def _anthropic_env_runtime(requested_provider: str, model_cfg: Dict[str, Any], t
     """Native Anthropic (Messages API) from env/auth store; ``model.base_url`` honoured only when
     the configured provider is anthropic (else a Codex endpoint would leak into Anthropic requests)."""
     base_url = _anthropic_cfg_base_url(model_cfg) or _ANTHROPIC_DEFAULT_BASE_URL
-    # Microsoft Foundry endpoints reject Claude Code OAuth tokens, which resolve_anthropic_token()
-    # would return first — use the env key directly.
+    # Microsoft Foundry has its own key slots.
     if base_url_host_matches(base_url, "azure.com"):
         token = _azure_anthropic_env_key(model_cfg)
         if not token:

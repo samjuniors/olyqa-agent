@@ -81,10 +81,9 @@ VERCEL_AI_GATEWAY_MODELS: list[tuple[str, str]] = [("moonshotai/kimi-k2.6", "rec
 
 
 def _codex_curated_models() -> list[str]:
-    """openai-codex curated list from codex_models.py (DEFAULT_CODEX_MODELS + forward-compat
-    synthesis) so the gateway /model picker and the CLI ``olyqa model`` flow share one source."""
-    from aro_cli.codex_models import DEFAULT_CODEX_MODELS, _finalize_codex_models
-    return _finalize_codex_models(list(DEFAULT_CODEX_MODELS))
+    """openai-codex curated list from codex_models.py so the gateway /model picker and the CLI ``olyqa model`` flow share one source."""
+    from aro_cli.codex_models import DEFAULT_CODEX_MODELS, _add_context_variants
+    return _add_context_variants(DEFAULT_CODEX_MODELS)
 
 
 # Static xAI fallback when the models.dev disk cache is empty (fresh install, offline first run).
@@ -322,8 +321,8 @@ class ProviderEntry(NamedTuple):
 
 CANONICAL_PROVIDERS: list[ProviderEntry] = [ProviderEntry(*row) for row in (
     # OLYQA order: Claude, OpenAI and Grok first, then Gemini, DeepSeek, OpenRouter and local; the rest follow.
-    ("anthropic", "Anthropic", "Anthropic (Claude models via API key or Claude Code)"),
-    ("openai-codex", "ChatGPT or Codex Subscription", "ChatGPT or Codex Subscription (Sign in with your ChatGPT account, uses Codex models)"),
+    ("anthropic", "Anthropic", "Anthropic (Claude models via API key)"),
+    ("openai-codex", "ChatGPT subscription", "ChatGPT subscription (sign in with your ChatGPT account)"),
     ("openai-api", "OpenAI API", "OpenAI API (api.openai.com, API key)"),
     ("xai-oauth", "xAI Grok OAuth (SuperGrok / Premium+)", "xAI Grok OAuth (SuperGrok / Premium+ subscription)"),
     ("xai", "xAI", "xAI Grok (Direct API)"),
@@ -436,7 +435,7 @@ PROVIDER_GROUPS: dict[str, tuple[str, str, list[str]]] = {
     "minimax":  ("MiniMax",         "Global, OAuth Coding Plan & China endpoints",     ["minimax", "minimax-oauth", "minimax-cn"]),
     "xai":      ("xAI Grok",        "Direct API or SuperGrok / Premium+ OAuth",        ["xai", "xai-oauth"]),
     "google":   ("Google Gemini",   "Google AI Studio (API key)",                     ["gemini"]),
-    "openai":   ("OpenAI",          "ChatGPT/Codex subscription or direct OpenAI API", ["openai-codex", "openai-api"]),
+    "openai":   ("OpenAI",          "ChatGPT subscription or direct OpenAI API", ["openai-codex", "openai-api"]),
     "qwen":     ("Qwen",            "Qwen Cloud / DashScope, Coding Plan, Token Plan & Qwen CLI OAuth", ["alibaba", "alibaba-cn", "alibaba-coding-plan", "alibaba-coding-plan-cn", "alibaba-token-plan", "alibaba-token-plan-cn", "qwen-oauth"]),
     "opencode": ("OpenCode",        "Zen pay-as-you-go or Go subscription", ["opencode-zen", "opencode-go"]),
     "copilot":  ("GitHub Copilot",  "GitHub token API or copilot --acp process",       ["copilot", "copilot-acp"]),

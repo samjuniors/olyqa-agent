@@ -43,7 +43,6 @@ def test_anthropic_fallback_keeps_callable_without_treating_it_as_oauth_text():
         _swap_fallback_clients(agent, client, "anthropic", "fixture", str(client.base_url), "anthropic_messages")
         assert agent.api_key is source
         assert agent._anthropic_api_key is source
-        assert agent._is_anthropic_oauth is False
         agent._anthropic_client.close()
     finally:
         client.close()

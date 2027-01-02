@@ -62,7 +62,7 @@ Current provider families include (see `plugins/model-providers/` for the comple
 - AI Gateway (Vercel)
 - OpenRouter
 - Nous Portal
-- OpenAI Codex
+- ChatGPT plan (`openai-codex`)
 - Copilot / Copilot ACP
 - Anthropic (native)
 - Google / Gemini (`gemini`)
@@ -146,16 +146,14 @@ When provider resolution selects `anthropic`, OLYQA uses:
 - the native Anthropic Messages API
 - `agent/anthropic_adapter.py` for translation
 
-Credential resolution for native Anthropic now prefers refreshable Claude Code credentials over copied env tokens when both are present. In practice that means:
+Native Anthropic uses an API key (`ANTHROPIC_API_KEY`, or a key added with `olyqa auth add anthropic`). Claude plan tokens are rejected before any request is built (`agent/anthropic_credentials.py`).
 
-- Claude Code credential files are treated as the preferred source when they include refreshable auth
-- manual `ANTHROPIC_TOKEN` / `CLAUDE_CODE_OAUTH_TOKEN` values still work as explicit overrides
-- OLYQA preflights Anthropic credential refresh before native Messages API calls
+- OLYQA picks up a replaced key before native Messages API calls
 - OLYQA still retries once on a 401 after rebuilding the Anthropic client, as a fallback path
 
-## OpenAI Codex path
+## ChatGPT plan path
 
-Codex uses a separate Responses API path:
+The `openai-codex` provider uses the Responses API with a ChatGPT sign-in:
 
 - `api_mode = codex_responses`
 - dedicated credential resolution and auth store support

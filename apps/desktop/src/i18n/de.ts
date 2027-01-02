@@ -7,6 +7,7 @@ export const deOverrides = {
   intro: introDe,
   connectors: {
     title: 'Verbinden Sie Ihre Apps',
+    throughNous: 'Diese Apps werden über Nous Research, ein anderes Unternehmen, mit Ihrem kostenlosen Nous-Konto verbunden.',
     connect: 'Verbinden',
     skip: 'Nicht jetzt',
     cancel: 'Warten beenden',
@@ -174,7 +175,11 @@ export const deOverrides = {
       appSwitch: (name: string) => `OLYQA darf ${name} verwenden`,
       waysTitle: (name: string) => `Wo ${name} läuft`,
       wayNotConnected: (name: string) => `Noch nicht verbunden. Melden Sie sich im Browser bei ${name} an.`,
-      wayHosted: 'Verwaltet',
+      wayHosted: 'Über Nous',
+      nousTitle: (name: string) => `${name} über Nous verbinden?`,
+      nousBody: (name: string) =>
+        `Nous Research, ein anderes Unternehmen, betreibt diese Verbindung mit Ihrem kostenlosen Nous-Konto. Es speichert Ihre Anmeldung bei ${name} und leitet weiter, was OLYQA anfragt. Die Seite öffnet sich in Ihrem Browser.`,
+      nousConfirm: 'Weiter mit Nous',
       bothOn: (name: string) => `Beide sind an, daher sieht OLYQA jedes ${name}-Tool doppelt.`,
       turnOffLocal: 'Lokalen Server ausschalten',
       providedByPlugin: (plugin: string) => `Bereitgestellt vom Plugin ${plugin}`,
@@ -1513,7 +1518,7 @@ export const deOverrides = {
       },
       compression: {
         enabled: 'Älteren Kontext zusammenfassen, wenn Gespräche groß werden.',
-        codexGpt55Autoraise: 'Komprimierung bei unterstützten ChatGPT-Codex-OAuth-Modellen auf 85 % anheben.'
+        codexGpt55Autoraise: 'Komprimierung bei unterstützten ChatGPT-Modellen auf 85 % anheben.'
       },
       auxiliary: {
         compression: {
@@ -4159,6 +4164,7 @@ export const deOverrides = {
     addAndSignIn: 'Hinzufügen und anmelden',
     adding: 'Wird geprüft und hinzugefügt…',
     added: name => `${name} hinzugefügt`,
+    addedMark: 'Hinzugefügt',
     tryIt: 'Testen',
     tryItem: name => `${name} testen`,
     toggle: name => `${name} verwenden`,
@@ -4174,6 +4180,7 @@ export const deOverrides = {
     factSecurity: 'Sicherheit',
     needsNothing: 'Nichts weiter',
     needsSignIn: 'Deine Anmeldung',
+    needsNous: 'Ein kostenloses Nous-Konto',
     needsKey: 'Einen API-Schlüssel',
     securityPending: 'Wird beim Hinzufügen geprüft',
     securityPassed: 'Sicherheitsprüfung bestanden',
@@ -4364,8 +4371,21 @@ export const deOverrides = {
     noPlan: 'Kein aktiver Plan',
     implPlan: 'Implementierungsplan'
   },
+  aroUsage: {
+    title: 'Nutzung',
+    thisChat: 'Dieser Chat',
+    week: 'Letzte 7 Tage',
+    month: 'Letzte 30 Tage',
+    tokens: n => `${n} Tokens`,
+    weekShort: n => `${n} in 7 Tagen`,
+    estimate:
+      'Tokens aus dem Cache zählen nicht mit. Kosten sind geschätzt; genau ist die Rechnung des Anbieters.',
+    unavailable: 'Die bisherige Nutzung ist gerade nicht lesbar.',
+    details: 'Nutzung im Detail',
+    sentReceived: 'Gesendet / empfangen'
+  },
   aroBilling: {
-    costTitle: 'OLYQA Token- & Kostenanalyse (BYOK & lokal)',
+    costTitle: 'Nutzung und Kosten',
     estimatedSpend: 'Geschätzte Kosten',
     totalTokens: 'Tokens gesamt',
     promptCacheHit: 'Prompt-Cache-Treffer',
@@ -4924,7 +4944,7 @@ export const deOverrides = {
       '/blueprint': 'Eine Automatisierung aus einer Blueprint-Vorlage einrichten',
       '/browser': 'Browser des Agenten verwalten [connect|disconnect|status|use]',
       '/palette': 'Die unscharfe Befehlspalette öffnen (auch Strg+P)',
-      '/usage': 'Token-Nutzung und Ratenlimits anzeigen; `reset` löst ein angespartes Codex-Limit-Reset ein',
+      '/usage': 'Token-Nutzung und Ratenlimits anzeigen',
       '/subscription': 'Ihren Nous-Tarif ansehen und im Browser ändern',
       '/topup': 'Ihr Nous-Guthaben anzeigen und die Abrechnung im Portal verwalten',
       '/platform': 'Eine fehlerhafte Gateway-Plattform pausieren, fortsetzen oder auflisten',

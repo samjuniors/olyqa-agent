@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "Comhthéacs measta: ~{count} comhartha"
     detailed_after_first: "_(Úsáid mhionsonraithe ar fáil tar éis chéad fhreagra an ghníomhaire)_"
     no_data: "Níl aon sonraí úsáide ar fáil don seisiún seo."
-    unknown_subcommand: "Fo-ordú /usage anaithnid: `{args}`. Bain triail as `/usage` nó `/usage reset [--force]`."
-    reset_wrong_provider: "Níl athshocruithe teorann bainc ar fáil ach ar an soláthraí openai-codex. Athraigh le `/model` ar dtús."
+    unknown_subcommand: "Fo-ordú /usage anaithnid: `{args}`. Bain triail as `/usage`."
   credits:
     not_logged_in: "Níl tú logáilte isteach i Nous Portal. Logáil isteach chun d'iarmhéid creidmheasa a fheiceáil agus breis a chur leis."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "Atosaigh an gateway go réidh tar éis rití gníomhacha a dhraenáil"
   usage:
-    description: "Taispeáin úsáid comharthaí agus teorainneacha ráta; fuasclaíonn `reset` athshocrú teorann Codex bainc"
+    description: "Taispeáin úsáid comharthaí agus teorainneacha ráta"
   subscription:
     description: "Féach ar do phlean Nous agus athraigh é sa bhrabhsálaí"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "Leid: Úsáid 'all' nó '*' chun gach tacar uirlisí a chumasú"
     example: "Sampla: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Fo-ordú /usage anaithnid: {args}. Bain triail as /usage nó /usage reset [--force]."
-    reset_wrong_provider: "Níl athshocruithe úsáide bainc ar fáil ach ar an soláthraí openai-codex."
-    reset_switch_hint: "Athraigh le `/model` nó `olyqa auth` ar dtús."
-    checking_reset_credits: "⏳ Ag seiceáil creidmheasanna athshocraithe bainc..."
-    codex_timeout: "❌ Chuaigh an chumarsáid le hinneall Codex thar am — bain triail eile as ar ball."
+    unknown_subcommand: "Fo-ordú /usage anaithnid: {args}. Bain triail as /usage."
     no_api_calls: "(._.) Níor rinneadh aon ghlao API sa seisiún seo fós."
     header_session: "📊 Úsáid Comharthaí Seisiúin"
     label_model: "Samhail:"

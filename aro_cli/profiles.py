@@ -47,6 +47,7 @@ _CLONE_SUBDIR_FILES = ["memories/MEMORY.md", "memories/USER.md"]
 # because they are created dynamically and may be absent at copy time.
 _CLONE_ALL_STRIP: list[str] = [
     "gateway.pid", "gateway_state.json", "processes.json",
+    ".anthropic_oauth.json",  # a Claude plan sign-in saved by an older version, no longer used
     # Bot Desktop runtime identity: pid + create_time of the SOURCE's launcher, its DISPLAY/XAUTHORITY and
     # lease. Copied verbatim, `screen stop` on the clone would kill the source's X server. Browser user data
     # stays, but Chromium's process markers must not let the clone attach to the source's live browser.
@@ -1320,8 +1321,8 @@ def _clone_all_into(source_dir: Path, profile_dir: Path, canon: str) -> None:
         (profile_dir / subdir).mkdir(parents=True, exist_ok=True)
     for stale in _CLONE_ALL_STRIP:
         (profile_dir / stale).unlink(missing_ok=True)
-    # auth.json / .anthropic_oauth.json copied verbatim fork single-use OAuth grants
-    # (Anthropic / Codex / xAI): one credential with two owners, and the first profile to
+    # An auth.json copied verbatim forks single-use OAuth grants
+    # (Codex / xAI): one credential with two owners, and the first profile to
     # refresh revokes the pair for every sibling. Drop the copies; the clone reads the root
     # grant through the credential-pool fallback.
     from aro_cli.auth import strip_cloned_single_use_oauth_grants

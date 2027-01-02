@@ -6,10 +6,10 @@ Extracted from ``aro_cli.web_server``; helpers/state that tests monkeypatch on
 
 import asyncio
 import contextlib
+import ipaddress
 import logging
 import os
 import secrets
-import sys
 import threading
 import time
 from datetime import datetime, timezone
@@ -41,49 +41,7 @@ _nous_promotion_poller = late("_nous_promotion_poller", "aro_cli.web_server_oaut
 _minimax_poller = late("_minimax_poller", "aro_cli.web_server_oauth")
 _xai_device_poller = late("_xai_device_poller", "aro_cli.web_server_oauth")
 
-_CODEX_ISSUER = "https://auth.openai.com"
-_JSON_HEADERS = {"Content-Type": "application/json"}
-_CODEX_EXPIRES_IN = 15 * 60  # OpenAI's effective limit
-_CANCELLED: Any = object()
 _OAUTH_SESSION_TTL_SECONDS = 15 * 60
-
-
-def _http_response_error_detail(resp: Any) -> str:
-    """Best-effort extraction of a short provider error detail."""
-    try:
-        payload = resp.json()
-    except Exception:
-        payload = None
-    if isinstance(payload, dict):
-        error = payload.get("error")
-        if isinstance(error, dict):
-            parts = [s for s in (str(error.get(k, "")).strip() for k in ("message", "error_description", "code", "type")) if s]
-            if parts:
-                return ": ".join(parts)
-        for value in (error, *(payload.get(k) for k in ("detail", "message", "error_description"))):
-            if isinstance(value, str) and value.strip():
-                return value.strip()
-    return str(getattr(resp, "text", "") or "").strip()[:500]
-
-
-def _codex_device_code_start_error(resp: Any) -> str:
-    """Dashboard-facing OpenAI Codex device-code start failure."""
-    status = getattr(resp, "status_code", "unknown")
-    detail = _http_response_error_detail(resp)
-    lower = detail.lower()
-    if "device" in lower and ("authori" in lower or "enable" in lower):
-        message = (
-            "OpenAI rejected the device-code login request. Your OpenAI "
-            "account may need device-code authorization enabled before OLYQA "
-            "can start this dashboard login. Enable device-code authorization "
-            "in OpenAI, then return here and click Login again."
-        )
-    else:
-        message = (
-            "OpenAI rejected the device-code login request. Please try Login "
-            "again from the dashboard after checking your OpenAI account settings."
-        )
-    return f"{message} (HTTP {status}: {detail})" if detail else f"{message} (HTTP {status})"
 
 
 def _new_oauth_session(provider_id: str, flow: str, profile: Optional[str] = None) -> tuple[str, Dict[str, Any]]:
@@ -161,182 +119,36 @@ async def _httpx_call(fn: Callable[[Any], Any], timeout: float = 15.0, **client_
     return await asyncio.get_running_loop().run_in_executor(None, _call)
 
 
-# OpenAI Codex device-code worker. Codex's own deviceauth/usercode (returns
-# device_auth_id) + deviceauth/token (polled until 200) endpoints yield
-# authorization_code + code_verifier exchanged at CODEX_OAUTH_TOKEN_URL. Replicated
-# here rather than calling ``_codex_device_code_login``, which prints/blocks/polls in
-# one function — the dashboard needs the user_code before polling completes.
+# ChatGPT: the browser comes back to a listener on this computer, so there is no code to type and
+# ``user_code`` is empty.
 
 
-def _codex_cancelled(sess: Dict[str, Any], session_id: str, stage: str = "") -> bool:
-    if not sess.get("cancelled"):
-        return False
-    _log.info("oauth/device: openai-codex login cancelled%s (session=%s)", stage, session_id)
-    return True
+async def _start_chatgpt_sign_in(profile: Optional[str]) -> Dict[str, Any]:
+    from aro_cli.auth_chatgpt import SIGN_IN_TIMEOUT_SECONDS, begin_chatgpt_sign_in
+    attempt = await asyncio.get_running_loop().run_in_executor(None, begin_chatgpt_sign_in)
+    return _device_session_started(
+        "openai-codex", profile, _chatgpt_poller, {"_attempt": attempt}, "", attempt.url,
+        int(SIGN_IN_TIMEOUT_SECONDS), 2)
 
 
-def _codex_client(httpx) -> Any:
-    """15s ``httpx.Client`` for the device-login flow with the CLI flow's 1 MiB auth-body cap (#55253).
-
-    The helpers take the ``httpx`` module as a parameter (tests inject a scripted one), so the
-    dashboard builds its own client here and only shares the response hook, not the client factory.
-    """
-    from aro_cli.auth_codex import _cap_codex_response_body
-
-    return httpx.Client(timeout=httpx.Timeout(15.0), event_hooks={"response": [_cap_codex_response_body]})
-
-
-def _codex_post(httpx, url: str, **kwargs: Any) -> Any:
-    """One 15s POST for the device-login flow, mirroring ``auth_codex._codex_login_post``.
-
-    A transient transport blip (a dropped connection mid-flow) is retried twice with a small
-    linear backoff before propagating: losing the token exchange to a single SSL EOF wastes a
-    device-code approval the user already completed in the browser (#114610).
-    """
-    from aro_cli.auth_codex import _is_transient_transport_error
-
-    attempt, attempts = 1, 3
-    while True:
-        try:
-            with _codex_client(httpx) as client:
-                return client.post(url, **kwargs)
-        except Exception as exc:
-            if attempt == attempts or not _is_transient_transport_error(exc):
-                raise
-            time.sleep(attempt)
-            attempt += 1
-
-
-def _codex_request_user_code(httpx) -> Dict[str, Any]:
-    """Step 1: request device code; returns device_data with ``interval`` clamped (>= 3s)."""
-    from aro_cli.auth import CODEX_OAUTH_CLIENT_ID
-
-    resp = _codex_post(
-        httpx, f"{_CODEX_ISSUER}/api/accounts/deviceauth/usercode", json={"client_id": CODEX_OAUTH_CLIENT_ID},
-        headers=_JSON_HEADERS,
-    )
-    if resp.status_code != 200:
-        raise RuntimeError(_codex_device_code_start_error(resp))
-    device_data = resp.json()
-    device_data["interval"] = max(3, int(device_data.get("interval", "5")))
-    if not device_data.get("user_code") or not device_data.get("device_auth_id"):
-        raise RuntimeError("device-code response missing user_code or device_auth_id")
-    return device_data
-
-
-def _codex_poll_authorization(httpx, sess: Dict[str, Any], session_id: str) -> Any:
-    """Step 2: poll until authorized. ``None`` = expired; ``_CANCELLED`` = user cancelled."""
-    from aro_cli.auth_codex import _is_transient_transport_error
-
-    deadline = time.monotonic() + sess["expires_in"]
-    payload = {"device_auth_id": sess["device_auth_id"], "user_code": sess["user_code"]}
-    max_consecutive_blips = 6  # same cap as the CLI poll loop: survives drops, fails fast on a dead network
-    consecutive_blips = 0
-    with _codex_client(httpx) as client:
-        while time.monotonic() < deadline:
-            if _codex_cancelled(sess, session_id):
-                return _CANCELLED
-            time.sleep(sess["interval"])
-            if _codex_cancelled(sess, session_id):
-                return _CANCELLED
-            try:
-                poll = client.post(
-                    f"{_CODEX_ISSUER}/api/accounts/deviceauth/token", json=payload, headers=_JSON_HEADERS)
-            except Exception as exc:
-                if not _is_transient_transport_error(exc):
-                    raise
-                consecutive_blips += 1
-                if consecutive_blips >= max_consecutive_blips:
-                    raise RuntimeError(
-                        f"deviceauth/token poll failed after {consecutive_blips} consecutive"
-                        f" transport errors: {exc}") from exc
-                _log.info("oauth/device: openai-codex poll transport blip, retrying (session=%s)", session_id)
-                continue
-            consecutive_blips = 0
-            if poll.status_code == 200:
-                return poll.json()
-            if poll.status_code in {403, 404}:
-                continue  # user hasn't authorized yet
-            raise RuntimeError(f"deviceauth/token poll returned {poll.status_code}")
-    return None
-
-
-def _codex_exchange_tokens(httpx, code_resp: Dict[str, Any]) -> Dict[str, str]:
-    """Step 3: exchange authorization_code for tokens."""
-    from aro_cli.auth import CODEX_OAUTH_CLIENT_ID, CODEX_OAUTH_TOKEN_URL
-
-    authorization_code = code_resp.get("authorization_code", "")
-    code_verifier = code_resp.get("code_verifier", "")
-    if not authorization_code or not code_verifier:
-        raise RuntimeError("device-auth response missing authorization_code/code_verifier")
-    token_resp = _codex_post(
-        httpx, CODEX_OAUTH_TOKEN_URL,
-        data={
-            "grant_type": "authorization_code", "code": authorization_code,
-            "redirect_uri": f"{_CODEX_ISSUER}/deviceauth/callback",
-            "client_id": CODEX_OAUTH_CLIENT_ID, "code_verifier": code_verifier,
-        },
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-    )
-    if token_resp.status_code != 200:
-        raise RuntimeError(f"token exchange returned {token_resp.status_code}")
-    tokens = token_resp.json()
-    if not tokens.get("access_token"):
-        raise RuntimeError("token exchange did not return access_token")
-    return {"access_token": tokens.get("access_token", ""), "refresh_token": tokens.get("refresh_token", "")}
-
-
-def _codex_full_login_worker(session_id: str) -> None:
-    """Run the complete OpenAI Codex device-code flow (see comment above)."""
+def _chatgpt_poller(session_id: str) -> None:
+    from aro_cli.auth import _save_codex_tokens
+    from aro_cli.auth_chatgpt import finish_chatgpt_sign_in
+    with _oauth_sessions_lock:
+        sess = _oauth_sessions[session_id]
     try:
-        import httpx
-
-        device_data = _codex_request_user_code(httpx)
-        with _oauth_sessions_lock:
-            sess = _oauth_sessions.get(session_id)
-            if not sess:
-                return
-            sess.update(
-                user_code=device_data["user_code"], verification_url=f"{_CODEX_ISSUER}/codex/device",
-                device_auth_id=device_data["device_auth_id"], interval=device_data["interval"],
-                expires_in=_CODEX_EXPIRES_IN, expires_at=time.time() + _CODEX_EXPIRES_IN,
-            )
-            # Captured now (not re-derived after cancel pops the session) so a
-            # cancelled session can never fall back to the caller's current
-            # profile scope at save time.
-            session_profile = sess.get("profile")
-
-        code_resp = _codex_poll_authorization(httpx, sess, session_id)
-        if code_resp is None:
-            with _oauth_sessions_lock:
-                sess["status"] = "expired"
-                sess["error_message"] = "Device code expired before approval"
-            return
-        if code_resp is _CANCELLED or _codex_cancelled(sess, session_id, " before token exchange"):
-            return
-
-        tokens = _codex_exchange_tokens(httpx, code_resp)
-        from aro_cli.auth import _save_codex_tokens
-
-        # The cancellation check and the save are one atomic critical section
-        # under the lock cancel_oauth_session() uses; otherwise DELETE could
-        # flip "cancelled" between the check and the save and tokens would be
-        # persisted after the user believed the login was aborted. The profile scope
-        # (which holds _SKILLS_PROFILE_LOCK) is entered first, as in every other saver:
-        # the reverse order deadlocks against a Nous/xAI/MiniMax save finishing at once.
-        with _profile_scope(session_profile), _oauth_sessions_lock:
-            if _codex_cancelled(sess, session_id, " before token save"):
-                return
-            _save_codex_tokens(tokens)
-            sess["status"] = "approved"
-        _log.info("oauth/device: openai-codex login completed (session=%s)", session_id)
+        creds = finish_chatgpt_sign_in(sess["_attempt"], cancelled=lambda: bool(sess.get("cancelled")))
+        # The cancellation check and the save share the lock cancel_oauth_session() takes, so tokens are
+        # never saved after the user backed out. The profile scope is entered first, as in every other
+        # saver: the reverse order deadlocks against one finishing at once.
+        with _profile_scope(sess["profile"]), _oauth_sessions_lock:
+            if not sess.get("cancelled"):
+                _save_codex_tokens(creds["tokens"], creds["last_refresh"], creds["label"])
+                sess["status"] = "approved"
     except Exception as e:
-        _log.warning("codex device-code worker failed (session=%s): %s", session_id, e)
+        _log.warning("oauth/chatgpt: sign-in did not finish (session=%s): %s", session_id, e)
         with _oauth_sessions_lock:
-            s = _oauth_sessions.get(session_id)
-            if s:
-                s["status"] = "error"
-                s["error_message"] = str(e)
+            sess["status"], sess["error_message"] = "error", str(e)
 
 
 _OMIT: Any = object()
@@ -370,7 +182,7 @@ _PROVIDER_STATUS: Dict[str, tuple[str, Callable[[dict], dict]]] = {
         _truncate_token(r.get("access_token")), r.get("access_expires_at"), bool(r.get("has_refresh_token")),
     ), "free_tier": bool(r.get("free_tier")), "account_tier": r.get("account_tier")}),
     "openai-codex": ("get_codex_auth_status", lambda r: _status_card(
-        r, r.get("source") or "openai_codex", r.get("auth_mode") or "OpenAI Codex",
+        r, r.get("source") or "openai_codex", "ChatGPT",
         _truncate_token(r.get("api_key")), None, False, r.get("last_refresh"),
     )),
     "qwen-oauth": ("get_qwen_auth_status", lambda r: _status_card(
@@ -499,31 +311,6 @@ async def _start_nous_device_code(profile: Optional[str]) -> Dict[str, Any]:
     }
 
 
-async def _start_codex_device_code(profile: Optional[str]) -> Dict[str, Any]:
-    # The full Codex helper polls inline, so it runs in a worker thread and
-    # proxies user_code + verification_url back via the session dict; block
-    # briefly until the worker has populated the user_code, OR errored.
-    sid, _ = _new_oauth_session("openai-codex", "device_code", profile=profile)
-    _start_poller(_codex_full_login_worker, sid, prefix="oauth-codex")
-    deadline = time.monotonic() + 10
-    while time.monotonic() < deadline:
-        with _oauth_sessions_lock:
-            s = _oauth_sessions.get(sid)
-        if s and (s.get("user_code") or s["status"] != "pending"):
-            break
-        await asyncio.sleep(0.1)
-    with _oauth_sessions_lock:
-        s = _oauth_sessions.get(sid, {})
-    if s.get("status") == "error":
-        raise HTTPException(status_code=500, detail=s.get("error_message") or "device-auth failed")
-    if not s.get("user_code"):
-        raise HTTPException(status_code=504, detail="device-auth timed out before returning a user code")
-    return {
-        "session_id": sid, "flow": "device_code", "user_code": s["user_code"], "verification_url": s["verification_url"],
-        "expires_in": int(s.get("expires_in") or 900), "poll_interval": int(s.get("interval") or 5),
-    }
-
-
 async def _start_minimax_device_code(profile: Optional[str]) -> Dict[str, Any]:
     # Device-code flow with a PKCE extension: verifier + challenge from
     # _minimax_pkce_pair bind the token exchange to the original session.
@@ -577,7 +364,7 @@ async def _start_xai_device_code(profile: Optional[str]) -> Dict[str, Any]:
 
 
 _DEVICE_CODE_STARTERS = {
-    "nous": _start_nous_device_code, "openai-codex": _start_codex_device_code,
+    "nous": _start_nous_device_code, "openai-codex": _start_chatgpt_sign_in,
     "minimax-oauth": _start_minimax_device_code, "xai-oauth": _start_xai_device_code,
 }
 
@@ -590,51 +377,9 @@ async def _start_device_code_flow(provider_id: str, profile: Optional[str] = Non
     return await starter(profile)
 
 
-def _claude_code_disconnect_command(platform: str) -> str:
-    """Host-native command that removes Claude Code's borrowed credential file.
-
-    Windows must not emit ``rm -f``. PowerShell aliases ``rm`` to ``Remove-Item``,
-    and ``-f`` binds both ``-Force`` and ``-Filter`` (AmbiguousParameter).
-    """
-    if platform == "win32":
-        literal = '"$HOME/.claude/.credentials.json"'
-        return (
-            f"if (Test-Path -LiteralPath {literal}) {{ "
-            f"Remove-Item -LiteralPath {literal} -Force -ErrorAction Stop }}"
-        )
-    rm_file = "rm -f ~/.claude/.credentials.json"
-    if platform == "darwin":
-        return f'security delete-generic-password -s "Claude Code-credentials" 2>/dev/null; {rm_file}'
-    return rm_file
-
-
-def _oauth_provider_disconnect_command(
-    provider: Dict[str, Any], platform: Optional[str] = None
-) -> Optional[str]:
-    """Shell command that clears an external provider's credentials, or None.
-
-    The disconnect API never silently deletes files another CLI owns; the GUI runs
-    this in its embedded terminal so the user sees exactly what executes. Claude Code
-    has no scriptable logout, so remove what logout would: the macOS Keychain entry
-    and/or ``~/.claude/.credentials.json`` (the two ``read_claude_code_credentials()`` sources).
-    ``platform`` is the host the command will run on (default: this process). Pass it
-    explicitly in tests; do not fake ``sys.platform``.
-    """
-    if provider.get("flow") != "external" or provider.get("id") != "claude-code":
-        return None
-    return _claude_code_disconnect_command(platform or sys.platform)
-
-
 def _oauth_provider_disconnect_hint(provider: Dict[str, Any], status: Dict[str, Any]) -> Optional[str]:
     """Return the manual disconnect path when the API cannot clear this provider."""
-    # "anthropic" is flow == "external" (no in-dashboard login) but Hermes still
-    # OWNS its credential (the PKCE file ~/.hermes/.anthropic_oauth.json and its
-    # credential-pool entry, written by `olyqa auth add anthropic`), so it is
-    # excluded from the "external providers can't be auto-disconnected" rule.
-    if provider.get("flow") == "external" and provider.get("id") != "anthropic":
-        if _oauth_provider_disconnect_command(provider):
-            # Fallback wording for surfaces without the one-click "run in terminal" path.
-            return "Managed outside OLYQA — run the disconnect command to remove it."
+    if provider.get("flow") == "external":
         return "Managed by that provider's CLI; remove it there."
     if status.get("source") == "env_var":
         return "Remove the API key from Settings → Keys instead."
@@ -669,7 +414,7 @@ def _build_oauth_catalog() -> list[Dict[str, Any]]:
 @router.get("/api/providers/oauth")
 async def list_oauth_providers(profile: Optional[str] = None):
     """Every OAuth-capable provider with current status (token_preview is the last
-    N chars, never the full token; disconnect_command only for external providers)."""
+    N chars, never the full token)."""
     def _run():
         providers = []
         for p in _build_oauth_catalog():
@@ -679,7 +424,6 @@ async def list_oauth_providers(profile: Optional[str] = None):
                 "id": p["id"], "name": p["name"], "flow": p["flow"],
                 "cli_command": _external_process_cli_command(p["id"], p["cli_command"]),
                 "docs_url": p["docs_url"], "disconnect_hint": disconnect_hint,
-                "disconnect_command": _oauth_provider_disconnect_command(p),
                 "disconnectable": disconnect_hint is None, "status": status,
             })
         return {"providers": providers}
@@ -691,27 +435,6 @@ def _reject_if_not_disconnectable(provider: Dict[str, Any], status: Dict[str, An
     disconnect_hint = _oauth_provider_disconnect_hint(provider, status)
     if disconnect_hint:
         raise HTTPException(400, f"{provider['name']} cannot be disconnected automatically. {disconnect_hint}")
-
-
-def _clear_anthropic_auth() -> bool:
-    """Clear only the Hermes-managed PKCE file and auth-store entry (never ~/.claude/*)."""
-    cleared = False
-    try:
-        from agent.anthropic_credentials import _get_hermes_oauth_file
-        oauth_file = _get_hermes_oauth_file()
-        if oauth_file.exists():
-            oauth_file.unlink()
-            cleared = True
-    except Exception:
-        _log.exception("disconnect anthropic OAuth file failed")
-        raise
-    try:
-        from aro_cli.auth import clear_provider_auth
-        cleared = clear_provider_auth("anthropic") or cleared
-    except Exception:
-        _log.exception("disconnect anthropic auth store failed")
-        raise
-    return cleared
 
 
 def _disconnect_http_error(status_code: int, provider_name: str) -> HTTPException:
@@ -736,18 +459,6 @@ async def disconnect_oauth_provider(provider_id: str, request: Request, profile:
         _reject_if_not_disconnectable(provider, {})
         _reject_if_not_disconnectable(provider, _resolve_provider_status(provider_id, provider.get("status_fn")))
 
-        if provider_id == "anthropic":
-            try:
-                cleared = _clear_anthropic_auth()
-            except HTTPException:
-                raise
-            except Exception:
-                _log.exception("disconnect %s failed", provider_id)
-                raise _disconnect_http_error(500, provider["name"])
-            if not cleared:
-                raise _disconnect_http_error(409, provider["name"])
-            _log.info("oauth/disconnect: %s", provider_id)
-            return {"ok": True, "provider": provider_id}
         try:
             from aro_cli.auth import clear_provider_auth, invalidate_nous_auth_status_cache
             cleared = clear_provider_auth(provider_id)
@@ -768,9 +479,7 @@ async def disconnect_oauth_provider(provider_id: str, request: Request, profile:
 
 # In-browser device-code sessions: /start spawns a poller thread and returns the
 # display fields; the UI polls .../poll/{session_id} until status != "pending" (on
-# "approved" the poller has already saved creds). Anthropic has NO dashboard PKCE
-# flow — an unattended endpoint minting Claude subscription tokens outside
-# Anthropic's own client violates its OAuth usage policy; that card is "external".
+# "approved" the poller has already saved creds).
 # Sessions are in-memory (single-process), expire after 15 min, GC'd on /start.
 
 
@@ -789,6 +498,13 @@ def _validate_oauth_profile(profile: Optional[str]) -> str:
     return profile_name
 
 
+def _same_computer(request: Request) -> bool:
+    try:
+        return ipaddress.ip_address(request.client.host).is_loopback
+    except (AttributeError, ValueError):
+        return True  # no address to judge by (a unix socket, a test client)
+
+
 @router.post("/api/providers/oauth/{provider_id}/start")
 async def start_oauth_login(provider_id: str, request: Request, profile: Optional[str] = None):
     """Initiate an OAuth login flow. Token-protected."""
@@ -802,6 +518,10 @@ async def start_oauth_login(provider_id: str, request: Request, profile: Optiona
         raise HTTPException(400, f"{provider_id} uses an external CLI; run `{catalog_entry['cli_command']}` manually")
     if catalog_entry["flow"] != "device_code":
         raise HTTPException(status_code=400, detail="Unsupported flow")
+    if provider_id == "openai-codex" and not _same_computer(request):
+        raise HTTPException(status_code=400, detail=(
+            "ChatGPT sends you back to the computer that runs OLYQA, and this browser is on another one. "
+            "On that computer, run: olyqa auth add openai-codex"))
     flow = await _begin_oauth_setup_metric(provider_id, profile)
     try:
         body = await _start_device_code_flow(provider_id, profile=profile)

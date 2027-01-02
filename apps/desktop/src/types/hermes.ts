@@ -126,6 +126,7 @@ export type OAuthStartResponse =
       flow: 'device_code'
       poll_interval: number
       session_id: string
+      /** Empty when the browser comes straight back and there is no code to type (ChatGPT). */
       user_code: string
       verification_url: string
     }

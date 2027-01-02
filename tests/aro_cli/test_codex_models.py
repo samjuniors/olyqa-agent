@@ -2,16 +2,12 @@ import base64
 import json
 from unittest.mock import patch
 
-from aro_cli.codex_models import (
-    _FORWARD_COMPAT_TEMPLATE_MODELS,
-    DEFAULT_CODEX_MODELS,
-    get_codex_model_ids,
-)
+from aro_cli.codex_models import get_codex_model_ids
 
 
 def _codex_jwt(subject: str) -> str:
     """JWT-shaped test stand-in: the live catalog path gates on the token parsing as a JWT
-    (a custom base's gateway key must stay off chatgpt.com, #121486)."""
+    (a custom base's gateway key must stay off OpenAI, #121486)."""
     enc = lambda raw: base64.urlsafe_b64encode(raw).rstrip(b"=").decode()
     header = enc(b'{"alg":"RS256"}')
     payload = enc(json.dumps({"sub": subject}).encode())
@@ -20,31 +16,6 @@ def _codex_jwt(subject: str) -> str:
 
 # dummy fixture value (not a real credential): a gateway pool key is opaque, never a JWT
 _GATEWAY_POOL_KEY = "dummy-gateway-pool-key"
-
-
-def _pro_slugs(model_ids):
-    return [m for m in model_ids if m.removesuffix("-900k").endswith("-pro")]
-
-
-def test_codex_catalog_never_offers_chatgpt_rejected_pro_slugs(monkeypatch, tmp_path):
-    """The ChatGPT Codex OAuth backend 400s every ``-pro`` slug (#52492), so
-    neither the offline fallback nor forward-compat synthesis over a live
-    catalog may offer one, while the fallback still keeps every curated model."""
-    monkeypatch.setenv("CODEX_HOME", str(tmp_path))  # no config.toml default, no cache
-    offline = get_codex_model_ids()
-    assert set(DEFAULT_CODEX_MODELS) <= set(offline)
-    assert _pro_slugs(offline) == []
-
-    # Live discovery returning only template slugs fires every forward-compat
-    # synthesis rule; none of what it adds may be -pro.
-    templates = list(dict.fromkeys(t for _, ts in _FORWARD_COMPAT_TEMPLATE_MODELS for t in ts))
-    monkeypatch.setattr(
-        "aro_cli.codex_models._fetch_models_from_api", lambda access_token, **_kw: templates
-    )
-    live = get_codex_model_ids(access_token="codex-access-token")
-    assert {synthetic for synthetic, _ in _FORWARD_COMPAT_TEMPLATE_MODELS} <= set(live)
-    assert _pro_slugs(live) == []
-
 
 
 def test_picker_synthesizes_900k_variants_for_verified_slugs():
@@ -69,9 +40,9 @@ def test_picker_never_synthesizes_900k_for_pro_or_unknown_slugs():
     ``-pro`` slugs are not routable on Codex OAuth (backend 400s them) and
     unknown future descendants were never probed — neither may gain a
     synthetic ``-900k`` entry (#92797 review)."""
-    from aro_cli.codex_models import _finalize_codex_models
+    from aro_cli.codex_models import _add_context_variants
 
-    out = _finalize_codex_models(["gpt-5.6-sol-pro", "gpt-5.6-nova"])
+    out = _add_context_variants(["gpt-5.6-sol-pro", "gpt-5.6-nova"])
     assert "gpt-5.6-sol-pro-900k" not in out
     assert "gpt-5.6-nova-900k" not in out
 
@@ -94,77 +65,6 @@ def test_catalog_identity_stays_stable_for_rotation_but_changes_with_route(monke
 
 
 
-
-
-
-
-
-
-def test_fetch_from_api_keeps_supported_in_api_false_models(monkeypatch):
-    """Regression: gpt-5.3-codex-spark is returned by the live Codex backend
-    with ``supported_in_api: false`` because it isn't in the public OpenAI
-    API. The Codex CLI / OAuth route still serves it for ChatGPT Pro
-    accounts, so we must not drop it on that flag. visibility=hidden is
-    the separate signal that *should* still filter entries out.
-    """
-    import sys
-    from aro_cli import codex_models
-
-    class _FakeResp:
-        status_code = 200
-
-        def json(self):
-            return {
-                "models": [
-                    {"slug": "gpt-5.5", "priority": 0, "supported_in_api": True},
-                    {"slug": "gpt-5.3-codex-spark", "priority": 7, "supported_in_api": False},
-                    {"slug": "gpt-5-internal", "priority": 99, "visibility": "hidden"},
-                ]
-            }
-
-    class _FakeHttpx:
-        @staticmethod
-        def get(url, headers=None, timeout=None):
-            return _FakeResp()
-
-    monkeypatch.setitem(sys.modules, "httpx", _FakeHttpx)
-
-    models = codex_models._fetch_models_from_api(access_token=_codex_jwt("acct"))
-
-    assert "gpt-5.5" in models
-    assert "gpt-5.3-codex-spark" in models
-    assert "gpt-5-internal" not in models
-
-
-def test_astra_requires_live_codex_account_discovery(monkeypatch, tmp_path):
-    """Cached/configured Astra names must not manufacture current OAuth entitlement."""
-    from aro_cli import codex_models
-
-    (tmp_path / "config.toml").write_text('model = "gpt-6-astra"\n', encoding="utf-8")
-    (tmp_path / "models_cache.json").write_text(
-        json.dumps({"models": [
-            {"slug": "gpt-6-astra", "priority": 0},
-            {"slug": "openai/gpt-6-astra", "priority": 1},
-            {"slug": "gpt-6-astra-900k", "priority": 2},
-            {"slug": "openai/gpt-6-astra-900k", "priority": 3},
-        ]}),
-        encoding="utf-8",
-    )
-    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
-    monkeypatch.setattr(codex_models, "_fetch_models_from_api", lambda _token, **_kw: [])
-
-    assert "gpt-6-astra" not in get_codex_model_ids(access_token="stale-token")
-    assert "openai/gpt-6-astra" not in get_codex_model_ids(access_token="stale-token")
-    assert "gpt-6-astra-900k" not in get_codex_model_ids(access_token="stale-token")
-    assert "openai/gpt-6-astra-900k" not in get_codex_model_ids(access_token="stale-token")
-
-    monkeypatch.setattr(
-        codex_models,
-        "_fetch_models_from_api",
-        lambda _token, **_kw: codex_models._finalize_codex_models(["gpt-6-astra"]),
-    )
-    entitled = get_codex_model_ids(access_token="entitled-token")
-    assert entitled[entitled.index("gpt-6-astra") + 1] == "gpt-6-astra-900k"
 
 
 
@@ -292,59 +192,50 @@ class TestNormalizeModelForProvider:
         assert cli.model == "gpt-5.5"
 
 
-def _gated_codex_catalog(seen_urls):
-    """Backend shape since the GPT-6 Sol/Luna rollout (#119412): the ``0.0.0`` sentinel answers a
-    frozen legacy list, any newer client version answers the full account catalog."""
-    from urllib.parse import parse_qs, urlparse
+def _catalog(seen_urls):
+    """What GET /v1/models answers a ChatGPT plan sign-in; ``visibility`` other than ``list`` is not offered."""
 
-    class _FakeResp:
+    class _Resp:
         status_code = 200
 
-        def __init__(self, url):
-            self.version = parse_qs(urlparse(url).query)["client_version"][0]
-
         def json(self):
-            models = [{"slug": "gpt-5.6-sol", "visibility": "list", "context_window": 272000}]
-            if self.version != "0.0.0":
-                models.append({"slug": "gpt-6-sol", "visibility": "list", "context_window": 272000})
-            return {"models": models}
+            return {"models": [
+                {"slug": "gpt-6-sol", "display_name": "GPT-6 Sol", "visibility": "list", "context_window": 272000},
+                {"slug": "gpt-5.5", "display_name": "GPT-5.5", "visibility": "list", "context_window": 272000},
+                {"slug": "gpt-internal", "display_name": "Internal", "visibility": "hide"}]}
 
     def get(url, headers=None, timeout=None, verify=None):
         seen_urls.append(url)
-        return _FakeResp(url)
+        return _Resp()
 
     return get
 
 
-def test_catalog_requests_ask_as_the_newest_client(monkeypatch):
-    """Both catalog request sites (picker + context probe) send a client version newer than every
-    ``minimal_client_version`` on the first try, so account-visible GPT-6 Sol/Luna are not hidden
-    behind the frozen ``0.0.0`` legacy list (#119412)."""
+def test_live_catalog_is_offered_as_openai_lists_it(monkeypatch):
+    """The picker and the context probe ask the public API once each, and offer exactly the listed
+    models in OpenAI's order: nothing is invented that this account may not use."""
     import sys
-    from urllib.parse import parse_qs, urlparse
 
     from agent import model_metadata
     from aro_cli import codex_models
 
     seen_urls = []
-    get = _gated_codex_catalog(seen_urls)
+    get = _catalog(seen_urls)
     monkeypatch.setitem(sys.modules, "httpx", type("_FakeHttpx", (), {"get": staticmethod(get)}))
-    assert "gpt-6-sol" in codex_models._fetch_models_from_api(access_token=_codex_jwt("acct"))
+    assert get_codex_model_ids(access_token=_codex_jwt("acct")) == ["gpt-6-sol", "gpt-6-sol-900k", "gpt-5.5"]
     monkeypatch.setattr(model_metadata.model_metadata_http, "get", get)
     monkeypatch.setattr(model_metadata, "_codex_oauth_context_cache", {})
     live, fresh = model_metadata._fetch_codex_oauth_context_lengths_with_source(_codex_jwt("acct"))
-    assert fresh and "gpt-6-sol" in live
+    assert fresh and live["gpt-6-sol"] == 272000
+    assert seen_urls == ["https://api.openai.com/v1/models"] * 2
 
-    assert len(seen_urls) == 2  # one request per site: the newest-client answer was non-empty
-    for url in seen_urls:
-        parsed = urlparse(url)
-        assert parsed.netloc == "chatgpt.com" and parsed.path == "/backend-api/codex/models"
-        assert parse_qs(parsed.query)["client_version"] != ["0.0.0"]
+    monkeypatch.setattr(codex_models, "_fetch_models_from_api", lambda _token, **_kw: [])
+    assert "gpt-6-astra" not in get_codex_model_ids(access_token="stale-token")  # account-gated: live list only
 
 
 def test_gateway_key_is_never_sent_to_the_direct_catalog(monkeypatch):
     """A ``HERMES_CODEX_BASE_URL`` gateway's key is not a ChatGPT token; the picker must not
-    send it to chatgpt.com (a service it does not belong to, #121486). Discovery declines
+    send it to OpenAI (a service it does not belong to, #121486). Discovery declines
     and falls back to the offline sources instead of firing a doomed request."""
     import sys
     from aro_cli import codex_models
@@ -362,39 +253,19 @@ def test_gateway_key_is_never_sent_to_the_direct_catalog(monkeypatch):
 
 def test_picker_catalog_honours_the_custom_codex_base(monkeypatch):
     """With ``HERMES_CODEX_BASE_URL`` set, the picker's live discovery probes the gateway's
-    own ``/models``, not the hard-coded chatgpt.com host (#121486)."""
+    own ``/models``, not the built-in OpenAI host (#121486)."""
     import sys
     from urllib.parse import urlparse
 
     from aro_cli import codex_models
 
     seen_urls = []
-    get = _gated_codex_catalog(seen_urls)
+    get = _catalog(seen_urls)
     monkeypatch.setitem(sys.modules, "httpx", type("_FakeHttpx", (), {"get": staticmethod(get)}))
-    monkeypatch.setenv("HERMES_CODEX_BASE_URL", "https://codex-gw.example/backend-api/codex")
+    monkeypatch.setenv("HERMES_CODEX_BASE_URL", "https://codex-gw.example/v1")
 
     assert "gpt-6-sol" in codex_models._fetch_models_from_api(access_token=_codex_jwt("acct"))
     assert seen_urls, "discovery must still run for a JWT credential"
     for url in seen_urls:
         parsed = urlparse(url)
-        assert parsed.netloc == "codex-gw.example" and parsed.path == "/backend-api/codex/models"
-
-
-def test_catalog_falls_back_to_the_ungated_sentinel_when_newest_client_is_rejected():
-    """If the backend goes back to rejecting out-of-sequence versions (empty list or non-200), the
-    ``0.0.0`` sentinel is tried next; a sentinel that is itself empty yields no entries."""
-    from agent.model_metadata import CODEX_UNGATED_CLIENT_VERSION, fetch_codex_catalog_entries
-
-    class _Resp:
-        def __init__(self, status, models):
-            self.status_code, self._models = status, models
-
-        def json(self):
-            return {"models": self._models}
-
-    def rejecting(url):
-        return _Resp(200, [{"slug": "gpt-5.5"}]) if url.endswith(CODEX_UNGATED_CLIENT_VERSION) else _Resp(400, [])
-
-    entries, status = fetch_codex_catalog_entries(rejecting)
-    assert [e["slug"] for e in entries] == ["gpt-5.5"] and status == 200
-    assert fetch_codex_catalog_entries(lambda url: _Resp(200, [])) == ([], 200)
+        assert parsed.netloc == "codex-gw.example" and parsed.path == "/v1/models"

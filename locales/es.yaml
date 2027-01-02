@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "Contexto estimado: ~{count} tokens"
     detailed_after_first: "_(Uso detallado disponible tras la primera respuesta del agente)_"
     no_data: "No hay datos de uso disponibles para esta sesión."
-    unknown_subcommand: "Subcomando /usage desconocido: `{args}`. Prueba `/usage` o `/usage reset [--force]`."
-    reset_wrong_provider: "Los reinicios de límite acumulados solo están disponibles con el proveedor openai-codex. Cambia primero con `/model`."
+    unknown_subcommand: "Subcomando /usage desconocido: `{args}`. Prueba `/usage`."
   credits:
     not_logged_in: "No has iniciado sesión en Nous Portal. Inicia sesión para ver tu saldo de créditos y recargar."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "Reiniciar el gateway de forma ordenada tras terminar las ejecuciones activas"
   usage:
-    description: "Mostrar el uso de tokens y los límites de tasa; `reset` canjea un reinicio de límite de Codex acumulado"
+    description: "Mostrar el uso de tokens y los límites de tasa"
   subscription:
     description: "Ver tu plan de Nous y cambiarlo en el navegador"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "Consejo: 'all' o '*' activa todos los conjuntos"
     example: "Ejemplo: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Subcomando de /usage desconocido: {args}. Prueba /usage o /usage reset [--force]."
-    reset_wrong_provider: "Los reinicios de uso acumulado solo están disponibles en el proveedor openai-codex."
-    reset_switch_hint: "Cambia primero con `/model` o `olyqa auth`."
-    checking_reset_credits: "⏳ Comprobando créditos de reinicio acumulados..."
-    codex_timeout: "❌ Se agotó el tiempo de espera al conectar con el backend de Codex — inténtalo de nuevo en breve."
+    unknown_subcommand: "Subcomando de /usage desconocido: {args}. Prueba /usage."
     no_api_calls: "(._.) Aún no se han hecho llamadas a la API en esta sesión."
     header_session: "📊 Uso de tokens de la sesión"
     label_model: "Modelo:"

@@ -15,10 +15,10 @@ sidebar_position: 1
 | 提供商 | 配置方式 |
 |----------|-------|
 | **Nous Portal** | `olyqa model`（OAuth，订阅制） |
-| **OpenAI Codex** | `olyqa model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth，使用 Codex 模型） |
+| **ChatGPT** | `olyqa model` → **ChatGPT subscription**（在浏览器中登录 ChatGPT） |
 | **GitHub Copilot** | `olyqa model`（OAuth 设备码流程，`COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `gh auth token`） |
 | **GitHub Copilot ACP** | `olyqa model`（在本地生成 `copilot --acp --stdio` 子进程） |
-| **Anthropic** | `olyqa model`（Claude Max + 额外用量积分，通过 OAuth；也支持 Anthropic API key 或手动 setup-token——见下方说明） |
+| **Anthropic** | `olyqa model` 或 `ANTHROPIC_API_KEY`（仅支持 API key，见下方说明） |
 | **OpenRouter** | `~/.olyqa/.env` 中的 `OPENROUTER_API_KEY` |
 | **NovitaAI** | `~/.olyqa/.env` 中的 `NOVITA_API_KEY`（provider: `novita`，200+ 模型，Model API、Agent Sandbox、GPU Cloud） |
 | **AI Gateway** | `~/.olyqa/.env` 中的 `AI_GATEWAY_API_KEY`（provider: `ai-gateway`） |
@@ -66,12 +66,12 @@ olyqa portal info        # 随时查看登录状态和路由信息
 **完整详情：** 参见专属的 [Nous Portal 集成页面](./nous-portal.md)（订阅内容、模型目录、故障排查）以及分步指南[使用 Nous Portal 运行 OLYQA](../guides/run-hermes-with-nous-portal.md)。
 
 
-:::info Codex 说明
-OpenAI Codex 提供商通过设备码（device code）认证——打开一个 URL 并输入验证码。OLYQA 将生成的凭据存储在 `~/.olyqa/auth.json` 的自有认证存储中，并在存在 `~/.codex/auth.json` 时可导入现有的 Codex CLI 凭据。无需安装 Codex CLI。
+:::info ChatGPT 说明
+OLYQA 使用 OpenAI 面向本地开源应用的 [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source)。运行 `olyqa model` → **ChatGPT subscription**（或 `olyqa auth add openai-codex`）会打开浏览器，您在其中批准 OLYQA。浏览器必须位于运行 OLYQA 的电脑上；通过 SSH 使用时，请使用命令打印的隧道命令（参见 [OAuth over SSH](../guides/oauth-over-ssh.md)）。凭据存储在 `~/.olyqa/auth.json`。OLYQA 不使用 Codex CLI，也不读取其登录信息。OLYQA 1.0.4 及更早版本的 ChatGPT 登录已失效，请重新登录。
 
-如果 token 刷新因终端错误（HTTP 4xx、`invalid_grant`、授权被撤销等）失败，OLYQA 会将该刷新 token 标记为失效并停止重试，避免出现大量重复的认证失败。下一次请求会显示类型化的重新认证提示。运行 `olyqa auth add openai-codex`（或 `olyqa model` → **ChatGPT or Codex Subscription**）开始新的设备码登录；成功交换后隔离状态自动解除。
+如果 token 刷新因终端错误（HTTP 4xx、`invalid_grant`、授权被撤销等）失败，OLYQA 会将该刷新 token 标记为失效并停止重试，避免出现大量重复的认证失败。下一次请求会显示类型化的重新认证提示。运行 `olyqa auth add openai-codex`（或 `olyqa model` → **ChatGPT subscription**）重新登录；成功交换后隔离状态自动解除。
 
-在 Python/OpenSSL 3.5+ 上，如果网络中间设备拒绝 X25519MLKEM768 等后量子密钥交换组，设备码登录可能报 `[SSL: UNEXPECTED_EOF_WHILE_READING]` 或 TLS 握手超时（此时 curl 仍可能正常）。OLYQA 不会修改默认 TLS 策略。请在运行 `olyqa model` 前将 `OPENSSL_CONF` 指向一个把 `Groups` 限制为经典曲线的配置文件，或用 TLS 1.2 进行诊断：
+在 Python/OpenSSL 3.5+ 上，如果网络中间设备拒绝 X25519MLKEM768 等后量子密钥交换组，登录可能报 `[SSL: UNEXPECTED_EOF_WHILE_READING]` 或 TLS 握手超时（此时 curl 仍可能正常）。OLYQA 不会修改默认 TLS 策略。请在运行 `olyqa model` 前将 `OPENSSL_CONF` 指向一个把 `Groups` 限制为经典曲线的配置文件，或用 TLS 1.2 进行诊断：
 
 ```ini
 openssl_conf = openssl_init
@@ -109,32 +109,20 @@ OLYQA 有**两个**模型命令，用途不同：
 
 ### Anthropic（原生）
 
-通过 Anthropic API 直接使用 Claude 模型——无需 OpenRouter 代理。支持三种认证方式：
+通过 Anthropic API 直接使用 Claude 模型——无需 OpenRouter 代理。你需要一个来自 [Anthropic Console](https://platform.claude.com/settings/keys) 的 API key。
 
-:::caution 需要 Claude Max"额外用量"积分
-通过 `olyqa model` → Anthropic OAuth（或 `olyqa auth add anthropic --type oauth`）认证时，OLYQA 以 Claude Code 身份路由到你的 Anthropic 账户。**仅当你订阅了 Claude Max 计划且购买了额外用量积分时才有效。** Claude Max 基础计划的配额（Claude Code 默认包含的用量）不会被 OLYQA 消耗——只有你额外购买的超额积分才会被使用。Claude Pro 订阅者无法使用此路径。
-
-如果你没有 Max + 额外积分，请改用 `ANTHROPIC_API_KEY`——请求将按 token 计费，从该 key 所属组织扣费（标准 API 定价，与任何 Claude 订阅无关）。
+:::note 无法使用 Claude 订阅
+Anthropic 只允许在其自家应用中使用 Claude 订阅（Pro、Max、Team 或 Enterprise）登录，因此 OLYQA 无法使用它。旧版本保存的订阅登录会在 OLYQA 下次读取 Anthropic 凭据时移除，Claude Code 自身的登录不受影响。
 :::
 
 ```bash
-# 使用 API key（按 token 计费）
-export ANTHROPIC_API_KEY=***
-olyqa chat --provider anthropic --model claude-sonnet-4-6
-
-# 推荐：通过 `olyqa model` 认证
-# 如果已使用 Claude Code，OLYQA 会直接使用其凭据存储
+# 通过设置向导保存 key
 olyqa model
 
-# 使用 setup-token 手动覆盖（备用/旧版）
-export ANTHROPIC_TOKEN=***  # setup-token 或手动 OAuth token
-olyqa chat --provider anthropic
-
-# 自动检测 Claude Code 凭据（如果你已使用 Claude Code）
-olyqa chat --provider anthropic  # 自动读取 Claude Code 凭据文件
+# 或通过环境变量传入
+export ANTHROPIC_API_KEY=***
+olyqa chat --provider anthropic --model claude-sonnet-4-6
 ```
-
-通过 `olyqa model` 选择 Anthropic OAuth 时，OLYQA 优先使用 Claude Code 自身的凭据存储，而不是将 token 复制到 `~/.olyqa/.env`。这样可以保持 Claude 凭据的可刷新性。
 
 或永久设置：
 ```yaml

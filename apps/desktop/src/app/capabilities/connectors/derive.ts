@@ -52,6 +52,7 @@ const LOCAL_PHASES = {
   off: { reason: undefined, state: 'off', verb: undefined },
   ok: { reason: undefined, state: 'connected', verb: undefined },
   probing: { reason: undefined, state: 'connecting', verb: undefined },
+  'signing-in': { reason: 'finishSignIn', state: 'connecting', verb: 'stopWaiting' },
   unknown: { reason: undefined, state: 'connecting', verb: undefined }
 } satisfies Record<LocalServerStatus, Phase>
 
@@ -184,7 +185,9 @@ function speakerOf(ways: ConnectorWays): Speaker {
     return { kind: 'hosted', way: ways.hosted }
   }
 
-  if (ways.local?.installed === true) {
+  // The service's own sign-in comes before the Nous gateway. Not for Figma: it admits approved apps
+  // only, and the direct way registers under another app's name (`apply_oauth_provider_defaults`).
+  if (ways.local && ways.local.entryName !== 'figma') {
     return { kind: 'local', way: ways.local }
   }
 

@@ -468,7 +468,7 @@ class TestContentBearingProgress:
             ),
         ]
         adapter = _AnthropicCompletionsAdapter(
-            MagicMock(), "claude-sonnet-4-6", is_oauth=False
+            MagicMock(), "claude-sonnet-4-6"
         )
         fence = CompressionCommitFence()
         touches = []

@@ -474,7 +474,7 @@ describe('ProvidersSettings', () => {
 
     await renderProvidersSettings()
 
-    expect(await screen.findByText('ChatGPT or Codex Subscription')).toBeTruthy()
+    expect(await screen.findByText('ChatGPT')).toBeTruthy()
     expect(screen.queryByText('Nous Portal')).toBeNull()
     expect(screen.queryByText(/recommended/i)).toBeNull()
   })

@@ -5,14 +5,13 @@ import os
 
 
 def _oauth_row(provider, token, *, row_id="shared", priority=0):
-    access = f"sk-ant-oat01-{token}" if provider == "anthropic" else f"access-{token}"
     return {
         "id": row_id,
         "label": row_id,
         "auth_type": "oauth",
         "priority": priority,
         "source": "manual",
-        "access_token": access,
+        "access_token": f"access-{token}",
         "refresh_token": f"refresh-{token}",
     }
 

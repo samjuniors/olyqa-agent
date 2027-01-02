@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "Contexto estimado: ~{count} tokens"
     detailed_after_first: "_(Utilização detalhada disponível após a primeira resposta do agente)_"
     no_data: "Não há dados de utilização disponíveis para esta sessão."
-    unknown_subcommand: "Subcomando /usage desconhecido: `{args}`. Tente `/usage` ou `/usage reset [--force]`."
-    reset_wrong_provider: "Os resets de limite acumulados só estão disponíveis no provedor openai-codex. Troque primeiro com `/model`."
+    unknown_subcommand: "Subcomando /usage desconhecido: `{args}`. Tente `/usage`."
   credits:
     not_logged_in: "Você não está conectado ao Nous Portal. Faça login para ver seu saldo de créditos e recarregar."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "Reiniciar o gateway de forma controlada após concluir as execuções ativas"
   usage:
-    description: "Mostrar uso de tokens e limites de taxa; `reset` resgata um reset de limite do Codex acumulado"
+    description: "Mostrar uso de tokens e limites de taxa"
   subscription:
     description: "Ver seu plano Nous e alterá-lo no navegador"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "Dica: use 'all' ou '*' para ativar todos os conjuntos de ferramentas"
     example: "Exemplo: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Subcomando /usage desconhecido: {args}. Tente /usage ou /usage reset [--force]."
-    reset_wrong_provider: "Redefinições de uso acumulado só estão disponíveis no fornecedor openai-codex."
-    reset_switch_hint: "Troque com `/model` ou `olyqa auth` primeiro."
-    checking_reset_credits: "⏳ Verificando créditos de redefinição acumulados..."
-    codex_timeout: "❌ Tempo limite excedido ao falar com o backend do Codex — tente novamente em breve."
+    unknown_subcommand: "Subcomando /usage desconhecido: {args}. Tente /usage."
     no_api_calls: "(._.) Nenhuma chamada de API feita ainda nesta sessão."
     header_session: "📊 Uso de Tokens da Sessão"
     label_model: "Modelo:"

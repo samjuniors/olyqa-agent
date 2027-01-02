@@ -365,20 +365,20 @@ def _model_flow_nous(config, current_model="", args=None):
 
 
 def _model_flow_openai_codex(config, current_model=""):
-    """OpenAI Codex provider: ensure logged in, then pick model."""
+    """ChatGPT plan: ensure logged in, then pick model."""
     from aro_cli.auth import (
         get_codex_auth_status, _prompt_model_selection, _login_openai_codex, PROVIDER_REGISTRY, DEFAULT_CODEX_BASE_URL,
     )
     from aro_cli.codex_models import get_codex_model_ids
     if not _oauth_gate(
-        bool(get_codex_auth_status().get("logged_in")), "OpenAI Codex", _login_openai_codex, argparse.Namespace(),
+        bool(get_codex_auth_status().get("logged_in")), "ChatGPT", _login_openai_codex, argparse.Namespace(),
         PROVIDER_REGISTRY["openai-codex"], recheck=lambda: get_codex_auth_status().get("logged_in")):
         return
 
-    # Prefer the credential pool (where `hermes auth` stores device_code tokens),
+    # Prefer the credential pool (where `olyqa auth add` stores tokens),
     # fall back to legacy provider state.
     # Token and route base travel together (#121486): a pooled gateway key must never be sent to
-    # the chatgpt.com default by the catalog probe.
+    # the OpenAI default by the catalog probe.
     _codex_token = _codex_base = None
     with contextlib.suppress(Exception):
         _codex_status = get_codex_auth_status()
@@ -395,7 +395,7 @@ def _model_flow_openai_codex(config, current_model=""):
         codex_models, current_model=current_model, confirm_provider="openai-codex",
         confirm_base_url=_codex_base or DEFAULT_CODEX_BASE_URL, confirm_api_key=_codex_token or "")
     _activate_provider_model(selected, "openai-codex", DEFAULT_CODEX_BASE_URL,
-                             f"Default model set to: {selected} (via OpenAI Codex)")
+                             f"Default model set to: {selected} (with your ChatGPT plan)")
 
 
 def _model_flow_xai_oauth(_config, current_model="", *, args=None):
@@ -991,66 +991,41 @@ def _model_flow_api_key_provider(config, provider_id, current_model=""):
 
 
 def _anthropic_authenticate() -> bool:
-    """Interactive Anthropic auth (OAuth subscription or API key). False = flow must stop."""
-    from aro_cli.main_provider_setup import _run_anthropic_oauth_flow
+    """Ask for an Anthropic API key and save it. False = flow must stop."""
+    from agent.anthropic_credentials import CLAUDE_PLAN_NOT_SUPPORTED, is_claude_plan_token
     from aro_cli.config import save_env_value, save_anthropic_api_key
-    _say("", "  Choose authentication method:", "", "    1. Claude Pro/Max subscription (OAuth login)",
-         "    2. Anthropic API key (pay-per-token)", "    3. Cancel", "")
-    choice = _ask("  Choice [1/2/3]: ", raw=True, cancel_msg="")
-    if choice is None:
+    _say("", "  Get an API key at: https://platform.claude.com/settings/keys",
+         "  A Claude Pro or Max plan can't be used here: Anthropic only allows that in its own apps.", "")
+    api_key = _ask("  API key (sk-ant-api...): ", secret=True, cancel_msg="")
+    if not api_key:
+        print("  Cancelled.")
         return False
-    if choice == "1":
-        return _run_anthropic_oauth_flow(save_env_value)
-    if choice == "2":
-        _say("", "  Get an API key at: https://platform.claude.com/settings/keys", "")
-        api_key = _ask("  API key (sk-ant-...): ", secret=True, cancel_msg="")
-        if api_key is None:
-            return False
-        if not api_key:
-            print("  Cancelled.")
-            return False
-        save_anthropic_api_key(api_key, save_fn=save_env_value)
-        print("  ✓ API key saved.")
-        return True
-    print("  No change.")
-    return False
+    if is_claude_plan_token(api_key):
+        print(f"  {CLAUDE_PLAN_NOT_SUPPORTED}")
+        return False
+    save_anthropic_api_key(api_key, save_fn=save_env_value)
+    print("  ✓ API key saved.")
+    return True
 
 
 def _model_flow_anthropic(config, current_model=""):
-    """Flow for Anthropic provider — OAuth subscription, API key, or Claude Code creds."""
-    from aro_cli.auth import get_anthropic_key
+    """Flow for Anthropic provider (API key)."""
+    from aro_cli.auth import PROVIDER_REGISTRY, get_anthropic_key
+    from aro_cli.env_loader import format_secret_source_suffix
     from aro_cli.models import _PROVIDER_MODELS
 
-    # Check ALL credential sources
     existing_key = get_anthropic_key()
-    cc_available = False
-    with contextlib.suppress(Exception):
-        from agent.anthropic_credentials import read_claude_code_credentials, is_claude_code_token_valid, _is_oauth_token
-        cc_creds = read_claude_code_credentials()
-        if cc_creds and is_claude_code_token_valid(cc_creds):
-            cc_available = True
+    needs_auth = not existing_key
 
-    # Stale-OAuth guard: an expired OAuth token with no valid cc_creds fallback is treated
-    # as missing so the re-auth path is offered.
-    existing_is_stale_oauth = bool(existing_key and _is_oauth_token(existing_key) and not cc_available)
-    has_creds = (bool(existing_key) and not existing_is_stale_oauth) or cc_available
-    needs_auth = not has_creds
-
-    if has_creds:
-        if existing_key:
-            from aro_cli.env_loader import format_secret_source_suffix
-            from aro_cli.auth import PROVIDER_REGISTRY
-
-            # Surface which env var supplied the key so Bitwarden users see "(from Bitwarden)".
-            source_suffix = ""
-            for var in PROVIDER_REGISTRY["anthropic"].api_key_env_vars:
-                if os.getenv(var, "").strip() == existing_key:
-                    source_suffix = format_secret_source_suffix(var)
-                    if source_suffix:
-                        break
-            print(f"  Anthropic credentials: {existing_key[:12]}... ✓{source_suffix}")
-        elif cc_available:
-            print("  Claude Code credentials: ✓ (auto-detected)")
+    if existing_key:
+        # Surface which env var supplied the key so Bitwarden users see "(from Bitwarden)".
+        source_suffix = ""
+        for var in PROVIDER_REGISTRY["anthropic"].api_key_env_vars:
+            if os.getenv(var, "").strip() == existing_key:
+                source_suffix = format_secret_source_suffix(var)
+                if source_suffix:
+                    break
+        print(f"  Anthropic credentials: {existing_key[:12]}... ✓{source_suffix}")
         print()
         choice = _prompt_auth_credentials_choice("Anthropic credentials:")
         if choice == "reauth":

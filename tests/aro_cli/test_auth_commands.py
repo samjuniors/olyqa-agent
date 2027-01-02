@@ -56,7 +56,7 @@ def _codex_pool_only_store(*, exhausted: bool = False) -> dict:
         "source": "manual:device_code",
         "access_token": _jwt_with_email("codex@example.com"),
         "refresh_token": "refresh-token",
-        "base_url": "https://chatgpt.com/backend-api/codex",
+        "base_url": "https://api.openai.com/v1",
         "last_refresh": "2026-06-15T10:00:00Z",
     }
     if exhausted:
@@ -474,7 +474,7 @@ def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch
                     "access_token": first_token,
                     "refresh_token": "first-refresh-token",
                 },
-                "base_url": "https://chatgpt.com/backend-api/codex",
+                "base_url": "https://api.openai.com/v1",
                 "last_refresh": "2026-03-23T10:00:00Z",
             },
             {
@@ -482,12 +482,12 @@ def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch
                     "access_token": second_token,
                     "refresh_token": "second-refresh-token",
                 },
-                "base_url": "https://chatgpt.com/backend-api/codex",
+                "base_url": "https://api.openai.com/v1",
                 "last_refresh": "2026-03-23T10:05:00Z",
             },
         ]
     )
-    monkeypatch.setattr("aro_cli.auth._codex_device_code_login", lambda: next(logins))
+    monkeypatch.setattr("aro_cli.auth_chatgpt.chatgpt_login", lambda *_a, **_kw: next(logins))
 
     from aro_cli.auth_commands import auth_add_command
     from agent.credential_pool import load_pool
@@ -535,12 +535,12 @@ def _codex_jwt(email: str, account_id: str, subject: str) -> str:
 def _add_codex_twice(tmp_path, monkeypatch, capsys, second_token: str) -> str:
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
-    codex_login = {"base_url": "https://chatgpt.com/backend-api/codex", "last_refresh": "2026-09-01T00:00:00Z"}
+    codex_login = {"base_url": "https://api.openai.com/v1", "last_refresh": "2026-09-01T00:00:00Z"}
     logins = iter([
         {"tokens": {"access_token": _codex_jwt("me@example.com", "acct-A", "user-1"), "refresh_token": "rt-1"}, **codex_login},
         {"tokens": {"access_token": second_token, "refresh_token": "rt-2"}, **codex_login},
     ])
-    monkeypatch.setattr("aro_cli.auth._codex_device_code_login", lambda: next(logins))
+    monkeypatch.setattr("aro_cli.auth_chatgpt.chatgpt_login", lambda *_a, **_kw: next(logins))
     from aro_cli.auth_commands import auth_add_command
 
     class _Args:
@@ -780,9 +780,9 @@ def test_clear_provider_auth_removes_provider_pool_entries(tmp_path, monkeypatch
                     {
                         "id": "cred-1",
                         "label": "primary",
-                        "auth_type": "oauth",
+                        "auth_type": "api_key",
                         "priority": 0,
-                        "source": "manual:hermes_pkce",
+                        "source": "manual",
                         "access_token": "pool-token",
                     }
                 ],
@@ -869,10 +869,10 @@ def test_unsuppress_credential_source_preserves_other_markers(tmp_path, monkeypa
     )
 
     suppress_credential_source("openai-codex", "device_code")
-    suppress_credential_source("anthropic", "claude_code")
+    suppress_credential_source("anthropic", "env:ANTHROPIC_API_KEY")
 
     assert unsuppress_credential_source("openai-codex", "device_code") is True
-    assert is_source_suppressed("anthropic", "claude_code") is True
+    assert is_source_suppressed("anthropic", "env:ANTHROPIC_API_KEY") is True
 
 
 # =============================================================================
@@ -881,35 +881,6 @@ def test_unsuppress_credential_source_preserves_other_markers(tmp_path, monkeypa
 # gates on is_source_suppressed.  Below: one test per source proving remove
 # sticks across a fresh load_pool() call.
 # =============================================================================
-
-
-def test_seed_from_singletons_respects_hermes_pkce_suppression(tmp_path, monkeypatch):
-    """anthropic hermes_pkce must not re-seed from ~/.hermes/.anthropic_oauth.json when suppressed."""
-    hermes_home = tmp_path / "hermes"
-    hermes_home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-
-    import aro_yaml as yaml
-    (hermes_home / "config.yaml").write_text(yaml.safe_dump({"model": {"provider": "anthropic", "model": "claude"}}))
-    (hermes_home / "auth.json").write_text(json.dumps({
-        "version": 1,
-        "providers": {},
-        "suppressed_sources": {"anthropic": ["hermes_pkce"]},
-    }))
-
-    # Stub the readers so only hermes_pkce is "available"; claude_code returns None
-    import agent.anthropic_credentials as aa
-    monkeypatch.setattr(aa, "read_hermes_oauth_credentials", lambda: {
-        "accessToken": "tok", "refreshToken": "r", "expiresAt": 9999999999000,
-    })
-    monkeypatch.setattr(aa, "read_claude_code_credentials", lambda: None)
-
-    from agent.credential_pool import _seed_from_singletons
-    entries = []
-    changed, active = _seed_from_singletons("anthropic", entries)
-    # hermes_pkce suppressed, claude_code returns None → nothing should be seeded
-    assert entries == []
-    assert "hermes_pkce" not in active
 
 
 def test_auth_remove_copilot_suppresses_all_variants(tmp_path, monkeypatch):

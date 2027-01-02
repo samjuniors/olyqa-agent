@@ -40,7 +40,7 @@ import {
   searchCatalog,
   startText
 } from './catalog'
-import { AddButton, CatalogRow } from './catalog-row'
+import { AddButton, AddedMark, CatalogRow } from './catalog-row'
 import { ItemPanel } from './item-panel'
 import { startTask } from './start-task'
 
@@ -51,6 +51,10 @@ const KINDS: readonly ItemKind[] = ['connector', 'skill', 'plugin']
 
 /** A connector that is not simply on or available: signing in, broken, off. */
 const connectorVerb = (item: CatalogItem) => (item.card && item.added ? item.card.verb : undefined)
+
+/** An added skill comes back from the next read under its installed key, so it is matched by name. */
+const isPicked = (picked: readonly CatalogItem[], item: CatalogItem) =>
+  picked.some(pick => pick.key === item.key || Boolean(item.skill && pick.identifier && pick.name === item.name))
 
 export interface BrowsePageProps {
   /** False where a new task would run somewhere else: another profile, or inside a dialog. */
@@ -90,6 +94,8 @@ export function BrowsePage({
   const scopeKey = profileScopeKey(profile)
   const [openKey, setOpenKey] = useState<null | string>(null)
   const [source, setSource] = useState('all')
+  // What was added during this visit keeps its place in the list, so its tick shows where the plus was.
+  const [picked, setPicked] = useState<readonly CatalogItem[]>([])
   const connectors = useConnectors({ gateway, profile })
   const { packages } = usePluginPackages(profile)
 
@@ -126,6 +132,7 @@ export function BrowsePage({
     staleTime: 30_000
   })
 
+  // Until the lists are read again, a skill that was just added is still the row from the hub.
   const catalog = useMemo(
     () =>
       buildCatalog({
@@ -133,8 +140,8 @@ export function BrowsePage({
         official: official.data?.skills ?? [],
         packages,
         skills: skills ?? []
-      }),
-    [connectors.cards, official.data, packages, skills]
+      }).map(item => (item.identifier && isPicked(picked, item) ? { ...item, added: true } : item)),
+    [connectors.cards, official.data, packages, picked, skills]
   )
 
   const community = useMemo(() => {
@@ -142,18 +149,25 @@ export function BrowsePage({
     const rows = hubQuery ? hubSearch.data?.results : hub.data?.featured
     const installed = hub.data?.installed ?? {}
 
-    return (rows ?? [])
-      .filter(row => !listed.has(row.name) && !listed.has(row.identifier) && !installed[row.identifier])
-      .map(hubItem)
-  }, [catalog, hub.data, hubQuery, hubSearch.data])
+    return (rows ?? []).map(hubItem).flatMap(item => {
+      if (isPicked(picked, item)) {
+        return catalog.find(other => other.skill?.name === item.name) ?? { ...item, added: true }
+      }
+
+      return listed.has(item.name) || installed[item.identifier ?? ''] ? [] : item
+    })
+  }, [catalog, hub.data, hubQuery, hubSearch.data, picked])
 
   const adder = useAddHubSkill(profile, skill => setOpenKey(`skill:${skill.identifier}`))
 
   const add = (item: CatalogItem) => {
+    const pick = () => setPicked(current => [...current, item])
+
     if (item.card) {
+      pick()
       connectors.runVerb(item.card)
     } else if (item.identifier) {
-      void adder.add({ identifier: item.identifier, title: item.title })
+      void adder.add({ identifier: item.identifier, title: item.title }, pick)
     }
   }
 
@@ -216,13 +230,15 @@ export function BrowsePage({
   }
 
   const rowActions = (item: CatalogItem): ReactNode => {
-    if (!item.added) {
+    const verb = connectorVerb(item)
+
+    if (!item.added || (isBusy(item) && !verb)) {
       return <AddButton busy={isBusy(item)} item={item} onAdd={() => add(item)} />
     }
 
     return (
       <>
-        {item.card && connectorVerb(item) ? (
+        {item.card && verb ? (
           verbButton(item.card, 'xs')
         ) : item.kind === 'plugin' ? (
           <Button onClick={() => onManage(item)} size="xs" variant="ghost">
@@ -233,7 +249,7 @@ export function BrowsePage({
             {copy.tryIt}
           </Button>
         ) : null}
-        {view === 'yours' ? toggle(item) : null}
+        {view === 'yours' ? toggle(item) : verb ? null : <AddedMark />}
       </>
     )
   }
@@ -352,8 +368,8 @@ export function BrowsePage({
         {section('ready', copy.ready, picks, showAll(mine.length, 'yours'))}
         {JOBS.map(job => {
           const items = shown.filter(item => item.job === job)
-          const fresh = items.filter(item => !item.added)
-          const top = [...fresh, ...items.filter(item => item.added)].slice(0, PICKS_PER_JOB)
+          const isFresh = (item: CatalogItem) => !item.added || isPicked(picked, item)
+          const top = [...items.filter(isFresh), ...items.filter(item => !isFresh(item))].slice(0, PICKS_PER_JOB)
 
           return section(job, copy.jobs[job], top, items.length > top.length ? showAll(items.length, job) : null)
         })}
@@ -444,6 +460,7 @@ export function BrowsePage({
           item={settled}
           key={settled.key}
           onChanged={() => {
+            setPicked([])
             void hub.refetch()
             void official.refetch()
           }}

@@ -15,10 +15,10 @@ You need at least one way to connect to an LLM. Use `olyqa model` to switch prov
 | Provider | Setup |
 |----------|-------|
 | **Nous Portal** | `olyqa model` (OAuth, subscription-based) |
-| **OpenAI Codex** | `olyqa model` → **ChatGPT or Codex Subscription** (ChatGPT OAuth, uses Codex models) |
+| **ChatGPT** | `olyqa model` → **ChatGPT subscription** (sign in with ChatGPT in your browser) |
 | **GitHub Copilot** | `olyqa model` (OAuth device code flow, `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, or `gh auth token`) |
 | **GitHub Copilot ACP** | `olyqa model` (spawns local `copilot --acp --stdio`) |
-| **Anthropic** | `olyqa model` (Claude Max + extra usage credits via OAuth; also supports Anthropic API key or manual setup-token — see note below) |
+| **Anthropic** | `olyqa model` or `ANTHROPIC_API_KEY` (API key only, see the note below) |
 | **OpenRouter** | `OPENROUTER_API_KEY` in `~/.olyqa/.env`, or `olyqa auth add openrouter --type oauth` (browser login via OpenRouter's PKCE flow; stores a key in the credential pool) |
 | **Ramp Router** | `RAMP_ROUTER_API_KEY` in `~/.olyqa/.env` (provider: `router`; aliases: `ramp-router`, `ramp`, `router.com`; Responses-native gateway, live account-scoped catalog) |
 | **Fireworks AI** | `FIREWORKS_API_KEY` in `~/.olyqa/.env` (provider: `fireworks`; aliases: `fireworks-ai`, `fw`) |
@@ -90,12 +90,14 @@ Don't have a subscription yet? Get one at [portal.nousresearch.com/manage-subscr
 **JWT auth (automatic).** OLYQA prefers scoped `inference:invoke` JWTs for Portal requests with the legacy opaque session-key path as a fallback. No configuration is required — credentials are managed by the OAuth flow and rotate transparently. Revoked refresh tokens are quarantined to avoid replay loops.
 
 
-:::info Codex Note
-The OpenAI Codex provider authenticates via device code by default (open a URL, enter a code). Organizations that disable the device-code grant can opt in to the browser authorization-code + PKCE flow instead: `olyqa auth add openai-codex --browser` (one login) or `auth.codex_login_flow: browser` in `config.yaml` (every Codex login, including `olyqa model`). That flow listens on `http://localhost:1455/auth/callback` — the redirect URI registered for the Codex client, so the port is fixed; if it is already taken (a Codex CLI sign-in in progress) OLYQA says so and falls back to device code. Over SSH the listener needs a tunnel (`ssh -N -L 1455:127.0.0.1:1455 user@host`, see [OAuth over SSH](../guides/oauth-over-ssh.md)). OLYQA stores the resulting credentials in its own auth store under `~/.olyqa/auth.json` and can import existing Codex CLI credentials from `~/.codex/auth.json` when present. No Codex CLI installation is required. Automatic adoption of the Codex CLI login (when OLYQA's own refresh fails) is controlled by `auth.adopt_external_logins` — see [Borrowed CLI logins](../user-guide/security.md#borrowed-cli-logins).
+:::info ChatGPT note
+OLYQA uses OpenAI's [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source) for local open source apps. `olyqa model` → **ChatGPT subscription** (or `olyqa auth add openai-codex`) opens your browser. You approve OLYQA there, and ChatGPT lists it under your connected apps. The browser has to be on the computer that runs OLYQA; over SSH, use the tunnel line the command prints (see [OAuth over SSH](../guides/oauth-over-ssh.md)). The sign-in is stored in `~/.olyqa/auth.json`. OLYQA doesn't use the Codex CLI or read its sign-in. A ChatGPT sign-in from OLYQA 1.0.4 or earlier no longer works, so sign in again.
 
-If a token refresh fails with a terminal error (HTTP 4xx, `invalid_grant`, revoked grant, etc.), OLYQA marks the refresh token as dead and stops replaying it so you don't see a flood of identical auth failures. The next request surfaces a typed re-auth message instead. Run `olyqa auth add openai-codex` (or `olyqa model` → **ChatGPT or Codex Subscription**) to start a fresh login (device code, or `--browser` for the loopback PKCE flow); the quarantine clears on the next successful exchange.
+The models offered are the ones your plan gives OLYQA. Image generation, fast mode and usage limits inside OLYQA need an `OPENAI_API_KEY`. See your plan's usage in [ChatGPT settings](https://chatgpt.com/settings/usage). `olyqa auth remove openai-codex 1` signs out and disconnects OLYQA from ChatGPT.
 
-Device login can fail with `[SSL: UNEXPECTED_EOF_WHILE_READING]` or a TLS handshake timeout on Python/OpenSSL 3.5+ when a middlebox rejects post-quantum groups such as X25519MLKEM768 (curl may still work). A one-off dropped connection is not fatal: while waiting for your browser approval OLYQA keeps polling through up to six consecutive transport errors (and retries the device-code request and token exchange twice) before giving up, so only a persistently broken network surfaces this error. OLYQA does not change default TLS policy. Point `OPENSSL_CONF` at a config that restricts `Groups` to classic curves before running `olyqa model`, or diagnose with TLS 1.2:
+If a token refresh fails with a terminal error (HTTP 4xx, `invalid_grant`, revoked grant, etc.), OLYQA marks the refresh token as dead and stops replaying it so you don't see a flood of identical auth failures. The next request surfaces a typed re-auth message instead. Run `olyqa auth add openai-codex` (or `olyqa model` → **ChatGPT subscription**) to sign in again; the quarantine clears on the next successful exchange.
+
+Sign-in can fail with `[SSL: UNEXPECTED_EOF_WHILE_READING]` or a TLS handshake timeout on Python/OpenSSL 3.5+ when a middlebox rejects post-quantum groups such as X25519MLKEM768 (curl may still work). OLYQA does not change default TLS policy. Point `OPENSSL_CONF` at a config that restricts `Groups` to classic curves before running `olyqa model`, or diagnose with TLS 1.2:
 
 ```ini
 openssl_conf = openssl_init
@@ -133,21 +135,20 @@ If you're trying to switch to a provider you haven't set up yet (e.g. you only h
 
 ### Subscription plans: what your plan pays for
 
-Several providers let you sign in to OLYQA with a **consumer subscription** (Claude Max, ChatGPT, SuperGrok / X Premium+, …) instead of an API key. What that subscription actually pays for — and what it doesn't — differs per provider, and it's the single most common source of billing surprises. The table below is the short version; each provider's own section has the details.
+Several providers let you sign in to OLYQA with a **consumer subscription** (ChatGPT, SuperGrok / X Premium+, …) instead of an API key. What that subscription actually pays for — and what it doesn't — differs per provider, and it's the single most common source of billing surprises. The table below is the short version; each provider's own section has the details.
 
 > Cells marked *not currently documented* mean exactly that: OLYQA docs do not yet specify the behavior. Don't assume — check your provider's billing dashboard, and treat these as open questions.
 
 | Plan / path | Can OLYQA use it? | What gets consumed | What does NOT get consumed | Common surprise |
 |---|---|---|---|---|
-| **Anthropic — Claude Max + OAuth** | ✅ Yes — `olyqa model` → Anthropic OAuth. Requires Max **and** purchased extra usage credits | The **extra/overage credits** you've added on top of the Max plan | The **base Max plan allowance** (the usage included in Claude Code by default) | All OLYQA usage bills as "extra usage" even while your included Max allowance sits untouched |
-| **Anthropic — Claude Pro** | ❌ No — Pro subscribers cannot use the OAuth path | Nothing (path unavailable) | Your Pro subscription | Pro looks like it should work; it doesn't. Use an `ANTHROPIC_API_KEY` instead (pay-per-token, independent of any Claude subscription) |
-| **OpenAI Codex — ChatGPT plan OAuth** | ✅ Yes — `olyqa model` → **ChatGPT or Codex Subscription** (ChatGPT OAuth device-code login, uses Codex models) | *Not currently documented* | *Not currently documented* | Docs cover auth and token refresh only; plan-quota semantics are not yet documented |
+| **Anthropic — any Claude plan (Pro, Max, Team, Enterprise)** | ❌ No — Anthropic only allows plan sign-ins in its own apps | Nothing (path unavailable) | Your Claude plan | Use an `ANTHROPIC_API_KEY` instead (pay-per-token, independent of any Claude plan) |
+| **OpenAI — ChatGPT plan** | ✅ Yes — `olyqa model` → **ChatGPT subscription** (Sign in with ChatGPT) | Your ChatGPT plan's usage for connected apps | `OPENAI_API_KEY` / pay-per-token API spend | Which plans and models are included is OpenAI's choice and can change. A plan that isn't eligible gets a clear error after the sign-in |
 | **xAI — SuperGrok / X Premium+ OAuth** | ✅ Yes — browser OAuth, no API key needed | Your **subscription quota** (documented explicitly for X Search: OAuth is preferred over an API key and "uses your subscription quota instead of API spend"). Inference quota semantics beyond that: *not currently documented* | `XAI_API_KEY` / pay-per-token API spend, when OAuth credentials are configured and preferred | `HTTP 403` after a successful login — xAI has restricted OAuth API access to specific SuperGrok tiers despite an active in-app subscription |
 | **Google — Gemini consumer plan (Google AI Pro / Ultra)** | ❌ No documented path — the `gemini` provider is API-key only (`GOOGLE_API_KEY` / `GEMINI_API_KEY`); Vertex AI uses GCP billing | Your **API key's quota** (free tier or billing-enabled Google Cloud project) — *consumer-plan consumption not currently documented* | *Not currently documented* | Free-tier keys can be exhausted after a handful of agent turns, because OLYQA may make several model calls per user turn |
 
-**Anthropic.** The OAuth path routes as Claude Code against your Anthropic account and **only works on a Claude Max plan with purchased extra usage credits** — the base Max allowance is never consumed by OLYQA, only the extra/overage credits on top. Claude Pro subscribers cannot use this path; the supported alternative is an `ANTHROPIC_API_KEY`, billed pay-per-token against that key's organization at standard API pricing. See [Anthropic (Native)](#anthropic-native) below.
+**Anthropic.** Anthropic only allows a Claude plan sign-in (Pro, Max, Team or Enterprise) in its own apps, so OLYQA can't use one. Use an `ANTHROPIC_API_KEY`, billed pay-per-token against that key's organization at standard API pricing. See [Anthropic (Native)](#anthropic-native) below.
 
-**OpenAI Codex.** OLYQA authenticates via ChatGPT device-code OAuth, stores credentials in `~/.olyqa/auth.json`, and can import existing Codex CLI credentials from `~/.codex/auth.json`. Which ChatGPT plan tiers are eligible, and how OLYQA usage counts against your plan's Codex limits, are **not currently documented** — the Codex note under [Nous Portal](#nous-portal) covers authentication and token-refresh behavior only.
+**OpenAI (ChatGPT plan).** OLYQA signs in with its own registration through Sign in with ChatGPT and stores the sign-in in `~/.olyqa/auth.json`. Your plan's usage is shown in [ChatGPT settings](https://chatgpt.com/settings/usage), not in OLYQA. See the ChatGPT note under [Nous Portal](#nous-portal).
 
 **xAI (SuperGrok / X Premium+).** Browser OAuth works with either an active SuperGrok subscription or an X Premium+ subscription on the linked X account, and the same bearer token is reused by direct-to-xAI tools (TTS, image gen, video gen, transcription, X Search). If inference returns `HTTP 403` after a successful login, that's a tier/entitlement restriction on xAI's side, not a stale token — the workaround is switching to an `XAI_API_KEY`. See [xAI (Grok)](#xai-grok--responses-api--prompt-caching) below and the [xAI Grok OAuth guide](../guides/xai-grok-oauth.md).
 
@@ -159,42 +160,20 @@ If you'd rather not track per-provider plan semantics at all, [Nous Portal](#nou
 
 ### Anthropic (Native)
 
-Use Claude models directly through the Anthropic API — no OpenRouter proxy needed. Supports three auth methods:
+Use Claude models directly through the Anthropic API — no OpenRouter proxy needed. You need an API key from the [Anthropic Console](https://platform.claude.com/settings/keys).
 
-When no explicit environment credential is selected, Hermes-owned OAuth grants
-in the credential pool take precedence over a borrowed Claude Code login. The
-borrowed login remains the fallback when no owned OAuth grant is available —
-unless `auth.adopt_external_logins: false` is set, in which case OLYQA never
-reads or refreshes Claude Code's credentials (see
-[Borrowed CLI logins](../user-guide/security.md#borrowed-cli-logins)).
-Auxiliary authentication recovery refreshes the credential used by the failed
-request, not an unrelated ambient login; rotating a borrowed login can otherwise
-invalidate its owner's refresh token.
-
-:::caution Requires Claude Max "extra usage" credits
-When you authenticate via `olyqa model` → Anthropic OAuth (or via `olyqa auth add anthropic --type oauth`), OLYQA routes as Claude Code against your Anthropic account. **It only works if you're on a Claude Max plan and have purchased extra usage credits.** The base Max plan allowance (the usage included in Claude Code by default) is not consumed by OLYQA — only the extra/overage credits you've added on top are. Claude Pro subscribers cannot use this path.
-
-If you don't have Max + extra credits, use an `ANTHROPIC_API_KEY` instead — requests are billed pay-per-token against that key's organization (standard API pricing, independent of any Claude subscription).
+:::note A Claude plan can't be used here
+Anthropic only allows a Claude plan sign-in (Pro, Max, Team or Enterprise) in its own apps, so OLYQA can't use one. A plan sign-in saved by an older version is removed the next time OLYQA looks up Anthropic, and Claude Code's own sign-in is left alone.
 :::
 
 ```bash
-# With an API key (pay-per-token)
-export ANTHROPIC_API_KEY=***
-olyqa chat --provider anthropic --model claude-sonnet-4-6
-
-# Preferred: authenticate through `olyqa model`
-# OLYQA will use Claude Code's credential store directly when available
+# Save a key with the setup wizard
 olyqa model
 
-# Manual override with a setup-token (fallback / legacy)
-export ANTHROPIC_TOKEN=***  # setup-token or manual OAuth token
-olyqa chat --provider anthropic
-
-# Auto-detect Claude Code credentials (if you already use Claude Code)
-olyqa chat --provider anthropic  # reads Claude Code credential files automatically
+# Or pass it in the environment
+export ANTHROPIC_API_KEY=***
+olyqa chat --provider anthropic --model claude-sonnet-4-6
 ```
-
-When you choose Anthropic OAuth through `olyqa model`, OLYQA prefers Claude Code's own credential store over copying the token into `~/.olyqa/.env`. That keeps refreshable Claude credentials refreshable.
 
 Or set it permanently:
 ```yaml
@@ -1395,7 +1374,7 @@ Not to be confused with `secrets.command`, which runs a helper **once at startup
 Older configs used a top-level `custom_providers:` list instead. It still works — OLYQA reads both — and `olyqa update` auto-migrates it to the `providers:` dict (config v12). Field names differ slightly in the dict format: legacy `model` is `default_model`, and legacy `api_mode` is `transport`.
 :::
 
-**Context window on `codex_responses` proxies.** A custom entry with `transport: codex_responses` (a local Codex proxy, for example) resolves the context window of Codex OAuth models (`gpt-6-astra`, `gpt-5.6-sol`/`-terra`/`-luna`, `gpt-5.5`, …) from the Codex OAuth table — 272K for most slugs — not from the 1.05M direct-API catalog, so compression fires before the Codex backend's limit and its 272K billing tier. The decision follows the transport, not the hostname; the same holds for `openai-codex` behind `HERMES_CODEX_BASE_URL` or `model.base_url`. A per-model `models.<id>.context_length`, an entry-level `context_length`, or `model.context_length` still wins; the opt-in `-900k` picker variants keep their verified 900K.
+**Context window on `codex_responses` proxies.** A custom entry with `transport: codex_responses` (a local Codex proxy, for example) resolves the context window of ChatGPT plan models (`gpt-6-astra`, `gpt-5.6-sol`/`-terra`/`-luna`, `gpt-5.5`, …) from the ChatGPT plan table — 272K for most slugs — not from the 1.05M direct-API catalog, so compression fires before the plan's limit and its 272K billing tier. The decision follows the transport, not the hostname; the same holds for `openai-codex` behind `HERMES_CODEX_BASE_URL` or `model.base_url`. A per-model `models.<id>.context_length`, an entry-level `context_length`, or `model.context_length` still wins; the opt-in `-900k` picker variants keep their verified 900K.
 
 **Reasoning effort on custom endpoints.** The configured `reasoning_effort` (`/reasoning max`, `agent.reasoning_effort`) reaches a custom endpoint unchanged on both the `chat_completions` and the `codex_responses` transport — up to `max`; only the Hermes-internal `ultra` is clamped to `max`. Two exceptions follow the host rather than the entry: a custom entry pointed at `api.openai.com` keeps OpenAI's per-model ladder (`max` is a gpt-5.6-only level there), and an entry pointed at a provider whose profile publishes a per-model vocabulary (Ramp Router) is clamped to that catalog. An endpoint that rejects the level answers with an HTTP 400 instead of OLYQA silently downgrading it. When no effort is configured at all, `chat_completions` requests carry `reasoning_effort: medium` — the same default the Nous Portal and OpenRouter routes apply — rather than leaving the endpoint's own default in charge (kimi-k3's is `max`, about 3x the reasoning tokens of `medium`); models marked `supports_reasoning: false` in the catalog or `model_overrides`, and Ollama models without the `thinking` capability, keep the field off.
 

@@ -17,7 +17,7 @@ from agent.model_metadata import (
     strip_codex_context_variant_suffix,
 )
 from agent.reasoning_effort import CODEX_GPT56_EFFORTS, codex_supported_efforts
-from aro_cli.codex_models import _finalize_codex_models
+from aro_cli.codex_models import DEFAULT_CODEX_MODELS, _add_context_variants
 from aro_cli.model_switch import _model_sort_key
 
 GPT6_TIERS = ("gpt-6-sol", "gpt-6-luna")  # terra: never published by OpenAI, not on OpenRouter/Codex (2026-09-22)
@@ -29,7 +29,7 @@ def test_model_gpt_resolves_flagship_across_gpt6_tiers():
     assert models.index("gpt-6-luna") < models.index("gpt-5.6-sol")
 
 def test_gpt6_tiers_share_the_codex_900k_contract_with_56():
-    ids = _finalize_codex_models(["gpt-5.5"])  # forward-compat synthesizes the tiers from 5.5
+    ids = _add_context_variants(DEFAULT_CODEX_MODELS)
     for base in GPT6_TIERS:
         assert ids.index(f"{base}-900k") == ids.index(base) + 1, base
         assert f"{base}-pro-900k" not in ids
@@ -83,9 +83,9 @@ def test_gpt61_sol_900k_is_opt_in_exact_and_billed_as_the_base():
     from agent.model_metadata import _CODEX_OAUTH_STALE_ADVERTISED_CTX, is_codex_context_variant
     from agent.usage_pricing import _OFFICIAL_DOCS_PRICING
 
-    ids = _finalize_codex_models(["gpt-6.1-sol"])  # what live discovery hands the picker
+    ids = _add_context_variants(["gpt-6.1-sol"])  # what live discovery hands the picker
     assert ids.index("gpt-6.1-sol-900k") == ids.index("gpt-6.1-sol") + 1
-    assert not {"gpt-6.1-sol", "gpt-6.1-sol-900k"} & set(_finalize_codex_models(["gpt-5.5"]))  # no entitlement, no entry
+    assert "gpt-6.1-sol" not in DEFAULT_CODEX_MODELS  # no entitlement, no entry
     assert not is_codex_900k_base("gpt-6.1-sol-pro")  # exact slug: -pro is not routable on Codex
     assert is_codex_context_variant("openai/gpt-6.1-sol-900k")
     assert strip_codex_context_variant_suffix("gpt-6.1-sol-900k") == "gpt-6.1-sol"

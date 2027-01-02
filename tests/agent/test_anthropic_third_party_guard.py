@@ -1,20 +1,4 @@
-"""Tests for ``_is_anthropic_oauth`` guard against third-party Anthropic-compatible providers.
-
-The invariant: ``self._is_anthropic_oauth`` must only ever be True when
-``self.provider == 'anthropic'`` (native Anthropic).  Third-party providers
-that speak the Anthropic protocol (MiniMax, Zhipu GLM, Alibaba DashScope,
-Kimi, LiteLLM proxies, etc.) must never trip OAuth code paths — doing so
-injects Claude-Code identity headers and system prompts that cause
-401/403 from those endpoints.
-
-This test class covers all FIVE sites that assign ``_is_anthropic_oauth``:
-
-1. ``AIAgent.__init__``                              (line ~1022)
-2. ``AIAgent.switch_model``                          (line ~1832)
-3. ``AIAgent._try_refresh_anthropic_client_credentials`` (line ~5335)
-4. ``AIAgent._swap_credential``                      (line ~5378)
-5. ``AIAgent._try_activate_fallback``                (line ~6536)
-"""
+"""Third-party Anthropic-compatible providers must never be given the user's Anthropic credential."""
 
 from __future__ import annotations
 
@@ -24,8 +8,7 @@ import pytest
 
 from run_agent import AIAgent
 
-# A plausible-looking OAuth token (``sk-ant-`` without the ``-api`` suffix).
-_OAUTH_LIKE_TOKEN = "sk-ant-oauth-example-1234567890abcdef"
+_ANTHROPIC_KEY = "sk-ant-api03-example-1234567890abcdef"
 
 @pytest.fixture
 def agent():
@@ -45,23 +28,17 @@ def agent():
         a.client = MagicMock()
         return a
 
-class TestOAuthFlagOnRefresh:
-    """Site 3 — _try_refresh_anthropic_client_credentials."""
-
+class TestCredentialRefresh:
     def test_third_party_provider_refresh_is_noop(self, agent):
-        """Refresh path returns False immediately when provider != anthropic — the
-        OAuth flag can never be mutated for third-party providers. Double-defended
-        by the per-assignment guard at line ~5393 so future refactors can't
-        reintroduce the bug."""
+        """Refresh is skipped when provider != anthropic."""
         agent.api_mode = "anthropic_messages"
         agent.provider = "minimax"          # ← third-party
         agent._anthropic_api_key = "***"
         agent._anthropic_client = MagicMock()
-        agent._is_anthropic_oauth = False
 
         with (
             patch("agent.anthropic_credentials.resolve_anthropic_token",
-                  return_value=_OAUTH_LIKE_TOKEN),
+                  return_value=_ANTHROPIC_KEY),
             patch("agent.anthropic_adapter.build_anthropic_client",
                   return_value=MagicMock()),
         ):
@@ -69,8 +46,6 @@ class TestOAuthFlagOnRefresh:
 
         # The function short-circuits on non-anthropic providers.
         assert result is False
-        # And the flag is untouched regardless.
-        assert agent._is_anthropic_oauth is False
 
     @pytest.mark.parametrize("base_url", [
         "https://llmbox.bytedance.net",
@@ -85,11 +60,10 @@ class TestOAuthFlagOnRefresh:
         agent._anthropic_api_key = "custom-api-key"
         agent._anthropic_base_url = base_url
         agent._anthropic_client = MagicMock()
-        agent._is_anthropic_oauth = False
 
         with (
             patch("agent.anthropic_credentials.resolve_anthropic_token",
-                  return_value=_OAUTH_LIKE_TOKEN),
+                  return_value=_ANTHROPIC_KEY),
             patch("agent.anthropic_adapter.build_anthropic_client",
                   return_value=MagicMock()),
         ):
@@ -97,22 +71,20 @@ class TestOAuthFlagOnRefresh:
 
         assert result is False
         assert agent._anthropic_api_key == "custom-api-key"
-        assert agent._is_anthropic_oauth is False
 
     @pytest.mark.parametrize("base_url", [
         "https://api.claude.com",
         "https://llm.corp.example/anthropic",
     ])
-    def test_accepted_native_proxy_keeps_rotating_anthropic_token(self, agent, base_url):
-        """Hosts the resolver accepts as native Anthropic already hold the Anthropic token, so
-        blocking the refresh would strand an expiring OAuth token (401 with no recovery)."""
-        old, new = "sk-ant-oat01-old-token-aaaaaaaa", "sk-ant-oat01-new-token-bbbbbbbb"
+    def test_accepted_native_proxy_picks_up_a_replaced_key(self, agent, base_url):
+        """Hosts the resolver accepts as native Anthropic already hold the Anthropic key, so a
+        key the user just replaced must be picked up (401 with no recovery otherwise)."""
+        old, new = "sk-ant-api03-old-token-aaaaaaaa", "sk-ant-api03-new-token-bbbbbbbb"
         agent.api_mode = "anthropic_messages"
         agent.provider = "anthropic"
         agent._anthropic_api_key = old
         agent._anthropic_base_url = base_url
         agent._anthropic_client = MagicMock()
-        agent._is_anthropic_oauth = True
 
         with (
             patch("agent.anthropic_credentials.resolve_anthropic_token", return_value=new),
@@ -123,31 +95,8 @@ class TestOAuthFlagOnRefresh:
         assert result is True
         assert agent._anthropic_api_key == new
 
-class TestOAuthFlagOnCredentialSwap:
-    """Site 4 — _swap_credential (credential pool rotation)."""
-
-    def test_pool_swap_on_third_party_never_flips_oauth(self, agent):
-        agent.api_mode = "anthropic_messages"
-        agent.provider = "glm"              # ← Zhipu GLM via /anthropic
-        agent._anthropic_api_key = "old-key"
-        agent._anthropic_base_url = "https://open.bigmodel.cn/api/anthropic"
-        agent._anthropic_client = MagicMock()
-        agent._is_anthropic_oauth = False
-
-        entry = MagicMock()
-        entry.runtime_api_key = _OAUTH_LIKE_TOKEN
-        entry.runtime_base_url = "https://open.bigmodel.cn/api/anthropic"
-
-        with patch("agent.anthropic_adapter.build_anthropic_client",
-                   return_value=MagicMock()):
-            agent._swap_credential(entry)
-
-        assert agent._is_anthropic_oauth is False
-
-class TestOAuthFlagOnConstruction:
-    """Site 1 — AIAgent.__init__ on a third-party anthropic_messages provider."""
-
-    def test_minimax_init_does_not_flip_oauth(self):
+class TestConstruction:
+    def test_minimax_init_ignores_the_anthropic_credential(self):
         with (
             patch("model_tools.get_tool_definitions", return_value=[]),
             patch("model_tools.check_toolset_requirements", return_value={}),
@@ -156,7 +105,7 @@ class TestOAuthFlagOnConstruction:
             # Simulate a stale ANTHROPIC_TOKEN in the env — the init code
             # MUST NOT fall back to it when provider != anthropic.
             patch("agent.anthropic_credentials.resolve_anthropic_token",
-                  return_value=_OAUTH_LIKE_TOKEN),
+                  return_value=_ANTHROPIC_KEY),
         ):
             agent = AIAgent(
                 api_key="minimax-key-1234",
@@ -170,6 +119,5 @@ class TestOAuthFlagOnConstruction:
             )
 
         # The effective key should be the explicit minimax-key, not the
-        # stale Anthropic OAuth token, and the OAuth flag must be False.
+        # stale Anthropic credential.
         assert agent._anthropic_api_key == "minimax-key-1234"
-        assert agent._is_anthropic_oauth is False

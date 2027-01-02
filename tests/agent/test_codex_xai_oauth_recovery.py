@@ -563,7 +563,7 @@ def test_unstamped_reasoning_is_replayed_for_backwards_compat():
     ]
 
     items = _chat_messages_to_responses_input(
-        msgs, current_issuer_kind="codex_backend"
+        msgs, current_issuer_kind="chatgpt_plan"
     )
     reasoning = [it for it in items if it.get("type") == "reasoning"]
     assert len(reasoning) == 1

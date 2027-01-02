@@ -7,6 +7,7 @@ export const esOverrides = {
   intro: introEs,
   connectors: {
     title: 'Conecta tus apps',
+    throughNous: 'Estas apps se conectan a través de Nous Research, otra empresa, con tu cuenta gratuita de Nous.',
     connect: 'Conectar',
     skip: 'Ahora no',
     cancel: 'Dejar de esperar',
@@ -174,7 +175,11 @@ export const esOverrides = {
       appSwitch: (name: string) => `OLYQA puede usar ${name}`,
       waysTitle: (name: string) => `Dónde se ejecuta ${name}`,
       wayNotConnected: (name: string) => `Aún no está conectado. Inicia sesión en ${name} desde tu navegador.`,
-      wayHosted: 'Administrado',
+      wayHosted: 'A través de Nous',
+      nousTitle: (name: string) => `¿Conectar ${name} a través de Nous?`,
+      nousBody: (name: string) =>
+        `Nous Research, otra empresa, gestiona esta conexión con tu cuenta gratuita de Nous. Guarda tu inicio de sesión de ${name} y transmite lo que OLYQA pide. Su página se abre en tu navegador.`,
+      nousConfirm: 'Continuar con Nous',
       bothOn: (name: string) => `Ambos están activados, así que OLYQA ve cada herramienta de ${name} dos veces.`,
       turnOffLocal: 'Desactivar el servidor local',
       providedByPlugin: (plugin: string) => `Proporcionado por el plugin ${plugin}`,
@@ -1513,7 +1518,7 @@ export const esOverrides = {
       },
       compression: {
         enabled: 'Resume contexto antiguo cuando las conversaciones crecen.',
-        codexGpt55Autoraise: 'Sube la compresión al 85 % para los modelos compatibles de ChatGPT Codex OAuth.'
+        codexGpt55Autoraise: 'Sube la compresión al 85 % para los modelos compatibles de ChatGPT.'
       },
       auxiliary: {
         compression: {
@@ -4150,6 +4155,7 @@ export const esOverrides = {
     addAndSignIn: 'Añadir e iniciar sesión',
     adding: 'Comprobando y añadiendo…',
     added: name => `${name} añadido`,
+    addedMark: 'Añadido',
     tryIt: 'Probar',
     tryItem: name => `Probar ${name}`,
     toggle: name => `Usar ${name}`,
@@ -4165,6 +4171,7 @@ export const esOverrides = {
     factSecurity: 'Seguridad',
     needsNothing: 'Nada más',
     needsSignIn: 'Que inicies sesión',
+    needsNous: 'Una cuenta gratuita de Nous',
     needsKey: 'Una clave de API',
     securityPending: 'Se comprueba al añadirlo',
     securityPassed: 'Comprobación de seguridad superada',
@@ -4355,8 +4362,21 @@ export const esOverrides = {
     noPlan: 'Ningún plan activo',
     implPlan: 'Plan de implementación'
   },
+  aroUsage: {
+    title: 'Uso',
+    thisChat: 'Este chat',
+    week: 'Últimos 7 días',
+    month: 'Últimos 30 días',
+    tokens: n => `${n} tokens`,
+    weekShort: n => `${n} en 7 días`,
+    estimate:
+      'Los tokens en caché no se cuentan. Los costos son estimados; la factura de tu proveedor es la exacta.',
+    unavailable: 'El uso anterior no se puede leer ahora.',
+    details: 'Detalles de uso',
+    sentReceived: 'Enviados / recibidos'
+  },
   aroBilling: {
-    costTitle: 'Análisis de tokens y costos de OLYQA (BYOK y local)',
+    costTitle: 'Uso y costo',
     estimatedSpend: 'Gasto estimado',
     totalTokens: 'Total de tokens',
     promptCacheHit: 'Aciertos de caché de prompts',
@@ -4915,8 +4935,7 @@ export const esOverrides = {
       '/blueprint': 'Configurar una automatización a partir de una plantilla',
       '/browser': 'Gestionar el navegador del agente [connect|disconnect|status|use]',
       '/palette': 'Abrir la paleta de comandos aproximada (también Ctrl+P)',
-      '/usage':
-        'Mostrar el uso de tokens y los límites de frecuencia; `reset` canjea un restablecimiento de límite de Codex acumulado',
+      '/usage': 'Mostrar el uso de tokens y los límites de frecuencia',
       '/subscription': 'Ver tu plan de Nous y cambiarlo en el navegador',
       '/topup': 'Mostrar tu saldo de Nous y gestionar la facturación en el portal',
       '/platform': 'Pausar, reanudar o listar una plataforma del gateway que falla',

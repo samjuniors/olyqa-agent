@@ -12,7 +12,7 @@ from agent.usage_pricing import (
     estimate_usage_cost,
     with_served_service_tier,
 )
-from aro_cli.models import model_supports_ultrafast, resolve_fast_mode_overrides
+from aro_cli.models import model_supports_fast_mode, model_supports_ultrafast, resolve_fast_mode_overrides
 
 ASTRA_SPELLINGS = ("gpt-6-astra", "openai/gpt-6-astra", "gpt-6-astra-900k")
 
@@ -33,8 +33,7 @@ def test_every_config_loader_parses_tiers_through_the_same_table(monkeypatch):
 
 
 @pytest.mark.parametrize("provider,base_url", [("openai", "https://api.openai.com/v1"),
-                                               ("openai-api", "https://api.openai.com/v1"),
-                                               ("openai-codex", "https://chatgpt.com/backend-api/codex")])
+                                               ("openai-api", "https://api.openai.com/v1")])
 def test_ultrafast_is_requested_only_for_ultrafast_models_on_first_party_routes(provider, base_url):
     for model in ASTRA_SPELLINGS:
         assert model_supports_ultrafast(model), model
@@ -48,6 +47,10 @@ def test_ultrafast_is_requested_only_for_ultrafast_models_on_first_party_routes(
                                        base_url="https://openrouter.ai/api/v1", tier="ultrafast") is None
     assert resolve_fast_mode_overrides("gpt-6-astra", provider="openai-api",
                                        base_url="https://proxy.example/v1", tier="ultrafast") is None
+    # A ChatGPT plan has no service tiers, so the switch isn't offered either.
+    assert not model_supports_fast_mode("gpt-6-astra", "openai-codex")
+    assert resolve_fast_mode_overrides("gpt-6-astra", provider="openai-codex",
+                                       base_url="https://api.openai.com/v1", tier="ultrafast") is None
 
 
 @pytest.mark.parametrize("provider", ["openai", "openai-api"])

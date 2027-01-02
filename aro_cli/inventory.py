@@ -341,7 +341,7 @@ def _apply_capabilities(rows: list[dict], *, metadata_config: dict | None = None
                 except Exception:
                     reasoning = True
 
-            entry: dict[str, Any] = {"fast": bool(model_supports_fast_mode(model)), "reasoning": reasoning}
+            entry: dict[str, Any] = {"fast": bool(model_supports_fast_mode(model, slug)), "reasoning": reasoning}
 
             if reasoning and read_reasoning_catalog is not None:
                 try:
@@ -489,33 +489,6 @@ def _append_unconfigured_rows(
     return extras
 
 
-def _anthropic_oauth_credentials_present() -> bool:
-    """True when the user explicitly authenticated Anthropic via OAuth (OLYQA device flow or Claude Code
-    login) — those leave no trace in active_provider / model.provider / API-key env vars."""
-    try:
-        from agent.anthropic_credentials import read_claude_code_credentials, read_hermes_oauth_credentials
-
-        readers = (read_hermes_oauth_credentials, read_claude_code_credentials)
-        if any((read() or {}).get("accessToken") for read in readers):
-            return True
-    except Exception:
-        return False
-    # Pool-only OAuth entries (auth.json credential_pool.anthropic) are equally deliberate — discovery
-    # accepts them via pool.has_credentials(), so the filter must too or those rows are built then
-    # silently dropped. Read-only (no load_pool) so a picker open never mutates auth.json.
-    try:
-        from agent.credential_pool import AUTH_TYPE_OAUTH
-        from aro_cli.auth import read_credential_pool
-
-        for entry in read_credential_pool("anthropic"):
-            if (isinstance(entry, dict) and entry.get("auth_type") == AUTH_TYPE_OAUTH
-                    and str(entry.get("access_token") or "").strip()):
-                return True
-    except Exception:
-        pass
-    return False
-
-
 def _filter_explicit_provider_rows(rows: list[dict], ctx: ConfigContext) -> list[dict]:
     """Keep only rows backed by explicit user configuration — ``list_authenticated_providers`` also
     discovers ambient credentials (e.g. GitHub CLI -> Copilot) Desktop chat pickers must not show."""
@@ -535,10 +508,9 @@ def _filter_explicit_provider_rows(rows: list[dict], ctx: ConfigContext) -> list
             # wrote an enabled preset into RAW config (the DEFAULT_CONFIG preset must not show MoA).
             return _raw_config_has_enabled_moa_preset()
         return (
-            # Anthropic OAuth (device flow / Claude Code) and external-process CLIs (copilot-acp) are
-            # deliberate sign-ins that leave no trace in config/env; keep the rows discovery accepted.
-            (slug == "anthropic" and _anthropic_oauth_credentials_present())
-            or _external_process_signed_in(slug)
+            # External-process CLIs (copilot-acp) are deliberate sign-ins that leave no trace in
+            # config/env; keep the rows discovery accepted.
+            _external_process_signed_in(slug)
             or is_provider_explicitly_configured(slug)
         )
 

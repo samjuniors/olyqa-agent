@@ -713,7 +713,7 @@ compression:
   # threshold_tokens: 200000
 
   # Existing Codex gpt-5.5 behavior: raise OLYQA's compaction trigger to 85%
-  # for the ChatGPT Codex OAuth route. Set false to opt back down to threshold.
+  # on a ChatGPT plan. Set false to opt back down to threshold.
   codex_gpt55_autoraise: true
 
   # Fraction of the threshold to preserve as recent tail (default: 0.20 = 20%)
@@ -752,8 +752,7 @@ compression:
 
   # Native OpenAI Responses server-side compaction (default: false). When true,
   # gpt-5.6-family models on the DIRECT OpenAI API (api.openai.com) or a ChatGPT
-  # Codex subscription, plus gpt-6-astra (and its -900k alias) on official Codex OAuth, compact
-  # server-side: OpenAI prunes older context into an
+  # plan compact server-side: OpenAI prunes older context into an
   # encrypted checkpoint that OLYQA replays on later turns. No other provider,
   # route, or model is affected. OLYQA's local compression stays armed as the
   # fallback and still handles every non-eligible session.
@@ -882,11 +881,11 @@ prompt_caching:
 #   "nous"       - Force Nous Portal (requires: olyqa auth add nous)
 #   "gemini"      - Force Google AI Studio direct (requires: GOOGLE_API_KEY or GEMINI_API_KEY)
 #   "ollama-cloud" - Ollama Cloud (requires: OLLAMA_API_KEY)
-#   "codex"       - Force Codex OAuth (requires: hermes model → Codex).
+#   "codex"       - Force the ChatGPT plan (requires: olyqa model → ChatGPT subscription).
 #                  Uses gpt-5.3-codex which supports vision.
 #   "main"       - Use your custom endpoint (OPENAI_BASE_URL + OPENAI_API_KEY).
 #                  Works with OpenAI API, local models, or any OpenAI-compatible
-#                  endpoint.  Also falls back to Codex OAuth and API-key providers.
+#                  endpoint.  Also falls back to the ChatGPT plan and API-key providers.
 #
 # Model: leave empty to use the provider's default.  When empty, OpenRouter
 # uses "google/gemini-3-flash-preview" and Nous uses "gemini-3-flash".
@@ -2131,23 +2130,6 @@ telemetry:
     enabled: false
     send: false
     # endpoint: https://telemetry.example.com/v1  # your own service; OLYQA runs none
-
-
-# =============================================================================
-# Login Policy (credentials themselves live in auth.json / .env)
-# =============================================================================
-auth:
-  # Borrow and refresh the Codex CLI (~/.codex/auth.json) and Claude Code logins when OLYQA has
-  # no usable login of its own. Their refresh tokens are single-use, so two programs on one login
-  # can log each other out; set false to make OLYQA use only its own logins.
-  adopt_external_logins: true
-  # How `olyqa auth add openai-codex` / `olyqa model` sign in to OpenAI Codex.
-  #   device_code (default) — open a URL and enter a code.
-  #   browser — authorization-code + PKCE on http://localhost:1455/auth/callback (the redirect
-  #             OpenAI registered for the Codex client) for organizations that disable the
-  #             device-code grant; falls back to device code when that port is busy.
-  # `olyqa auth add openai-codex --browser` opts in for a single login without changing this.
-  codex_login_flow: device_code
 
 
 # =============================================================================

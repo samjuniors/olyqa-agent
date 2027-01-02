@@ -1,4 +1,5 @@
 """OAuth control commands against a loopback token endpoint."""
+import base64
 import json
 import threading
 import time
@@ -20,9 +21,14 @@ def isolated_external_auth_stores(tmp_path, monkeypatch):
     monkeypatch.setenv("HERMES_SHARED_AUTH_DIR", str(tmp_path / "shared"))
 
 
+def _access_token(i):
+    claims = base64.urlsafe_b64encode(json.dumps({"client_id": "app_olyqa", "sub": f"user-{i}"}).encode())
+    return f"e30.{claims.decode().rstrip('=')}.sig"
+
+
 def _rows():
     return [dict(id=f"row{i}", label=f"account{i}", source="manual:device_code",
-                 auth_type="oauth", access_token=f"fixture-access-{i}",
+                 auth_type="oauth", access_token=_access_token(i),
                  refresh_token=f"fixture-refresh-{i}", priority=i,
                  last_status="exhausted", last_status_at=time.time(),
                  last_error_code=429, last_error_reset_at=time.time()+3600)
@@ -50,7 +56,7 @@ def test_refresh_uses_target_grant_and_preserves_sibling(monkeypatch, status):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Endpoint)
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
-    monkeypatch.setattr(auth_codex, "CODEX_OAUTH_TOKEN_URL", f"http://127.0.0.1:{server.server_port}/token")
+    monkeypatch.setattr(auth_codex, "OPENAI_OAUTH_TOKEN_URL", f"http://127.0.0.1:{server.server_port}/token")
     from agent.credential_pool import PooledCredential
     rows = [PooledCredential.from_dict("openai-codex", row).to_dict() for row in _rows()]
     write_credential_pool("openai-codex", rows)
@@ -64,7 +70,7 @@ def test_refresh_uses_target_grant_and_preserves_sibling(monkeypatch, status):
                 auth_commands.auth_refresh_command(args)
         after = {e["id"]: e for e in read_credential_pool("openai-codex")}
         assert requests == [{"grant_type": ["refresh_token"], "refresh_token": ["fixture-refresh-1"],
-                             "client_id": [auth_codex.CODEX_OAUTH_CLIENT_ID]}]
+                             "client_id": ["app_olyqa"], "resource": ["https://api.openai.com/v1"]}]
         assert after["row0"] == before[0], (after["row0"], before[0])
         target = after["row1"]
         if status == 200:

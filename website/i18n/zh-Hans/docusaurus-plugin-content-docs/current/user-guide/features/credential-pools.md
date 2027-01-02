@@ -18,7 +18,7 @@ Your request
   → Pick key from pool (round_robin / least_used / fill_first / random)
   → Send to provider
   → 429 rate limit?
-      → Plan/usage limit reached (e.g. ChatGPT/Codex "usage limit reached")?
+      → Plan/usage limit reached (e.g. ChatGPT "usage limit reached")?
           → Rotate to next pool key immediately (no retry — the cap won't clear on retry)
       → Generic / transient 429?
           → Retry same key once (transient blip)
@@ -42,10 +42,6 @@ olyqa auth add openrouter --api-key sk-or-v1-your-second-key
 
 # Add a second Anthropic key
 olyqa auth add anthropic --type api-key --api-key sk-ant-api03-your-second-key
-
-# Add an Anthropic OAuth credential (requires Claude Max plan + extra usage credits)
-olyqa auth add anthropic --type oauth
-# Opens browser for OAuth login
 ```
 
 查看你的池：
@@ -60,10 +56,9 @@ openrouter (2 credentials):
   #1  OPENROUTER_API_KEY   api_key env:OPENROUTER_API_KEY ←
   #2  backup-key           api_key manual
 
-anthropic (3 credentials):
-  #1  hermes_pkce          oauth   hermes_pkce ←
-  #2  claude_code          oauth   claude_code
-  #3  ANTHROPIC_API_KEY    api_key env:ANTHROPIC_API_KEY
+anthropic (2 credentials):
+  #1  second-key           api_key manual ←
+  #2  ANTHROPIC_API_KEY    api_key env:ANTHROPIC_API_KEY
 ```
 
 `←` 标记当前选中的凭证。
@@ -87,10 +82,10 @@ What would you like to do?
   5. Exit
 ```
 
-对于同时支持 API 密钥和 OAuth 的提供商（Anthropic、Nous、Codex），添加流程会询问类型：
+对于同时支持 API 密钥和 OAuth 的提供商（Nous、Codex、OpenRouter），添加流程会询问类型：
 
 ```
-anthropic supports both API keys and OAuth login.
+openrouter supports both API keys and OAuth login.
   1. API key (paste a key from the provider dashboard)
   2. OAuth login (authenticate via browser)
 Type [1/2]:
@@ -177,8 +172,6 @@ OLYQA 在启动时自动从多个来源发现凭证并初始化池：
 |--------|---------|-------------|
 | 环境变量 | `OPENROUTER_API_KEY`、`ANTHROPIC_API_KEY` | 是 |
 | OAuth 令牌（auth.json） | Codex device code、Nous device code | 是 |
-| Claude Code 凭证 | `~/.claude/.credentials.json` | 是（Anthropic） |
-| OLYQA PKCE OAuth | `~/.olyqa/auth.json` | 是（Anthropic） |
 | 自定义端点配置 | `config.yaml` 中的 `model.api_key` | 是（自定义端点） |
 | 手动条目 | 通过 `olyqa auth add` 添加 | 持久化至 auth.json |
 
