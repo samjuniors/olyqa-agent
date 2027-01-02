@@ -60,10 +60,6 @@ olyqa auth add openrouter --type oauth
 
 # Add a second Anthropic key
 olyqa auth add anthropic --type api-key --api-key sk-ant-api03-your-second-key
-
-# Add an Anthropic OAuth credential (requires Claude Max plan + extra usage credits)
-olyqa auth add anthropic --type oauth
-# Opens browser for OAuth login
 ```
 
 Check your pools:
@@ -78,10 +74,9 @@ openrouter (2 credentials):
   #1  OPENROUTER_API_KEY   api_key id=ab12cd34 priority=0 env:OPENROUTER_API_KEY ←
   #2  backup-key           api_key id=ef56gh78 priority=1 manual
 
-anthropic (3 credentials):
-  #1  hermes_pkce          oauth   id=ab12cd34 priority=0 hermes_pkce ←
-  #2  claude_code          oauth   id=cd34ef56 priority=1 claude_code
-  #3  ANTHROPIC_API_KEY    api_key id=ef56gh78 priority=2 env:ANTHROPIC_API_KEY
+anthropic (2 credentials):
+  #1  second-key           api_key id=cd34ef56 priority=0 manual ←
+  #2  ANTHROPIC_API_KEY    api_key id=ab12ef78 priority=1 env:ANTHROPIC_API_KEY
 ```
 
 The `←` marks the currently selected credential. `id=` is the entry id accepted by
@@ -107,10 +102,10 @@ What would you like to do?
   5. Exit
 ```
 
-For providers that support both API keys and OAuth (Anthropic, Nous, Codex), the add flow asks which type:
+For providers that support both API keys and OAuth (Nous, Codex, OpenRouter), the add flow asks which type:
 
 ```
-anthropic supports both API keys and OAuth login.
+openrouter supports both API keys and OAuth login.
   1. API key (paste a key from the provider dashboard)
   2. OAuth login (authenticate via browser)
 Type [1/2]:
@@ -178,8 +173,8 @@ credential_pool_strategies:
 
 ### Subscription and API key in one pool {#subscription-and-api-key-in-one-pool}
 
-A pool can hold a subscription sign-in (OAuth) and an API key for the same provider — for example a Claude
-subscription plus an `ANTHROPIC_API_KEY` from your environment. When the subscription hits its limit, the session
+A pool can hold a subscription sign-in (OAuth) and an API key for the same provider — for example a Nous
+Portal login plus a `NOUS_API_KEY` from your environment. When the subscription hits its limit, the session
 moves to the key, which is billed per token, and the reply carries a "Billing switch" notice naming both.
 To never fall onto the key (useful for scheduled jobs and gateway rooms nobody watches), set:
 
@@ -236,7 +231,7 @@ does not trigger this; an explicit `/model` switch cancels a pending switch-back
 
 **Anthropic 429s are per model.** Anthropic enforces its rate limits per model, so a generic 429 for
 one Claude model cools that credential down for *that model only* — the same key keeps serving every
-other Claude model, and `ANTHROPIC_API_KEY` / borrowed Claude Code tokens honour the same per-model
+other Claude model, and `ANTHROPIC_API_KEY` honours the same per-model
 cooldown. Billing (`402`, usage-limit) and auth (`401`) failures still bench the whole credential.
 
 **A dead OAuth login is reported, not benched.** When a refresh token is rejected for good
@@ -244,7 +239,7 @@ cooldown. Billing (`402`, usage-limit) and auth (`401`) failures still bench the
 holding the same login rotated it first — or, for Nous, the profile holds no Portal login or token
 pair to refresh with), the pool logs one WARNING naming the entry and the repair
 command (`olyqa auth add <provider>`), and the credential leaves rotation — marked `dead`, or dropped
-when it only mirrored a token file the pool has just cleared — until you sign in again. This applies to Anthropic, Codex, xAI
+when it only mirrored a token file the pool has just cleared — until you sign in again. This applies to Codex, xAI
 and Nous OAuth logins alike. A dead credential never re-enters rotation on a timer, so a lost login
 shows up once in the log instead of failing quietly every hour.
 
@@ -301,8 +296,6 @@ OLYQA automatically discovers credentials from multiple sources and seeds the po
 | Environment variables | `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` | Yes |
 | Numbered env siblings | `OPENROUTER_API_KEY_2`, `OPENROUTER_API_KEY_3`, … | Yes (see below) |
 | OAuth tokens (auth.json) | Codex device code, Nous device code | Yes |
-| Claude Code credentials | `~/.claude/.credentials.json` | Yes (Anthropic) |
-| OLYQA PKCE OAuth | `~/.olyqa/auth.json` | Yes (Anthropic) |
 | Custom endpoint config | `model.api_key` in config.yaml | Yes (custom endpoints) |
 | Manual entries | Added via `olyqa auth add` | Persisted in auth.json |
 

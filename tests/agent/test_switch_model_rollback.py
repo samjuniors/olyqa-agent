@@ -37,7 +37,6 @@ def _make_agent_openrouter():
     agent._anthropic_api_key = ""
     agent._anthropic_base_url = None
     agent._anthropic_client = None
-    agent._is_anthropic_oauth = False
     agent._cached_system_prompt = "cached"
     agent._primary_runtime = {}
     agent._fallback_activated = False
@@ -64,7 +63,6 @@ def _make_agent_anthropic():
     agent._anthropic_api_key = "sk-ant-original"
     agent._anthropic_base_url = "https://api.anthropic.com"
     agent._anthropic_client = MagicMock(name="OriginalAnthropicClient")
-    agent._is_anthropic_oauth = False
     agent._cached_system_prompt = "cached"
     agent._primary_runtime = {}
     agent._fallback_activated = False
@@ -126,7 +124,6 @@ def test_anthropic_client_rebuild_failure_rolls_back_to_original_state():
             "agent.anthropic_credentials.resolve_anthropic_token",
             return_value="sk-ant-resolved",
         ),
-        patch("agent.anthropic_credentials._is_oauth_token", return_value=False),
         patch("aro_cli.timeouts.get_provider_request_timeout", return_value=None),
     ):
         with pytest.raises(RuntimeError, match="simulated anthropic build failure"):

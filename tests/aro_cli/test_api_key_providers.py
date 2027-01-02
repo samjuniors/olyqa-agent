@@ -313,36 +313,6 @@ class TestRuntimeProviderResolution:
 class TestHasAnyProviderConfigured:
 
 
-    def test_claude_code_creds_ignored_on_fresh_install(self, monkeypatch, tmp_path):
-        """Claude Code credentials should NOT skip the wizard when Hermes is unconfigured."""
-        from aro_cli import config as config_module
-        hermes_home = tmp_path / ".hermes"
-        hermes_home.mkdir()
-        monkeypatch.setattr(config_module, "get_env_path", lambda: hermes_home / ".env")
-        monkeypatch.setattr(config_module, "get_hermes_home", lambda: hermes_home)
-        monkeypatch.setattr("aro_cli.copilot_auth.resolve_copilot_token", lambda: ("", ""))
-        # Clear all provider env vars so earlier checks don't short-circuit
-        _all_vars = {"OPENROUTER_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY",
-                      "ANTHROPIC_TOKEN", "OPENAI_BASE_URL"}
-        for pconfig in PROVIDER_REGISTRY.values():
-            if pconfig.auth_type == "api_key":
-                _all_vars.update(pconfig.api_key_env_vars)
-        for var in _all_vars:
-            monkeypatch.delenv(var, raising=False)
-        # Prevent gh-cli / copilot auth fallback from leaking in
-        monkeypatch.setattr("aro_cli.auth.get_auth_status", lambda _pid: {})
-        # Simulate valid Claude Code credentials
-        monkeypatch.setattr(
-            "agent.anthropic_credentials.read_claude_code_credentials",
-            lambda: {"accessToken": "sk-ant-test", "refreshToken": "ref-tok"},
-        )
-        monkeypatch.setattr(
-            "agent.anthropic_credentials.is_claude_code_token_valid",
-            lambda creds: True,
-        )
-        from aro_cli.main import _has_any_provider_configured
-        assert _has_any_provider_configured() is False
-
     def test_config_provider_counts(self, monkeypatch, tmp_path):
         """config.yaml with model.provider set should count as configured."""
         import aro_yaml as yaml

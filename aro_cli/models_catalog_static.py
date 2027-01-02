@@ -322,7 +322,7 @@ class ProviderEntry(NamedTuple):
 
 CANONICAL_PROVIDERS: list[ProviderEntry] = [ProviderEntry(*row) for row in (
     # OLYQA order: Claude, OpenAI and Grok first, then Gemini, DeepSeek, OpenRouter and local; the rest follow.
-    ("anthropic", "Anthropic", "Anthropic (Claude models via API key or Claude Code)"),
+    ("anthropic", "Anthropic", "Anthropic (Claude models via API key)"),
     ("openai-codex", "ChatGPT or Codex Subscription", "ChatGPT or Codex Subscription (Sign in with your ChatGPT account, uses Codex models)"),
     ("openai-api", "OpenAI API", "OpenAI API (api.openai.com, API key)"),
     ("xai-oauth", "xAI Grok OAuth (SuperGrok / Premium+)", "xAI Grok OAuth (SuperGrok / Premium+ subscription)"),

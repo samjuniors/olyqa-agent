@@ -780,9 +780,9 @@ def test_clear_provider_auth_removes_provider_pool_entries(tmp_path, monkeypatch
                     {
                         "id": "cred-1",
                         "label": "primary",
-                        "auth_type": "oauth",
+                        "auth_type": "api_key",
                         "priority": 0,
-                        "source": "manual:hermes_pkce",
+                        "source": "manual",
                         "access_token": "pool-token",
                     }
                 ],
@@ -869,10 +869,10 @@ def test_unsuppress_credential_source_preserves_other_markers(tmp_path, monkeypa
     )
 
     suppress_credential_source("openai-codex", "device_code")
-    suppress_credential_source("anthropic", "claude_code")
+    suppress_credential_source("anthropic", "env:ANTHROPIC_API_KEY")
 
     assert unsuppress_credential_source("openai-codex", "device_code") is True
-    assert is_source_suppressed("anthropic", "claude_code") is True
+    assert is_source_suppressed("anthropic", "env:ANTHROPIC_API_KEY") is True
 
 
 # =============================================================================
@@ -881,35 +881,6 @@ def test_unsuppress_credential_source_preserves_other_markers(tmp_path, monkeypa
 # gates on is_source_suppressed.  Below: one test per source proving remove
 # sticks across a fresh load_pool() call.
 # =============================================================================
-
-
-def test_seed_from_singletons_respects_hermes_pkce_suppression(tmp_path, monkeypatch):
-    """anthropic hermes_pkce must not re-seed from ~/.hermes/.anthropic_oauth.json when suppressed."""
-    hermes_home = tmp_path / "hermes"
-    hermes_home.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setenv("HERMES_HOME", str(hermes_home))
-
-    import aro_yaml as yaml
-    (hermes_home / "config.yaml").write_text(yaml.safe_dump({"model": {"provider": "anthropic", "model": "claude"}}))
-    (hermes_home / "auth.json").write_text(json.dumps({
-        "version": 1,
-        "providers": {},
-        "suppressed_sources": {"anthropic": ["hermes_pkce"]},
-    }))
-
-    # Stub the readers so only hermes_pkce is "available"; claude_code returns None
-    import agent.anthropic_credentials as aa
-    monkeypatch.setattr(aa, "read_hermes_oauth_credentials", lambda: {
-        "accessToken": "tok", "refreshToken": "r", "expiresAt": 9999999999000,
-    })
-    monkeypatch.setattr(aa, "read_claude_code_credentials", lambda: None)
-
-    from agent.credential_pool import _seed_from_singletons
-    entries = []
-    changed, active = _seed_from_singletons("anthropic", entries)
-    # hermes_pkce suppressed, claude_code returns None → nothing should be seeded
-    assert entries == []
-    assert "hermes_pkce" not in active
 
 
 def test_auth_remove_copilot_suppresses_all_variants(tmp_path, monkeypatch):

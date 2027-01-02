@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from typing import Any, Callable
 import uuid
 
+from agent.anthropic_credentials import CLAUDE_PLAN_NOT_SUPPORTED, is_claude_plan_token
 from agent.credential_pool import (
     AUTH_TYPE_API_KEY, AUTH_TYPE_OAUTH, CUSTOM_POOL_PREFIX, SOURCE_MANUAL,
     SOURCE_MANUAL_DEVICE_CODE, STATUS_EXHAUSTED, STRATEGY_FILL_FIRST, STRATEGY_ROUND_ROBIN,
@@ -27,12 +28,12 @@ from aro_cli.secret_prompt import masked_secret_prompt
 
 
 # Providers that support OAuth login in addition to API keys.
-_OAUTH_CAPABLE_PROVIDERS = {"anthropic", "nous", "openai-codex", "xai-oauth", "qwen-oauth", "minimax-oauth", "openrouter"}
+_OAUTH_CAPABLE_PROVIDERS = {"nous", "openai-codex", "xai-oauth", "qwen-oauth", "minimax-oauth", "openrouter"}
 # ...and default to it when ``--type`` is omitted. OpenRouter stays API-key-first: the documented
 # ``olyqa auth add openrouter --api-key sk-or-...`` must keep working with no ``--type``.
 _OAUTH_DEFAULT_PROVIDERS = _OAUTH_CAPABLE_PROVIDERS - {"openrouter"}
 # Providers whose sibling CLI login Hermes may borrow (``auth.adopt_external_logins``).
-EXTERNAL_LOGIN_PROVIDERS = {"anthropic", "openai-codex"}
+EXTERNAL_LOGIN_PROVIDERS = {"openai-codex"}
 
 
 def _get_custom_provider_entries() -> list[dict]:
@@ -199,14 +200,6 @@ def _format_exhausted_status(entry) -> str:
     return f"{head} ({wait} left)"
 
 
-def _anthropic_oauth_login(args) -> dict:
-    from agent import anthropic_credentials as anthropic_mod
-    creds = anthropic_mod.run_hermes_oauth_login_pure()
-    if not creds:
-        raise SystemExit("Anthropic OAuth login did not return credentials.")
-    return creds
-
-
 def _qwen_oauth_login(args) -> dict:
     from aro_cli.auth_qwen import _mark_qwen_oauth_active
 
@@ -243,14 +236,6 @@ def _codex_pool_source(creds: dict) -> str:
 
 
 _OAUTH_ADD_SPECS: dict[str, _OAuthAddSpec] = {
-    "anthropic": _OAuthAddSpec(
-        login=_anthropic_oauth_login,
-        token=lambda creds: creds["access_token"],
-        source=f"{SOURCE_MANUAL}:hermes_pkce",
-        fields=lambda creds, provider: {
-            "refresh_token": creds.get("refresh_token"),
-            "expires_at_ms": creds.get("expires_at_ms"),
-            "base_url": _provider_base_url(provider)}),
     "openai-codex": _OAuthAddSpec(
         login=_codex_login,
         token=lambda creds: creds["tokens"]["access_token"],
@@ -347,7 +332,7 @@ def _add_nous_oauth_credential(args, provider: str) -> PooledCredential:
 
 def _unsuppress_provider_sources(provider: str) -> None:
     """Clear ALL suppressions for this provider — re-adding a credential is a strong signal the
-    user wants auth re-enabled. Covers env:* (shell-exported vars), gh_cli (copilot), claude_code,
+    user wants auth re-enabled. Covers env:* (shell-exported vars), gh_cli (copilot),
     qwen-cli, device_code (codex), etc. — one consistent re-engagement pattern."""
     try:
         suppressed = auth_mod._load_auth_store().get("suppressed_sources", {})
@@ -362,6 +347,8 @@ def _add_api_key_credential(args, provider: str, pool) -> PooledCredential:
              or masked_secret_prompt("Paste your API key: ").strip())
     if not token:
         raise SystemExit("No API key provided.")
+    if provider == "anthropic" and is_claude_plan_token(token):
+        raise SystemExit(CLAUDE_PLAN_NOT_SUPPORTED)
     default_label = f"api-key-{len(pool.entries()) + 1}"
     label = (getattr(args, "label", None) or "").strip()
     if not label and sys.stdin.isatty():
@@ -418,6 +405,8 @@ def _add_credential(args, provider: str, pool, requested_type: str) -> PooledCre
         return _add_nous_oauth_credential(args, provider)
 
     spec = _OAUTH_ADD_SPECS.get(provider)
+    if provider == "anthropic":
+        raise SystemExit(CLAUDE_PLAN_NOT_SUPPORTED)
     if spec is None:
         raise SystemExit(f"`olyqa auth add {provider}` is not implemented for auth type {requested_type} yet.")
 
@@ -545,7 +534,7 @@ def auth_list_command(args) -> None:
 
 
 def _print_external_login_notice() -> None:
-    """One line telling the user why no Codex CLI / Claude Code login shows up when adoption is off."""
+    """One line telling the user why no Codex CLI login shows up when adoption is off."""
     from agent.credential_sources import EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE, adopt_external_logins_enabled
     if not adopt_external_logins_enabled():
         print(EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE)

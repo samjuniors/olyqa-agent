@@ -530,44 +530,13 @@ def _is_nous_inference_route(provider: str, base_url: str) -> bool:
 
 
 def _billing_or_entitlement_message(
-    *, capability: str, provider: str, base_url: str, model: str, unverified: bool = False
+    *, capability: str, provider: str, base_url: str, model: str
 ) -> str:
     if _is_nous_inference_route(provider, base_url):
         return _nous_entitlement_message(capability)
 
     provider_label = (provider or "").strip() or "the selected provider"
     model_label = (model or "").strip() or "the selected model"
-
-    # Anthropic Pro/Max OAuth surfaces "extra usage" exhaustion as a hard 400 — "add credits"
-    # does not apply. ``unverified`` (#82154): the same 400 is returned for a server-side
-    # content-filter rejection, so hedge and name the other cause.
-    if (provider or "").strip().lower() == "anthropic":
-        switch = (
-            "You can also switch to an Anthropic API key or another provider with "
-            "/model <model> --provider <provider>."
-        )
-        if unverified:
-            return "\n".join([
-                f"{provider_label} reported that your Claude subscription usage may be exhausted for "
-                f"{model_label} (included quota + extra-usage credits) — but this specific error is "
-                "not proof of a billing problem.",
-                "If https://claude.ai/settings/usage still shows quota remaining, this is probably NOT "
-                "a billing problem: on a Claude subscription (OAuth) token Anthropic returns this same "
-                "message when its content filter rejects part of the request — typically a phrase in "
-                "the system prompt.",
-                "If usage really is exhausted: wait for the billing cycle to reset, or add extra usage "
-                "at https://claude.ai/settings/usage",
-                switch,
-                # The exhaustion latch replays the stored error without a request.
-                "Retry with a fresh credential state: `olyqa auth reset anthropic`. Until that "
-                "cooldown clears, this error can be replayed from cache without contacting the API.",
-            ])
-        return "\n".join([
-            f"{provider_label} reported that your Claude subscription usage is exhausted for "
-            f"{model_label} (included quota + extra-usage credits).",
-            "Options: wait for the billing cycle to reset, or add extra usage at https://claude.ai/settings/usage",
-            switch,
-        ])
 
     # Provider-agnostic billing URL so every text surface shows the same actionable link.
     try:
@@ -620,7 +589,6 @@ def _billing_failure_result(
     if guidance is None:
         guidance = _billing_or_entitlement_message(
             capability="model access", provider=provider, base_url=str(base_url), model=model,
-            unverified=unverified,
         )
     final = _billing_terminal_label(summary, unverified) + (f"\n\n{guidance}" if guidance else "")
     return {
@@ -635,11 +603,10 @@ def _billing_failure_result(
 
 
 def _print_billing_or_entitlement_guidance(
-    agent, *, capability: str, provider: str, base_url: str, model: str, unverified: bool = False
+    agent, *, capability: str, provider: str, base_url: str, model: str
 ) -> bool:
     return _print_guidance(agent, _billing_or_entitlement_message(
         capability=capability, provider=provider, base_url=base_url, model=model,
-        unverified=unverified,
     ))
 
 

@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING, Any, Callable, Optional
 
 import httpx
 
-from agent.anthropic_credentials import _is_oauth_token, resolve_anthropic_token
 from aro_cli.auth import AuthError, _read_codex_tokens, resolve_codex_runtime_credentials
 from aro_cli.auth_codex import _codex_pool_route_base_url
 from aro_cli.runtime_provider import resolve_runtime_provider
@@ -586,30 +585,6 @@ def redeem_codex_reset_credit(
     return _codex_reset_outcome(body, available)
 
 
-def _fetch_anthropic_account_usage(
-    base_url: Optional[str] = None, api_key: Optional[str] = None
-) -> Optional[AccountUsageSnapshot]:
-    token = (resolve_anthropic_token() or "").strip()
-    if not token:
-        return None
-    if not _is_oauth_token(token):
-        return _snapshot("anthropic", "oauth_usage_api", [], [],
-                         unavailable_reason="Anthropic account limits are only available for OAuth-backed Claude accounts.")
-    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json", "Content-Type": "application/json",
-               "anthropic-beta": "oauth-2025-04-20", "User-Agent": "claude-code/2.1.0"}
-    payload = _get_json("https://api.anthropic.com/api/oauth/usage", headers, timeout=15.0)
-    windows = _usage_windows(
-        payload, (("five_hour", "Current session"), ("seven_day", "Current week"), ("seven_day_opus", "Opus week"),
-                  ("seven_day_sonnet", "Sonnet week")), "utilization", "resets_at", fraction=True,
-    )
-    details: list[str] = []
-    extra = payload.get("extra_usage") or {}
-    used_credits, monthly_limit = extra.get("used_credits"), extra.get("monthly_limit")
-    if extra.get("is_enabled") and _is_num(used_credits) and _is_num(monthly_limit):
-        details.append(f"Extra usage: {used_credits:.2f} / {monthly_limit:.2f} {extra.get('currency') or 'USD'}")
-    return _snapshot("anthropic", "oauth_usage_api", windows, details)
-
-
 def _fetch_openrouter_account_usage(base_url: Optional[str], api_key: Optional[str]) -> Optional[AccountUsageSnapshot]:
     runtime = resolve_runtime_provider(requested="openrouter", explicit_base_url=base_url, explicit_api_key=api_key)
     token = str(runtime.get("api_key", "") or "").strip()
@@ -648,7 +623,7 @@ def _fetch_openrouter_account_usage(base_url: Optional[str], api_key: Optional[s
 
 
 _USAGE_FETCHERS: dict[str, Callable[[Optional[str], Optional[str]], Optional[AccountUsageSnapshot]]] = {
-    "openai-codex": _fetch_codex_account_usage, "anthropic": _fetch_anthropic_account_usage,
+    "openai-codex": _fetch_codex_account_usage,
     "openrouter": _fetch_openrouter_account_usage,
 }
 

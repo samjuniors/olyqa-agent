@@ -98,15 +98,9 @@ _TERMINAL_AUTH_REASONS = frozenset({
     "refresh_token_reused",  # single-use refresh token consumed by another process
 })
 
-# Locally generated terminal reason (no HTTP status): a refresh POST rotated a
-# single-use pair but the replacement never reached its authoritative store, so
-# the pre-rotation token still on disk is already spent. Kept out of
-# _TERMINAL_AUTH_REASONS (upstream 401 reasons) and handled explicitly.
-CREDENTIAL_PERSIST_FAILED_REASON = "credential_persist_failed"
-
 # DEAD ``manual:*`` entries are pruned after this quiet window — they have no
 # singleton to re-seed from and the user can re-add via ``olyqa auth add``.
-# Singleton-seeded entries (device_code, claude_code) are NOT pruned because
+# Singleton-seeded entries (device_code) are NOT pruned because
 # ``_seed_from_singletons`` would re-create them from the same stale tokens.
 DEAD_MANUAL_PRUNE_TTL_SECONDS = 24 * 60 * 60
 
@@ -199,13 +193,6 @@ _CLEAR_STATUS: Dict[str, Any] = {
 _MARK_OK: Dict[str, Any] = {**_CLEAR_STATUS, "last_status": STATUS_OK}
 
 
-def _normalize_pool_auth_type(provider: str, token: Any, auth_type: Any) -> str:
-    """Infer pool auth metadata for token formats with one unambiguous meaning."""
-    if provider == "anthropic" and isinstance(token, str) and token.startswith("sk-ant-oat"):
-        return AUTH_TYPE_OAUTH
-    return str(auth_type or AUTH_TYPE_API_KEY)
-
-
 @dataclass
 class PooledCredential:
     provider: str
@@ -242,7 +229,7 @@ class PooledCredential:
     def __post_init__(self):
         if self.extra is None:
             self.extra = {}
-        self.auth_type = _normalize_pool_auth_type(self.provider, self.access_token, self.auth_type)
+        self.auth_type = str(self.auth_type or AUTH_TYPE_API_KEY)
 
     def __getattr__(self, name: str):
         if name in _EXTRA_KEYS:
@@ -818,17 +805,6 @@ def _write_through_provider_state_to_global_root(
         logger.debug("%s pool refresh: write-through to global root failed: %s", provider_id, exc)
 
 
-def _singleton_target_for_entry(pool: "CredentialPool", entry: "PooledCredential") -> Optional[Path]:
-    """Root ``.anthropic_oauth.json`` when *entry* is a borrowed hermes_pkce row, else None."""
-    if entry.source != "hermes_pkce" or entry.id not in getattr(pool, "_borrowed_root_ids", ()):
-        return None
-    try:
-        from agent.anthropic_credentials import _root_hermes_oauth_file
-        return _root_hermes_oauth_file()
-    except Exception:
-        return None
-
-
 def _store_owns_pool_provider(auth_store: Dict[str, Any], provider: str) -> bool:
     """True when an already-loaded *auth_store* has its own rows for *provider*."""
     pool = auth_store.get("credential_pool")
@@ -873,9 +849,8 @@ def _update_root_pool_rows(
     """UPDATE-ONLY merge of *payloads* into the root store's rows for *provider*.
 
     A borrower may refresh the root's rows (rotation, cooldown state) but
-    never add or delete them — the root owns their lifecycle. In particular a
-    profile's singleton-prune (it has no ``.anthropic_oauth.json`` of its own)
-    must not delete the root grant, so ``removed_ids`` is ignored by callers.
+    never add or delete them — the root owns their lifecycle, so
+    ``removed_ids`` is ignored by callers.
     """
     with _auth_store_lock(target_path=global_path):
         store = _load_auth_store(global_path)
@@ -966,13 +941,13 @@ _TOKENS_SINGLETON_PROVIDERS: Dict[str, Tuple[str, str, str, str]] = {
 # providers are refreshable when their profile ships ``refresh_credential`` (see
 # ``aro_cli.auth_plugin_providers.is_refreshable_oauth_provider``); any other provider is returned
 # unchanged by that path, so callers must not report a refresh for them.
-REFRESHABLE_OAUTH_PROVIDERS = frozenset({"anthropic", "nous", *_TOKENS_SINGLETON_PROVIDERS})
+REFRESHABLE_OAUTH_PROVIDERS = frozenset({"nous", *_TOKENS_SINGLETON_PROVIDERS})
 
 # Providers whose refresh tokens are single-use: the sync -> POST -> write-back
 # sequence must be serialized across processes under the auth-store flock.
 # ``nous`` is deliberately absent even though it is in SINGLE_USE_REFRESH_POOL_PROVIDERS:
 # its refresh path serializes on its own auth-store lock (``_refresh_entry_impl`` nous branch).
-_SINGLE_USE_REFRESH_PROVIDERS = ("openai-codex", "xai-oauth", "anthropic")
+_SINGLE_USE_REFRESH_PROVIDERS = ("openai-codex", "xai-oauth")
 
 # Lock-free window between consecutive auth-store holds in a deferred refresh sweep
 # (_refresh_pending_entries): a waiter with a shorter timeout (Desktop assistant start,
@@ -988,7 +963,6 @@ _REFRESH_TIMEOUT_ENV_VARS = {
 # Singleton-seeded source whose exhausted/DEAD pool row may be revived by a
 # re-auth another process wrote to the provider's store.
 _RESYNC_SOURCE = {
-    "anthropic": "claude_code",
     "nous": "device_code",
     "openai-codex": "device_code",
     "xai-oauth": "device_code",
@@ -1210,14 +1184,10 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
 
         Only 401s whose reason is a known terminal OAuth state count;
         token_expired (refreshable) and reason-less 401s (possible glitch)
-        stay transient, as do 429/402. The one status-independent case is
-        ``CREDENTIAL_PERSIST_FAILED_REASON``: no upstream response is involved,
-        the rotated pair never became durable and only a re-auth recovers it.
+        stay transient, as do 429/402.
         """
         raw_reason = normalized_error.get("reason")
         reason = raw_reason.strip().lower() if isinstance(raw_reason, str) else ""
-        if reason == CREDENTIAL_PERSIST_FAILED_REASON:
-            return True
         return status_code == 401 and reason in _TERMINAL_AUTH_REASONS
 
     def _mark_exhausted(
@@ -1262,58 +1232,20 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
     # ``invalid_grant``. These helpers adopt the fresher pair from wherever the
     # provider's token authority lives, clearing stale exhaustion state.
 
-    def _sync_anthropic_entry_from_credentials_file(self, entry: PooledCredential) -> PooledCredential:
-        """Sync a claude_code entry from ~/.claude/.credentials.json if tokens differ."""
-        if self.provider != "anthropic" or entry.source != "claude_code":
-            return entry
-        try:
-            from agent.anthropic_credentials import read_claude_code_credentials
-            creds = read_claude_code_credentials()
-            if not creds:
-                return entry
-            file_refresh = creds.get("refreshToken", "")
-            file_access = creds.get("accessToken", "")
-            # Access tokens can be re-issued without a new refresh token, so
-            # checking only refresh_token leaves a stale access_token in the
-            # pool -> 401 on every request until the exhausted TTL expires.
-            if (file_access or file_refresh) and (
-                (file_access and file_access != (entry.access_token or ""))
-                or (file_refresh and file_refresh != (entry.refresh_token or ""))
-            ):
-                logger.debug("Pool entry %s: syncing tokens from credentials file (tokens changed)", entry.id)
-                return self._adopt(
-                    entry,
-                    access_token=file_access or entry.access_token,
-                    refresh_token=file_refresh or entry.refresh_token,
-                    expires_at_ms=creds.get("expiresAt", 0) or entry.expires_at_ms,
-                    **_CLEAR_STATUS,
-                )
-        except Exception as exc:
-            logger.debug("Failed to sync from credentials file: %s", exc)
-        return entry
-
     def _sync_entry_from_pool_store(self, entry: PooledCredential) -> PooledCredential:
-        """Adopt a token pair rotated by another pool instance (anthropic, xai-oauth).
+        """Adopt a token pair rotated by another pool instance (xai-oauth, plugin providers).
 
         Re-reads the exact persisted row from the credential-pool store while
         the shared cross-process auth-store lock is held. Direct integrations
         load a fresh ``CredentialPool`` per request, so in-memory locks cannot
         protect a single-use refresh token across requests or processes.
 
-        Anthropic borrowed sources (``claude_code``) are excluded: they are
-        reference-only rows whose secrets are stripped before reaching
-        auth.json, so re-reading yields empty tokens that would be adopted as
-        a "rotation" — blanking a usable credential. The singleton file, not
-        the pool store, is token authority for those sources; a row with no
-        token material at all is refused for the same reason.
+        A row with no token material at all is refused: it is not a rotation.
         """
-        if self.provider not in ("anthropic", "xai-oauth") and plugin_refresh_hook(self.provider) is None:
+        if self.provider != "xai-oauth" and plugin_refresh_hook(self.provider) is None:
             return entry
-        is_anthropic = self.provider == "anthropic"
         is_xai = self.provider == "xai-oauth"
-        display = {"anthropic": "Anthropic", "xai-oauth": "xAI"}.get(self.provider, self.provider)
-        if is_anthropic and is_borrowed_credential_source(entry.source, self.provider):
-            return entry
+        display = "xAI" if is_xai else self.provider
         try:
             persisted = next(
                 (p for p in read_credential_pool(self.provider) if isinstance(p, dict) and p.get("id") == entry.id),
@@ -1325,7 +1257,7 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
             # (blank) generation, recorded before the no-token-material bail-out below.
             self._persisted_token_pairs[entry.id] = auth_mod._credential_token_pair(persisted)
             stored = PooledCredential.from_dict(self.provider, persisted)
-            # No token material at all is never a "rotation" (anthropic borrowed rows, a plugin row a
+            # No token material at all is never a "rotation" (a plugin row a
             # peer blanked mid-write): adopting it would replace a usable credential with nothing.
             if not is_xai and not (stored.access_token or "").strip() and not (stored.refresh_token or "").strip():
                 return entry
@@ -1339,8 +1271,6 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
         except Exception as exc:
             logger.debug("Failed to sync %s OAuth entry from credential pool: %s", display, exc)
         return entry
-
-    _sync_anthropic_entry_from_pool_store = _sync_entry_from_pool_store
 
     def _sync_entry_from_auth_store(self, entry: PooledCredential) -> PooledCredential:
         """Sync a Codex / xAI device_code entry from auth.json ``providers.<id>.tokens``.
@@ -1540,8 +1470,7 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
         # Single-use refresh tokens: sync -> POST -> write-back must be atomic
         # across Hermes processes, or two processes adopt the same on-disk
         # token, both POST it, and the loser gets ``refresh_token_reused`` /
-        # ``invalid_grant`` (for Anthropic sources other than claude_code
-        # there was no recovery path at all). Serialize through the shared
+        # ``invalid_grant``. Serialize through the shared
         # cross-process auth-store flock; a waiter's in-lock re-sync picks up
         # the winner's rotated token and skips the POST.
         with _auth_store_lock(timeout_seconds=self._single_use_refresh_lock_timeout()):
@@ -1551,158 +1480,15 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
                     return synced
                 return self._refresh_entry_impl(synced, force=force)
             synced = self._sync_entry_from_pool_store(entry)
-            if self.provider == "anthropic" and synced.source == "claude_code":
-                # claude_code entries are NOT profile-owned: the refresh token
-                # lives in one shared ~/.claude/.credentials.json (or Keychain)
-                # every profile reads. The profile-scoped lock above only covers
-                # THIS profile's auth.json, so take the dedicated shared-file
-                # lock (inner, per the ordering invariant on ``_auth_store_lock``)
-                # and re-read that authoritative file before any
-                # adopt-and-return shortcut fires. The official ``claude`` CLI
-                # rotating out-of-band is handled by the sync-and-retry-once
-                # fallback in ``_recover_failed_refresh``.
-                with self._claude_code_credentials_lock():
-                    synced = self._sync_anthropic_entry_from_credentials_file(synced)
-                    if synced.refresh_token != entry.refresh_token:
-                        return synced
-                    return self._refresh_entry_impl(synced, force=force)
             if synced.access_token != entry.access_token or synced.refresh_token != entry.refresh_token:
                 return synced
             return self._refresh_entry_impl(synced, force=force)
 
-    def _claude_code_credentials_lock(self):
-        """Cross-process lock keyed to the shared claude_code credentials file.
-
-        Unlike the per-profile ``_auth_store_lock()`` this serializes every
-        profile and process that might refresh a ``claude_code`` entry.
-        """
-        from agent.anthropic_credentials import claude_code_credentials_path
-
-        return _auth_store_lock(
-            timeout_seconds=self._single_use_refresh_lock_timeout(),
-            target_path=claude_code_credentials_path(),
-        )
-
-    def _fail_closed_unpersisted_rotation(
-        self,
-        entry: PooledCredential,
-        exc: BaseException,
-        *,
-        store: str,
-    ) -> None:
-        """Quarantine an entry whose rotated pair never reached its store.
-
-        For ``claude_code`` / ``hermes_pkce`` the singleton file — not
-        auth.json — is authoritative: ``_seed_from_singletons()`` re-reads it
-        on every ``load_pool()``. When the refresh POST succeeded but the
-        singleton write failed, the replacement pair exists only in memory
-        while the consumed pair survives on disk and would be re-seeded over
-        any row we persisted; the next refresh would replay the spent token.
-        So never expose or persist the rotated pair; mark the entry terminally
-        so it surfaces as an explicit re-auth requirement.
-        """
-        logger.error(
-            "Anthropic %s refresh rotated the single-use token but could not commit it "
-            "to %s (%s) — failing closed and quarantining the credential; "
-            "re-authenticate to recover",
-            entry.source, store, exc,
-        )
-        try:
-            from agent.anthropic_credentials import (
-                mark_rotation_consumed_uncommitted,
-                spent_rotation_source_path,
-            )
-
-            # The singleton still holds the spent pair and load_pool() re-seeds
-            # it, so record the fingerprints — persisted to the shared source's
-            # sidecar registry (we hold its path-keyed lock here) so OTHER
-            # processes/profiles adopt the terminal verdict instead of leasing
-            # the stale pair or re-POSTing the spent refresh token.
-            mark_rotation_consumed_uncommitted(
-                entry.access_token,
-                entry.refresh_token,
-                source_path=spent_rotation_source_path(entry.source),
-            )
-        except Exception:  # pragma: no cover - never block the quarantine
-            logger.debug("Failed to record consumed rotation fingerprints", exc_info=True)
-        self._mark_exhausted(
-            entry,
-            None,
-            {
-                "reason": CREDENTIAL_PERSIST_FAILED_REASON,
-                "message": f"rotated credential was not durably written to {store}: {exc}",
-            },
-        )
-        return None
-
     def _single_use_refresh_lock_timeout(self) -> float:
         """Configured refresh POST timeout plus margin, so a slow token endpoint cannot starve the flock."""
-        env_var = _REFRESH_TIMEOUT_ENV_VARS.get(self.provider, "HERMES_ANTHROPIC_REFRESH_TIMEOUT_SECONDS")
-        refresh_timeout_seconds = auth_mod.env_float(env_var, 20)
+        env_var = _REFRESH_TIMEOUT_ENV_VARS.get(self.provider)
+        refresh_timeout_seconds = auth_mod.env_float(env_var, 20) if env_var else 20
         return max(float(auth_mod.AUTH_LOCK_TIMEOUT_SECONDS), float(refresh_timeout_seconds) + 5.0)
-
-    def _commit_anthropic_rotation(
-        self, entry: PooledCredential, refreshed: Dict[str, Any]
-    ) -> None:
-        """Write a rotated Anthropic pair to its authoritative singleton, or fail closed.
-
-        claude_code -> ~/.claude/.credentials.json (so the fallback resolver
-        and other profiles see it). hermes_pkce -> ~/.hermes/.anthropic_oauth.json
-        (``_seed_from_singletons`` re-seeds it every load; a borrowed row commits
-        to the ROOT's file, never a new profile-local copy, #100339). Not
-        ``endswith``: manual:hermes_pkce is pool-owned and a singleton for it
-        would be a second authority for the same refresh-token family.
-        """
-        if entry.source == "claude_code":
-            store = "~/.claude/.credentials.json"
-        elif entry.source == "hermes_pkce":
-            store = "~/.hermes/.anthropic_oauth.json"
-        else:
-            return
-        try:
-            from agent import anthropic_credentials as ac
-            args = (refreshed["access_token"], refreshed["refresh_token"], refreshed["expires_at_ms"])
-            if entry.source == "claude_code":
-                ac._write_claude_code_credentials(*args, spent_refresh_token=entry.refresh_token or "")
-            else:
-                ac._write_hermes_oauth_credentials(*args, target=_singleton_target_for_entry(self, entry))
-        except Exception as wexc:
-            # Authoritative commit failed: do not mark, persist or return the
-            # rotation as successful, and bypass the re-POST recovery path —
-            # there is nothing left to retry with.
-            raise _RefreshDone(self._fail_closed_unpersisted_rotation(entry, wexc, store=store))
-
-    def _refresh_anthropic(self, entry: PooledCredential) -> PooledCredential:
-        """POST the Anthropic refresh, commit to the singleton, return the rotated (unpersisted) entry."""
-        from agent.anthropic_credentials import (
-            is_rotation_consumed_uncommitted,
-            refresh_anthropic_oauth_pure,
-            spent_rotation_source_path,
-        )
-
-        # Never POST a refresh token another process already spent: the
-        # durable sidecar verdict is what a fresh interpreter sees here.
-        source_path = spent_rotation_source_path(entry.source)
-        if is_rotation_consumed_uncommitted(entry.refresh_token, source_path=source_path) or (
-            is_rotation_consumed_uncommitted(entry.access_token, source_path=source_path)
-        ):
-            raise _RefreshDone(self._fail_closed_unpersisted_rotation(
-                entry,
-                RuntimeError(
-                    "credential pair was rotated by another process but the "
-                    "rotation never committed (spent-rotation sidecar verdict)"
-                ),
-                store=str(source_path or "credential store"),
-            ))
-        refreshed = refresh_anthropic_oauth_pure(entry.refresh_token, use_json=entry.source.endswith("hermes_pkce"))
-        updated = replace(
-            entry,
-            access_token=refreshed["access_token"],
-            refresh_token=refreshed["refresh_token"],
-            expires_at_ms=refreshed["expires_at_ms"],
-        )
-        self._commit_anthropic_rotation(entry, refreshed)
-        return updated
 
     def _post_tokens_refresh(self, entry: PooledCredential) -> PooledCredential:
         """Codex / xAI: POST the refresh and return the rotated (unpersisted) entry."""
@@ -1720,9 +1506,7 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
         # BEFORE spending the refresh_token; ``entry`` is rebound to the synced
         # row so the failure path below recovers against the pair we POSTed.
         try:
-            if self.provider == "anthropic":
-                updated = self._refresh_anthropic(entry)
-            elif self.provider in _TOKENS_SINGLETON_PROVIDERS:
+            if self.provider in _TOKENS_SINGLETON_PROVIDERS:
                 entry = self._sync_entry_from_auth_store(entry)
                 updated = self._post_tokens_refresh(entry)
             elif (plugin_refresh := plugin_refresh_hook(self.provider)) is not None:
@@ -1770,55 +1554,7 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
         pre-POST sync and the HTTP call; re-read the provider's token
         authority once more and adopt fresher tokens before giving up.
         """
-        if self.provider == "anthropic":
-            if entry.source == "claude_code":
-                synced = self._sync_anthropic_entry_from_credentials_file(entry)
-                if synced.refresh_token != entry.refresh_token:
-                    logger.debug("Retrying refresh with synced token from credentials file")
-                    try:
-                        from agent.anthropic_credentials import refresh_anthropic_oauth_pure
-                        refreshed = refresh_anthropic_oauth_pure(
-                            synced.refresh_token, use_json=synced.source.endswith("hermes_pkce"),
-                        )
-                        # Commit to the authoritative singleton BEFORE marking or
-                        # persisting the pool row, or a failed write leaves an
-                        # "ok" row that the next load_pool() re-seeds over.
-                        self._commit_anthropic_rotation(synced, refreshed)
-                        return self._adopt(
-                            synced,
-                            access_token=refreshed["access_token"],
-                            refresh_token=refreshed["refresh_token"],
-                            expires_at_ms=refreshed["expires_at_ms"],
-                            last_status=STATUS_OK,
-                            last_status_at=None,
-                            last_error_code=None,
-                        )
-                    except _RefreshDone as done:
-                        return done.result
-                    except Exception as retry_exc:
-                        logger.debug("Retry refresh also failed: %s", retry_exc)
-                elif not self._entry_needs_refresh(synced):
-                    logger.debug("Credentials file has valid token, using without refresh")
-                    return synced
-            else:
-                # Backstop for pool-owned sources (hermes_pkce, manual:dashboard_pkce):
-                # the winner may have persisted between our pre-check and our POST.
-                synced = self._sync_entry_from_pool_store(entry)
-                if synced.refresh_token != entry.refresh_token:
-                    logger.debug("Anthropic OAuth refresh failed but pool store has newer tokens — adopting")
-                    return self._adopt(synced, **_MARK_OK)
-            from agent.anthropic_credentials import is_terminal_anthropic_refresh_error
-            if is_terminal_anthropic_refresh_error(exc):
-                # A dead grant is not "exhausted": benching it for a TTL replays the dead token every
-                # hour at DEBUG, so the lost login left no trace (#113023). Never touch the external
-                # CLI's credentials file here — only Hermes' own row goes DEAD.
-                logger.warning(
-                    "Anthropic OAuth refresh token for %s is terminally invalid (%s); the credential "
-                    "leaves rotation. Re-run 'olyqa auth add anthropic' to sign in again.",
-                    entry.label or entry.id[:8], exc)
-                self._mark_dead_refresh_grant(entry, exc)
-                return None
-        elif self.provider in _TOKENS_SINGLETON_PROVIDERS:
+        if self.provider in _TOKENS_SINGLETON_PROVIDERS:
             _, display, _, terminal_fn_name = _TOKENS_SINGLETON_PROVIDERS[self.provider]
             synced = self._sync_entry_from_auth_store(entry)
             if synced.refresh_token != entry.refresh_token:
@@ -1983,10 +1719,6 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
     def _entry_needs_refresh(self, entry: PooledCredential) -> bool:
         if entry.auth_type != AUTH_TYPE_OAUTH:
             return False
-        if self.provider == "anthropic":
-            if entry.expires_at_ms is None:
-                return False
-            return int(entry.expires_at_ms) <= int(time.time() * 1000) + 120_000
         if self.provider == "openai-codex":
             return _codex_access_token_is_expiring(entry.access_token, CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS)
         if self.provider == "xai-oauth":
@@ -2050,8 +1782,8 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
     def _resync_stale_entry(self, entry: PooledCredential) -> PooledCredential:
         """Re-read an exhausted/DEAD singleton-seeded entry from its token authority.
 
-        The user may have re-authed (``olyqa model`` / ``olyqa auth``, the
-        Claude Code CLI, another profile) leaving fresh tokens on disk while
+        The user may have re-authed (``olyqa model`` / ``olyqa auth``, another
+        profile) leaving fresh tokens on disk while
         the pool entry is frozen behind ``last_error_reset_at``. A ``olyqa auth
         reset`` run from another process while this pool is live is honoured the
         same way (#89415): the in-memory cooldown would otherwise outlive it.
@@ -2063,8 +1795,6 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
             return self._adopt(entry, persist=False, **_MARK_OK, status_cleared_at=cleared_at)
         if entry.source != _RESYNC_SOURCE.get(self.provider):
             return entry
-        if self.provider == "anthropic":
-            return self._sync_anthropic_entry_from_credentials_file(entry)
         if self.provider == "nous":
             return self._sync_nous_entry_from_auth_store(entry)
         return self._sync_entry_from_auth_store(entry)
@@ -2491,7 +2221,7 @@ def _upsert_entry(entries: List[PooledCredential], provider: str, source: str, p
     incoming_token = payload.get("access_token")
     token_changed = incoming_token is not None and incoming_token != existing.access_token
     if token_changed and not existing.access_token:
-        # Borrowed sources (claude_code, env-backed rows) are written to
+        # Borrowed sources (env-backed rows) are written to
         # auth.json without their secret, so a reloaded entry carries only a
         # ``secret_fingerprint``. Comparing against the empty string reported
         # a rotation on EVERY load and cleared the DEAD/exhausted state the
@@ -2522,13 +2252,7 @@ def _upsert_entry(entries: List[PooledCredential], provider: str, source: str, p
     return bool(duplicate_indices)
 
 
-_ANTHROPIC_SOURCE_RANK = {
-    "env:ANTHROPIC_TOKEN": 0,
-    "env:CLAUDE_CODE_OAUTH_TOKEN": 1,
-    "hermes_pkce": 2,
-    "claude_code": 3,
-    "env:ANTHROPIC_API_KEY": 4,
-}
+_ANTHROPIC_SOURCE_RANK = {"env:ANTHROPIC_TOKEN": 0, "env:ANTHROPIC_API_KEY": 1}
 
 
 def _normalize_pool_priorities(provider: str, entries: List[PooledCredential]) -> bool:
@@ -2586,60 +2310,6 @@ class _Seeder:
     @property
     def result(self) -> Tuple[bool, Set[str]]:
         return self.changed, self.active_sources
-
-
-def _seed_anthropic_singletons(seed: _Seeder) -> None:
-    # Only auto-discover external credentials (Claude Code, Hermes PKCE) when
-    # the user explicitly configured anthropic; otherwise auxiliary fallback
-    # chains would read ~/.claude/.credentials.json without consent (PR #4210).
-    try:
-        from aro_cli.auth import is_provider_explicitly_configured
-        if not is_provider_explicitly_configured("anthropic"):
-            return
-    except ImportError:
-        pass
-
-    # API-key vs OAuth is a user-visible choice at `olyqa setup`. The API-key
-    # signal is ANTHROPIC_API_KEY set AND no OAuth env vars (the save_* helpers
-    # zero the other side). Then we MUST NOT seed autodiscovered OAuth tokens:
-    # rotation on a 401/429 would silently flip the session onto OAuth, which
-    # forces the Claude Code identity injection, `mcp_` tool-name rewrite and
-    # claude-cli User-Agent the user explicitly opted out of. Prefer
-    # ~/.hermes/.env over os.environ, as `_seed_from_env` does.
-    _env_file = load_env()
-
-    def _env_val(key: str) -> str:
-        return (_env_file.get(key) or _get_secret(key, "") or "").strip()
-
-    anthropic_oauth_env = _env_val("ANTHROPIC_TOKEN") or _env_val("CLAUDE_CODE_OAUTH_TOKEN")
-    if _env_val("ANTHROPIC_API_KEY") and not anthropic_oauth_env:
-        # Prune stale autodiscovered OAuth entries from a previous OAuth
-        # session so a transient 401 cannot revive them.
-        seed.changed |= _retain_sources_not_in(seed.entries, {"hermes_pkce", "claude_code"})
-        return
-
-    from agent.anthropic_credentials import (
-        read_claude_code_credentials,
-        read_hermes_oauth_credentials,
-    )
-    from agent.credential_sources import adopt_external_logins_enabled
-
-    sources = [("hermes_pkce", read_hermes_oauth_credentials())]
-    if adopt_external_logins_enabled():
-        sources.append(("claude_code", read_claude_code_credentials()))
-    else:
-        # Singleton-seeded rows are otherwise never pruned; the opt-out must also drop the row an
-        # earlier (adopting) process persisted, or it keeps rotating a login Hermes no longer reads.
-        seed.changed |= _retain_sources_not_in(seed.entries, {"claude_code"})
-    for source_name, creds in sources:
-        if creds and creds.get("accessToken"):
-            seed.upsert(source_name, {
-                "auth_type": AUTH_TYPE_OAUTH,
-                "access_token": creds.get("accessToken", ""),
-                "refresh_token": creds.get("refreshToken"),
-                "expires_at_ms": creds.get("expiresAt"),
-                "label": label_from_token(creds.get("accessToken", ""), source_name),
-            })
 
 
 def _seed_nous_singleton(seed: _Seeder, auth_store: Dict[str, Any]) -> None:
@@ -2836,9 +2506,7 @@ def _seed_tokens_singleton(seed: _Seeder, auth_store: Dict[str, Any]) -> None:
 def _seed_from_singletons(provider: str, entries: List[PooledCredential]) -> Tuple[bool, Set[str]]:
     seed = _Seeder(provider, entries)
     auth_store = _load_auth_store()
-    if provider == "anthropic":
-        _seed_anthropic_singletons(seed)
-    elif provider == "nous":
+    if provider == "nous":
         _seed_nous_singleton(seed, auth_store)
     elif provider == "copilot":
         _seed_copilot_singleton(seed)
@@ -2981,7 +2649,7 @@ def _seed_from_env(provider: str, entries: List[PooledCredential]) -> Tuple[bool
 
     env_vars = list(pconfig.api_key_env_vars)
     if provider == "anthropic":
-        env_vars = ["ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY"]
+        env_vars = ["ANTHROPIC_TOKEN", "ANTHROPIC_API_KEY"]
     env_vars = _env_key_var_candidates(env_vars, entries)
 
     resolve_base_url = _ENV_BASE_URL_RESOLVERS.get(provider)
@@ -3009,8 +2677,8 @@ def _prune_stale_seeded_entries(
         # requested (an `olyqa auth` command that confirmed the source is gone).
         if entry.source.startswith("env:"):
             return prune_env_sources
-        # File-backed singletons and Hermes PKCE disappear when their backing file is gone.
-        return is_borrowed_credential_source(entry.source, entry.provider) or entry.source == "hermes_pkce"
+        # File-backed singletons disappear when their backing file is gone.
+        return is_borrowed_credential_source(entry.source, entry.provider)
 
     retained = [
         entry
@@ -3077,6 +2745,8 @@ def load_pool(provider: str) -> CredentialPool:
     provider = (provider or "").strip().lower()
     if provider in AMBIGUOUS_OPENAI_PROVIDERS or provider == "openrouter" or provider.startswith(CUSTOM_POOL_PREFIX):
         refuse_legacy_openai_route("Credential pools that can use the legacy OpenAI slot")
+    if provider == "anthropic":
+        auth_mod.forget_claude_plan_sign_in()
     if provider in SINGLE_USE_REFRESH_POOL_PROVIDERS:
         # One-time heal for installs that forked this grant across profiles
         # before the clone-strip / root write-through existed (#100339).
@@ -3090,21 +2760,6 @@ def load_pool(provider: str) -> CredentialPool:
         for payload in raw_entries
     )
     entries = [PooledCredential.from_dict(provider, payload) for payload in raw_entries]
-    raw_needs_auth_normalization = any(
-        isinstance(payload, dict)
-        and _normalize_pool_auth_type(
-            provider, payload.get("access_token"), payload.get("auth_type", AUTH_TYPE_API_KEY),
-        ) != payload.get("auth_type", AUTH_TYPE_API_KEY)
-        for payload in raw_entries
-    )
-    if raw_needs_auth_normalization:
-        # A profile may be reading this provider from the global-root fallback.
-        # Keep that fallback read-only: only the owning store may rewrite these
-        # rows; loading the default/root profile heals global rows.
-        active_pool = _load_auth_store().get("credential_pool")
-        active_entries = active_pool.get(provider) if isinstance(active_pool, dict) else None
-        changed |= bool(active_entries)
-
     if provider.startswith(CUSTOM_POOL_PREFIX):
         custom_changed, custom_sources = _seed_custom_pool(provider, entries)
         changed |= custom_changed

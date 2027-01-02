@@ -62,13 +62,13 @@ describe('onboarding Picker', () => {
     expect(labels.at(-1)).toBe('Set up later')
   })
 
-  it('leads with Claude and ChatGPT plan sign-in, Claude recommended', () => {
-    setProviders([makeOAuthProvider('openai-codex', 'OpenAI'), makeOAuthProvider('anthropic', 'Anthropic')])
+  it('leads with ChatGPT plan sign-in, recommended, and offers Claude by API key only', () => {
+    setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
     const labels = screen.getAllByRole('button').map(button => button.textContent ?? '')
-    expect(labels[0]).toContain('Continue with Claude')
+    expect(labels[0]).toContain('Continue with ChatGPT')
     expect(labels[0]).toContain('Recommended')
-    expect(labels[1]).toContain('Continue with ChatGPT')
+    expect(labels.some(text => text.includes('Continue with Claude'))).toBe(false)
   })
 
   it('offers running a model locally when local models are available', () => {

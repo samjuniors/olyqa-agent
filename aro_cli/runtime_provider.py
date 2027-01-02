@@ -292,8 +292,8 @@ def _maybe_apply_codex_app_server_runtime(*, provider: str, api_mode: str, model
 # ── base_url / credential helpers ──────────────────────────────────────────────────────────
 
 _ANTHROPIC_DEFAULT_BASE_URL = "https://api.anthropic.com"
-_NO_ANTHROPIC_CREDENTIALS_MSG = ("No Anthropic credentials found. Run 'olyqa auth add anthropic' to sign in, "
-                                 "or set ANTHROPIC_TOKEN / ANTHROPIC_API_KEY.")
+_NO_ANTHROPIC_CREDENTIALS_MSG = ("No Anthropic API key found. Run 'olyqa auth add anthropic' to add one, or set ANTHROPIC_API_KEY. "
+                                 "Claude plan sign-ins (Pro or Max) can't be used in OLYQA.")
 
 
 def _runtime(provider: str, api_mode: str, base_url: Any, api_key: Any, **extra: Any) -> Dict[str, Any]:
@@ -822,8 +822,7 @@ def _anthropic_env_runtime(requested_provider: str, model_cfg: Dict[str, Any], t
     """Native Anthropic (Messages API) from env/auth store; ``model.base_url`` honoured only when
     the configured provider is anthropic (else a Codex endpoint would leak into Anthropic requests)."""
     base_url = _anthropic_cfg_base_url(model_cfg) or _ANTHROPIC_DEFAULT_BASE_URL
-    # Microsoft Foundry endpoints reject Claude Code OAuth tokens, which resolve_anthropic_token()
-    # would return first — use the env key directly.
+    # Microsoft Foundry has its own key slots.
     if base_url_host_matches(base_url, "azure.com"):
         token = _azure_anthropic_env_key(model_cfg)
         if not token:

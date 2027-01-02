@@ -1102,7 +1102,7 @@ def _has_any_provider_configured(*, strict_profile_scope: bool = False) -> bool:
 
     ``strict_profile_scope``: the caller has bound a NAMED profile's home and
     secret scope and wants an answer for that profile only — launch-process
-    env and host-wide fallbacks (gh auth, Claude Code credentials) must not
+    env and host-wide fallbacks (gh auth) must not
     make it appear ready. Unscoped callers keep the legacy behavior.
     """
     from aro_cli.config import DEFAULT_CONFIG, get_env_path, get_hermes_home, load_config
@@ -1170,20 +1170,6 @@ def _has_any_provider_configured(*, strict_profile_scope: bool = False) -> bool:
                 get_auth_status(pid).get("logged_in")
                 for pid, pconfig in PROVIDER_REGISTRY.items()
                 if pconfig.auth_type == "api_key"
-            ):
-                return True
-        except Exception:
-            pass
-
-    # Claude Code OAuth credentials count only once Hermes is explicitly
-    # configured — having Claude Code installed isn't consent to use its tokens.
-    if _has_hermes_config and not strict_profile_scope:
-        try:
-            from agent.anthropic_credentials import read_claude_code_credentials, is_claude_code_token_valid
-
-            creds = read_claude_code_credentials()
-            if creds and (
-                is_claude_code_token_valid(creds) or creds.get("refreshToken")
             ):
                 return True
         except Exception:

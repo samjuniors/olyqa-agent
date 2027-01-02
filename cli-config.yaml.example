@@ -2137,8 +2137,8 @@ telemetry:
 # Login Policy (credentials themselves live in auth.json / .env)
 # =============================================================================
 auth:
-  # Borrow and refresh the Codex CLI (~/.codex/auth.json) and Claude Code logins when OLYQA has
-  # no usable login of its own. Their refresh tokens are single-use, so two programs on one login
+  # Borrow and refresh the Codex CLI login (~/.codex/auth.json) when OLYQA has
+  # no usable login of its own. Its refresh tokens are single-use, so two programs on one login
   # can log each other out; set false to make OLYQA use only its own logins.
   adopt_external_logins: true
   # How `olyqa auth add openai-codex` / `olyqa model` sign in to OpenAI Codex.

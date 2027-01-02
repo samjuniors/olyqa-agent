@@ -1099,7 +1099,6 @@ def _build_anthropic_client_from_runtime(agent, rt: Dict[str, Any]) -> None:
         rt["anthropic_api_key"], rt["anthropic_base_url"],
         timeout=get_provider_request_timeout(agent.provider, agent.model),
     )
-    agent._is_anthropic_oauth = rt["is_anthropic_oauth"]
     agent.client = None
 
 
@@ -2111,7 +2110,7 @@ def _apply_switched_provider_request_overrides(agent, new_provider):
 # Pool reload is part of the switch and must be reversible on rollback, hence the pool fields.
 _SWITCH_SNAPSHOT_FIELDS = (
     "model", "provider", "requested_provider", "base_url", "api_mode", "api_key", "client",
-    "_anthropic_client", "_anthropic_api_key", "_anthropic_base_url", "_is_anthropic_oauth",
+    "_anthropic_client", "_anthropic_api_key", "_anthropic_base_url",
     "_config_context_length", "_reasoning_echo_flag", "runtime_capabilities",
     "_credential_pool", "_credential_pool_entry_id",
     "_codex_reasoning_replay_enabled", "_codex_reasoning_replay_rejected",
@@ -2195,7 +2194,7 @@ def _build_switched_client(agent, new_provider, api_key, base_url, api_mode, new
         return
     if api_mode == "anthropic_messages":
         from agent.anthropic_adapter import build_anthropic_client
-        from agent.anthropic_credentials import resolve_anthropic_token, anthropic_route_is_oauth
+        from agent.anthropic_credentials import resolve_anthropic_token
         # Only fall back to ANTHROPIC_TOKEN for native Anthropic; other anthropic_messages providers
         # must never receive Anthropic credentials.
         is_native_anthropic = new_provider == "anthropic"
@@ -2219,7 +2218,6 @@ def _build_switched_client(agent, new_provider, api_key, base_url, api_mode, new
             effective_key, agent._anthropic_base_url,
             timeout=get_provider_request_timeout(agent.provider, agent.model),
         )
-        agent._is_anthropic_oauth = anthropic_route_is_oauth(agent._anthropic_base_url, effective_key, provider=new_provider)
         agent.client = None
         agent._client_kwargs = {}
         return
@@ -2403,7 +2401,6 @@ def _build_primary_runtime_snapshot(agent, api_mode) -> Dict[str, Any]:
         rt.update({
             "anthropic_api_key": agent._anthropic_api_key,
             "anthropic_base_url": agent._anthropic_base_url,
-            "is_anthropic_oauth": agent._is_anthropic_oauth,
         })
     return rt
 

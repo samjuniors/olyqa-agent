@@ -40,7 +40,6 @@ def _make_agent(provider="anthropic", base_url="https://api.anthropic.com", mode
     agent.api_mode = "anthropic_messages"
     agent._anthropic_api_key = "sk-ant-test"
     agent._anthropic_base_url = base_url
-    agent._oauth_1m_beta_disabled = False
     # Real credential-refresh reaches auth/network state we don't need here;
     # the cache logic under test is agnostic to it.
     agent._try_refresh_anthropic_client_credentials = MagicMock(return_value=False)
@@ -52,12 +51,12 @@ class _Harness:
 
     def __init__(self, agent):
         self.agent = agent
-        self.built = []  # reason
+        self.built = []
         self._patchers = []
 
     def __enter__(self):
         def _fake_build(*a, **k):
-            self.built.append(k.get("drop_context_1m_beta"))
+            self.built.append(a)
             return _StubClient()
 
         self._patchers = [

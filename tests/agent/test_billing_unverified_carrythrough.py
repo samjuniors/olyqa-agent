@@ -139,7 +139,7 @@ class TestPoolFailureReason:
         agent = SimpleNamespace(
             provider="anthropic",
             base_url="https://api.anthropic.com",
-            api_key="sk-ant-oat01-test",
+            api_key="sk-ant-api03-test",
             _credential_pool=_Pool(),
             _credential_pool_entry_id=None,
             _swap_credential=MagicMock(),

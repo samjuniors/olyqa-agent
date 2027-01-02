@@ -9,7 +9,7 @@ Full docs: https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/int
 | Provider | Auth | Key env var(s) |
 |----------|------|----------------|
 | openrouter | API key | `OPENROUTER_API_KEY` |
-| anthropic | API key | `ANTHROPIC_API_KEY` (also `CLAUDE_CODE_OAUTH_TOKEN`) |
+| anthropic | API key | `ANTHROPIC_API_KEY` (a Claude plan sign-in can't be used) |
 | nous | OAuth device code | `olyqa auth add nous` (or `NOUS_API_KEY`) |
 | openai-codex | OAuth | `olyqa auth add openai-codex` |
 | qwen-oauth | OAuth | `olyqa auth add qwen-oauth` |
