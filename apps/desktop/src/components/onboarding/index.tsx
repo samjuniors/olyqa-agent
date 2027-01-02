@@ -458,10 +458,14 @@ export function DesktopOnboardingOverlay({
   const recovery = onboarding.requested && !onboarding.manual
   const flowOwnsHeading = ready && !showPicker && !confirming
 
+  const connectFirst = onboarding.manual && onboarding.configured === false
+
   const title = confirming
     ? t.onboarding.readyTitle
     : onboarding.manual
-      ? t.onboarding.manualTitle
+      ? connectFirst
+        ? t.onboarding.connectFirstTitle
+        : t.onboarding.manualTitle
       : recovery
         ? t.onboarding.recoveryTitle
         : t.onboarding.welcomeTitle
@@ -469,7 +473,9 @@ export function DesktopOnboardingOverlay({
   const description = confirming
     ? t.onboarding.readyDesc
     : onboarding.manual
-      ? t.onboarding.manualDesc
+      ? connectFirst
+        ? t.onboarding.signInDesc
+        : t.onboarding.manualDesc
       : recovery
         ? t.onboarding.recoveryDesc
         : t.onboarding.welcomeDesc
@@ -492,6 +498,7 @@ export function DesktopOnboardingOverlay({
         description={showPicker && ready && !recovery && !onboarding.manual ? undefined : description}
         resizeWindow={ready && !onboarding.manual && !recovery}
         stage={confirming || projectStep ? 'workspace' : 'provider'}
+        steps={!onboarding.manual && !recovery}
         title={
           projectStep ||
           flowOwnsHeading ||
@@ -630,11 +637,14 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
 
 export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const { t } = useI18n()
-  const { localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
+  const { configured, localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
+  const firstRun = !manual && !requested
+  // Nobody has connected a model yet, whichever way they got here: lead with the short list of ways in.
+  const startsHere = firstRun || (manual && configured === false)
 
   // A remount mid-setup (mode still 'local') returns to the local setup.
   const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key' | 'local'>(
-    manual || requested ? 'accounts' : mode === 'local' ? 'local' : 'welcome'
+    !startsHere ? 'accounts' : mode === 'local' ? 'local' : 'welcome'
   )
 
   const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
@@ -698,15 +708,17 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   // machine is the first choice; cloud sign-in and API keys come after it.
   const localFirst = $localModelsEnabled.get()
 
-  if (screen === 'welcome' && !manual && !requested) {
+  if (screen === 'welcome' && startsHere) {
     const plans = ordered.filter(p => p.id in t.onboarding.planRows)
 
     return (
       <div className="aro-setup-accounts">
-        <div className="aro-setup-copy aro-setup-welcome">
-          <h1>{t.onboarding.welcomeTitle}</h1>
-          <p>{t.onboarding.signInDesc}</p>
-        </div>
+        {firstRun ? (
+          <div className="aro-setup-copy aro-setup-welcome">
+            <h1>{t.onboarding.welcomeTitle}</h1>
+            <p>{t.onboarding.signInDesc}</p>
+          </div>
+        ) : null}
         <div className="aro-setup-rows">
           {providers === null ? <Status>{t.onboarding.lookingUpProviders}</Status> : null}
           {plans.map((provider, index) => {
@@ -736,11 +748,13 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
             title={t.onboarding.moreProviders}
           />
         </div>
-        <div className="aro-setup-actions">
-          <button className="aro-setup-back" onClick={() => dismissFirstRunOnboarding()} type="button">
-            {t.onboarding.chooseLater}
-          </button>
-        </div>
+        {firstRun ? (
+          <div className="aro-setup-actions">
+            <button className="aro-setup-back" onClick={() => dismissFirstRunOnboarding()} type="button">
+              {t.onboarding.chooseLater}
+            </button>
+          </div>
+        ) : null}
       </div>
     )
   }
@@ -749,12 +763,12 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
     <div
       className="aro-setup-accounts"
       onKeyDown={event => {
-        if (event.key === 'Escape' && !manual) {
+        if (event.key === 'Escape' && startsHere) {
           back()
         }
       }}
     >
-      {!manual && !requested ? (
+      {firstRun ? (
         <div className="aro-setup-copy">
           <h1>{t.freeTier.signIn}</h1>
         </div>
@@ -762,7 +776,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
       {providers === null ? (
         <Status>{t.onboarding.lookingUpProviders}</Status>
       ) : (
-        <div className="mt-4 max-h-56 overflow-auto">
+        <div>
           {localFirst ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
           {ordered.map(provider => (
             <ProviderRow key={provider.id} onSelect={p => void startProviderOAuth(p, ctx)} provider={provider} />
@@ -773,7 +787,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
         <Button className="aro-setup-secondary" onClick={openKey}>
           {t.onboarding.haveApiKey}
         </Button>
-        {!manual ? (
+        {startsHere || !manual ? (
           <button className="aro-setup-back" onClick={back} type="button">
             {t.common.back}
           </button>

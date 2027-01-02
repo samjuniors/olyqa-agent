@@ -5495,6 +5495,7 @@ export const deOverrides = {
     recoveryTitle: 'Connect a provider to continue',
     recoveryDesc: 'Your workspace is ready. Connect or repair a provider to send your message.',
     manualTitle: 'Add a provider',
+    connectFirstTitle: 'Zum Start ein Modell verbinden',
     manualDesc: 'Connect another provider for this workspace.',
     apiKeyPitch: 'Use a provider API key or a custom endpoint.',
     explorePitch: 'Open the workspace and connect a provider in Settings when you’re ready.',

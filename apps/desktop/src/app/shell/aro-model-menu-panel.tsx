@@ -3,12 +3,7 @@ import { useStore } from '@nanostores/react'
 import { type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
 
 import { Toggle } from '@/aro/ui'
-import {
-  DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger
-} from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Slider } from '@/components/ui/slider'
 import { Tip } from '@/components/ui/tooltip'
@@ -373,6 +368,14 @@ function CheckGlyph() {
   )
 }
 
+function MoreGlyph() {
+  return (
+    <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+      <path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+    </svg>
+  )
+}
+
 function ModelRowButton({ current, digit, onPick, row }: { current: boolean; digit: number; onPick: (row: PickRow) => void; row: PickRow }) {
   const { t } = useI18n()
   const c = t.aroCompose
@@ -412,7 +415,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
   const closeParentMenu = useContext(ModelMenuCloseContext)
   const recents = useStore($recentModels)
   const favorites = useStore($favoriteModels)
-  const [view, setView] = useState<'all' | 'quick'>('quick')
+  const [view, setView] = useState<'all' | 'effort' | 'quick'>('quick')
   const { model, provider } = controller.current
   const providers = useMemo(() => modelOptions.data?.providers ?? [], [modelOptions.data])
 
@@ -467,7 +470,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
 
   // 1-5 pick a row, as numbered. Only while the short list shows: the full catalog has a search box.
   useEffect(() => {
-    if (view === 'all') {
+    if (view !== 'quick') {
       return
     }
 
@@ -486,15 +489,19 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
     return () => document.removeEventListener('keydown', onKey, true)
   })
 
+  const backButton = (
+    <button className="aro-pick-back" onClick={() => setView('quick')} type="button">
+      <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+        <path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+      </svg>
+      {c.back}
+    </button>
+  )
+
   if (view === 'all') {
     return (
       <div className="w-[min(340px,calc(100vw-16px))]" data-aro-model-menu="" data-view="all">
-        <button className="aro-pick-back" onClick={() => setView('quick')} type="button">
-          <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
-            <path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
-          </svg>
-          {c.back}
-        </button>
+        {backButton}
         <div className="model-menu-list max-h-[380px] overflow-y-auto overflow-x-visible px-0.5 pb-1">
           <ModelMenuCloseContext.Provider value={closeParentMenu}>{children}</ModelMenuCloseContext.Provider>
         </div>
@@ -512,6 +519,32 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
 
   const stop = ladder.length ? ladder[ladderIndex(ladder, engine.thinkingOn ? engine.effortValue : 'none')] : null
 
+  if (view === 'effort') {
+    return (
+      <div className="w-[274px]" data-aro-model-menu="" data-view="effort">
+        {backButton}
+        <div className="aro-pick-label">{c.effort}</div>
+        <div aria-label={c.effort} className="aro-pick-list" role="menu">
+          {ladder.map(level => (
+            <DropdownMenuItem
+              className="aro-pick-row"
+              data-current={level === stop ? '' : undefined}
+              key={level}
+              onSelect={event => {
+                event.preventDefault()
+                engine.setEffort(level)
+                setView('quick')
+              }}
+            >
+              <span className="aro-pick-name flex-1">{c.levels[level]}</span>
+              {level === stop ? <CheckGlyph /> : null}
+            </DropdownMenuItem>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
   // Claude-style: the models you use with a check on the current one, then Effort and More models.
   return (
     <div className="w-[274px]" data-aro-model-menu="" data-view="quick">
@@ -525,28 +558,17 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
         {stop ? (
           <>
             <div aria-hidden className="aro-pick-rule" />
-            <DropdownMenuSub>
-              <DropdownMenuSubTrigger className="aro-pick-all">
-                <span className="flex-1">{c.effort}</span>
-                <span className="aro-pick-value">{c.levels[stop]}</span>
-              </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="aro-pick-pop min-w-[180px] p-1">
-                {ladder.map(level => (
-                  <DropdownMenuItem
-                    className="aro-pick-row"
-                    data-current={level === stop ? '' : undefined}
-                    key={level}
-                    onSelect={event => {
-                      event.preventDefault()
-                      engine.setEffort(level)
-                    }}
-                  >
-                    <span className="aro-pick-name flex-1">{c.levels[level]}</span>
-                    {level === stop ? <CheckGlyph /> : null}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuSubContent>
-            </DropdownMenuSub>
+            <DropdownMenuItem
+              className="aro-pick-all"
+              onSelect={event => {
+                event.preventDefault()
+                setView('effort')
+              }}
+            >
+              <span className="flex-1">{c.effort}</span>
+              <span className="aro-pick-value">{c.levels[stop]}</span>
+              <MoreGlyph />
+            </DropdownMenuItem>
           </>
         ) : null}
         <div aria-hidden className="aro-pick-rule" />
@@ -558,9 +580,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
           }}
         >
           <span>{c.allModels}</span>
-          <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
-            <path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
-          </svg>
+          <MoreGlyph />
         </DropdownMenuItem>
       </div>
       {engine.fastControl.kind !== 'none' ? (

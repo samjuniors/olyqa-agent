@@ -4663,6 +4663,7 @@ export interface Translations {
     recoveryTitle: string
     recoveryDesc: string
     manualTitle: string
+    connectFirstTitle: string
     manualDesc: string
     apiKeyPitch: string
     explorePitch: string
