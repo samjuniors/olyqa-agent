@@ -886,7 +886,7 @@ def _deliver_to_bot_chat(job: dict, content: str, profile: str, *, deferred: Opt
     else:
         hermes_bin = shutil.which("hermes")
         if not hermes_bin:
-            return ("OLYQA could not deliver this result to Bot Chat: the `hermes` command was not found. "
+            return ("OLYQA could not deliver this result to Bot Chat: the `olyqa` command was not found. "
                     "The result is saved; run `olyqa cron runs` to see it, or `olyqa doctor` if this keeps happening")
         argv = [hermes_bin]
 

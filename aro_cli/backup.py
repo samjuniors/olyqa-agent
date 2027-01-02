@@ -1077,7 +1077,7 @@ def _extract_backup_members(
                 # aro_cli.profiles might not be available (fresh install)
                 if any(profiles_dir.iterdir()):
                     print("\n  Profiles detected but aliases could not be created.")
-                    print("  Run: olyqa profile list  (after installing hermes)")
+                    print("  Run: olyqa profile list  (after installing OLYQA)")
 
         # Guidance
         print()

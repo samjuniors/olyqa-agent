@@ -140,6 +140,9 @@ export interface HostedJoinInput {
 const text = (value: null | string | undefined): string | undefined =>
   value !== null && value !== undefined && value.trim() !== '' ? value : undefined
 
+/** The hosted catalog is shared with the upstream app, so its blurbs name that app as the host. */
+const hostedBlurb = (value: null | string | undefined) => text(value)?.replace(/\bHermes(?: Agent)?\b/g, 'OLYQA')
+
 export function pickAccount(accounts: readonly ConnectorAccountRow[], slug: string): ConnectorAccountRow | undefined {
   const mine = accounts.filter(account => account.connector === slug)
   const rank = (account: ConnectorAccountRow) => (account.active ? 0 : 1)
@@ -187,7 +190,7 @@ export function joinHostedConnectors({
       connected: account !== undefined || row?.connected === true,
       connectedAt: account?.created_at,
       connectionStatus: account?.status ?? row?.connection_status ?? undefined,
-      description: entry?.description,
+      description: hostedBlurb(entry?.description),
       disabledTools: off,
       enabled: memberEnables(policy, slug) && row?.enabled !== false,
       inCatalog: entry !== undefined,

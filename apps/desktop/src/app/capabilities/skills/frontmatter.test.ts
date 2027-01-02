@@ -22,6 +22,12 @@ describe('parseFrontmatter', () => {
     ])
   })
 
+  it('shows what the loader key under metadata holds, without the key', () => {
+    const { meta } = parseFrontmatter('---\nmetadata:\n  hermes:\n    tags: [docs]\n    category: writing\n---\nbody')
+
+    expect(meta).toEqual([['metadata', 'tags: [docs]\ncategory: writing']])
+  })
+
   it('returns the whole content as body when there is no frontmatter', () => {
     expect(parseFrontmatter('# Just a skill')).toEqual({ body: '# Just a skill', meta: [] })
   })

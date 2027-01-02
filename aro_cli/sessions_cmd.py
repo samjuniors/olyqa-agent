@@ -1256,7 +1256,7 @@ def cmd_sessions(args, sessions_parser=None):
             if not observational or not _schema_not_built(e):
                 raise
             # A read-only opener skips schema migration, so a store from an older release can lack a column.
-            print(f"Error: session database needs migration — run any writing hermes command first ({e})")
+            print(f"Error: session database needs migration — run any writing olyqa command first ({e})")
             return 1
     finally:
         db.close()

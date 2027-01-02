@@ -26,7 +26,7 @@ _PLATFORMS = [
         "setup_instructions": [
             "1. In Mattermost: Integrations → Bot Accounts → Add Bot Account",
             "   (System Console → Integrations → Bot Accounts must be enabled)",
-            "2. Give it a username (e.g. hermes) and copy the bot token",
+            "2. Give it a username (e.g. olyqa) and copy the bot token",
             "3. Works with any self-hosted Mattermost instance — enter your server URL",
             "4. To find your user ID: click your avatar (top-left) → Profile",
             "   Your user ID is displayed there — click it to copy.",
@@ -786,7 +786,7 @@ _WIZARD_BACKEND_LABELS = {"systemd": "systemd", "launchd": "launchd", "windows":
 _WIZARD_NO_SERVICE_LINES = {
     "wsl": (
         "  WSL detected but systemd is not running.", "  Run in foreground: olyqa gateway run",
-        "  For persistence:   tmux new -s hermes 'olyqa gateway run'",
+        "  For persistence:   tmux new -s olyqa 'olyqa gateway run'",
         "  To enable systemd: add systemd=true to /etc/wsl.conf, then 'wsl --shutdown'",
     ),
     "termux": (
