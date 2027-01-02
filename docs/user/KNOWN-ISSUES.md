@@ -16,6 +16,10 @@ Known limitations of OLYQA, with workarounds. Report anything else on [GitHub Is
 - **A ChatGPT plan doesn't cover image generation or fast mode in OLYQA.** Add an OpenAI API key for those. OLYQA can't show your plan's limits either; see [ChatGPT settings](https://chatgpt.com/settings/usage).
 - **The ChatGPT sign-in needs a browser on the computer that runs OLYQA.** Over SSH, use the tunnel line that `olyqa model` prints.
 
+## Connectors
+
+- **Some popular apps connect through Nous Research, not directly.** On the **Plugins** page, **Connect** goes through Nous, a separate company, for Gmail, Google Calendar, Google Drive, Slack, Outlook and other Microsoft 365 apps, and Figma. You need a free Nous account, and Nous keeps your sign-in to that app and passes on what OLYQA asks for. OLYQA says so and asks first.
+
 ## Keys and safety
 
 - **Encrypted API keys on Windows only open on the same Windows account and PC.** After restoring a backup on another PC, enter your keys again. Programs running under your own account can still read them, so use keys with spending limits. To keep keys in plain `.env` instead, set `ARO_SECRET_STORAGE=plaintext`.
