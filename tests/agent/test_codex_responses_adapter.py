@@ -388,7 +388,7 @@ def test_normalize_codex_response_treats_summary_only_reasoning_as_incomplete():
     )
 
     assistant_message, finish_reason = _normalize_codex_response(
-        response, issuer_kind="codex_backend"
+        response, issuer_kind="chatgpt_plan"
     )
 
     assert finish_reason == "incomplete"
@@ -711,7 +711,7 @@ def test_chat_messages_to_responses_input_drops_foreign_id_for_codex_backend():
     ]
 
     codex_items = _chat_messages_to_responses_input(
-        messages, current_issuer_kind="codex_backend"
+        messages, current_issuer_kind="chatgpt_plan"
     )
     xai_items = _chat_messages_to_responses_input(
         messages, current_issuer_kind="xai_responses"
@@ -798,7 +798,7 @@ def test_legacy_endpoint_stamped_item_without_model_replays_on_same_issuer():
     assert [i["encrypted_content"] for i in replayed] == ["legacy-blob"]
     # A different endpoint stamp still drops.
     foreign = _chat_messages_to_responses_input(
-        _reasoning_history(legacy), current_issuer_kind="codex_backend", current_issuer_model="gpt-5.6-sol"
+        _reasoning_history(legacy), current_issuer_kind="chatgpt_plan", current_issuer_model="gpt-5.6-sol"
     )
     assert not any(i.get("type") == "reasoning" for i in foreign)
 
@@ -910,7 +910,7 @@ def test_normalize_codex_response_treats_leaked_tool_call_text_as_incomplete(tex
     """#56920: Codex-CLI shell JSON (or Harmony ``to=functions``) leaked as assistant text is a failed tool call,
     not a final answer — classify incomplete so the continuation re-elicits a structured ``function_call``, and
     drop the message items so the leak is never replayed as a completed assistant turn."""
-    assistant_message, finish_reason = _normalize_codex_response(_final_text_response(text), issuer_kind="codex_backend")
+    assistant_message, finish_reason = _normalize_codex_response(_final_text_response(text), issuer_kind="chatgpt_plan")
 
     assert finish_reason == "incomplete"
     assert assistant_message.content == ""
@@ -926,7 +926,7 @@ def test_normalize_codex_response_treats_leaked_tool_call_text_as_incomplete(tex
 def test_normalize_codex_response_keeps_legitimate_cmd_json_answer(text):
     """#56920 false-positive guard: ``{"cmd": ...}`` without an action lead-in, or not closing the message,
     is an answer about JSON and stays a completed response with its replay items intact."""
-    assistant_message, finish_reason = _normalize_codex_response(_final_text_response(text), issuer_kind="codex_backend")
+    assistant_message, finish_reason = _normalize_codex_response(_final_text_response(text), issuer_kind="chatgpt_plan")
 
     assert finish_reason == "stop"
     assert assistant_message.content == text
@@ -997,7 +997,7 @@ def test_codex_preflight_passes_text_verbosity_through():
     assert "text" not in _preflight_codex_api_kwargs({**kwargs, "text": {}})
 
 
-@pytest.mark.parametrize("issuer", [None, "codex_backend"])
+@pytest.mark.parametrize("issuer", [None, "chatgpt_plan"])
 def test_converter_role_items_are_typed_and_survive_preflight(issuer):
     """llama.cpp's /v1/responses rejects typeless message items; preflight must accept every
     item the converter emits, including user image parts."""
@@ -1021,7 +1021,7 @@ def test_converter_role_items_are_typed_and_survive_preflight(issuer):
     assert normalized == items
 
 
-@pytest.mark.parametrize("issuer", [None, "codex_backend"])
+@pytest.mark.parametrize("issuer", [None, "chatgpt_plan"])
 @pytest.mark.parametrize("structured", [False, True])
 def test_role_message_phase_survives_conversion_and_preflight(issuer, structured):
     """Assistant phase is resent through conversion and preflight, per OpenAI's replay guidance."""

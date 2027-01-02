@@ -1148,7 +1148,7 @@ export const zh = defineLocale({
       },
       compression: {
         enabled: '当对话变大时对较早的上下文进行摘要。',
-        codexGpt55Autoraise: '为受支持的 ChatGPT Codex OAuth 模型将压缩阈值提高到 85%。'
+        codexGpt55Autoraise: '为受支持的 ChatGPT 模型将压缩阈值提高到 85%。'
       },
       auxiliary: {
         compression: {
@@ -3604,7 +3604,7 @@ export const zh = defineLocale({
       '/blueprint': '使用 blueprint 模板设置自动化',
       '/browser': '管理智能体浏览器 [connect|disconnect|status|use]',
       '/palette': '打开模糊搜索命令面板（也可使用 Ctrl+P）',
-      '/usage': '显示 Token 用量与速率限制；`reset` 可兑换保留的 Codex 限额重置',
+      '/usage': '显示 Token 用量与速率限制',
       '/subscription': '查看你的 Nous 方案，并在浏览器中更改',
       '/topup': '显示你的 Nous 余额，并在 Portal 管理账务',
       '/platform': '暂停、恢复或列出故障的网关平台',

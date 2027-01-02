@@ -634,7 +634,7 @@ export const FIELD_DESCRIPTIONS: Record<string, string> = defineFieldCopy({
   },
   compression: {
     enabled: 'Summarize older context when conversations get large.',
-    codexGpt55Autoraise: 'Raise compression to 85% for supported ChatGPT Codex OAuth models.'
+    codexGpt55Autoraise: 'Raise compression to 85% for supported ChatGPT models.'
   },
   auxiliary: {
     compression: {

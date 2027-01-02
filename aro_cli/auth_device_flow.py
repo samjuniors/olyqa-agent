@@ -15,7 +15,7 @@ import sys
 import threading
 import time
 import webbrowser
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Dict, FrozenSet, Optional
 from urllib.parse import parse_qs, urlparse
@@ -129,8 +129,8 @@ def _make_loopback_callback_handler(
                 return
 
             params = parse_qs(parsed.query)
-            for key in result:
-                result[key] = params.get(key, [None])[0]
+            # One step: the waiting thread reads the dict as soon as ``code`` is set.
+            result.update({key: params.get(key, [None])[0] for key in result})
 
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -153,7 +153,8 @@ def _bind_loopback_callback_server(
     """Bind the loopback listener up front (``port=0`` = OS-assigned) so the redirect URI sent to
     the authorization server names a port we already own — no probe-close-rebind race."""
 
-    class _ReuseHTTPServer(HTTPServer):
+    # Threading: a browser's idle pre-connect must not hold up the redirect itself.
+    class _ReuseHTTPServer(ThreadingHTTPServer):
         allow_reuse_address = True
 
     try:
@@ -164,15 +165,16 @@ def _bind_loopback_callback_server(
 
 def _serve_loopback_callback(
     server: HTTPServer, result: dict[str, Any], *, timeout_seconds: float, err: Callable[..., AuthError],
-    timeout_code: str,
+    timeout_code: str, cancelled: Callable[[], bool] = lambda: False,
 ) -> dict[str, Any]:
-    """Serve *server* until the redirect lands in *result* or the deadline passes; always closes."""
+    """Serve *server* until the redirect lands in *result*, *cancelled* says stop, or the deadline
+    passes; always closes."""
     thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
     thread.start()
     deadline = time.monotonic() + max(5.0, timeout_seconds)
     try:
         while time.monotonic() < deadline:
-            if result["code"] or result["error"]:
+            if result["code"] or result["error"] or cancelled():
                 return result
             time.sleep(0.1)
     finally:

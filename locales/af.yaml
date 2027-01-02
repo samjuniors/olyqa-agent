@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "Geskatte konteks: ~{count} tokens"
     detailed_after_first: "_(Gedetailleerde gebruik beskikbaar na die eerste agent-antwoord)_"
     no_data: "Geen gebruiksdata beskikbaar vir hierdie sessie nie."
-    unknown_subcommand: "Onbekende /usage subopdrag: `{args}`. Probeer `/usage` of `/usage reset [--force]`."
-    reset_wrong_provider: "Gebankte gebruikslimiet-terugstellings is slegs beskikbaar op die openai-codex verskaffer. Skakel eers oor met `/model`."
+    unknown_subcommand: "Onbekende /usage subopdrag: `{args}`. Probeer `/usage`."
   credits:
     not_logged_in: "Nie by Nous Portal aangemeld nie. Meld aan om jou kredietsaldo te sien en op te laai."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "Herbegin die gateway ordelik nadat aktiewe lopies voltooi is"
   usage:
-    description: "Wys tokengebruik en tariefperke; `reset` los 'n gebankte Codex-limiet-terugstelling in"
+    description: "Wys tokengebruik en tariefperke"
   subscription:
     description: "Bekyk jou Nous-plan en verander dit in die blaaier"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "Wenk: Gebruik 'all' of '*' om alle gereedskapstelle te aktiveer"
     example: "Voorbeeld: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Onbekende /usage-subopdrag: {args}. Probeer /usage of /usage reset [--force]."
-    reset_wrong_provider: "Gebankte gebruikslimiet-terugstellings is slegs beskikbaar op die openai-codex-verskaffer."
-    reset_switch_hint: "Skakel eers oor met `/model` of `olyqa auth`."
-    checking_reset_credits: "⏳ Gaan gebankte terugstelkrediete na..."
-    codex_timeout: "❌ Tyd verstryk tydens kommunikasie met die Codex-agterkant — probeer netnou weer."
+    unknown_subcommand: "Onbekende /usage-subopdrag: {args}. Probeer /usage."
     no_api_calls: "(._.) Nog geen API-oproepe in hierdie sessie gemaak nie."
     header_session: "📊 Sessie-tokengebruik"
     label_model: "Model:"

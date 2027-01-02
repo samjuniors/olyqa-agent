@@ -164,7 +164,7 @@ uses:
    ```bash
    codex login                  # writes tokens to ~/.codex/auth.json
    ```
-   OLYQA's own `olyqa auth add openai-codex` writes to `~/.olyqa/auth.json` — that's a separate session. **Run `codex login` separately** if you haven't.
+   OLYQA's own ChatGPT sign-in writes to `~/.olyqa/auth.json` — that's a separate session. **Run `codex login` separately** if you haven't.
 
    <a id="named-custom-providers"></a>**Or: a named custom provider.** A `providers.<name>` entry in OLYQA config can use this runtime when the **same name** is defined as a Codex provider. OLYQA config:
 

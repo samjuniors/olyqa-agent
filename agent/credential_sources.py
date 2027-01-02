@@ -7,9 +7,6 @@ Readers live in ``agent.credential_pool``; what is unified here is **removal**:
 dispatcher suppresses ``(provider, source_id)`` in auth.json so the seeding
 branch skips the upsert. Adding a source: wire a reader branch in
 ``_seed_from_*``, gate it behind ``is_source_suppressed``, register a step here.
-
-Also home to the one policy switch over the *borrowed* Codex CLI login
-(``~/.codex/auth.json``): ``auth.adopt_external_logins`` in config.yaml.
 """
 
 from __future__ import annotations
@@ -20,32 +17,6 @@ from dataclasses import dataclass, field
 from typing import Callable, List, Optional
 
 logger = logging.getLogger(__name__)
-
-EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE = (
-    "The Codex CLI login is not adopted: auth.adopt_external_logins is false. "
-    "OLYQA uses only its own logins; run `olyqa auth add <provider>` to add one."
-)
-_notice_logged = False
-
-
-def adopt_external_logins_enabled() -> bool:
-    """``auth.adopt_external_logins`` (default True).
-
-    Codex OAuth refresh tokens are single-use and rotate, so once OLYQA borrows a CLI's
-    token pair the two programs hold one token family and whichever refreshes first logs the other
-    out. When the user opts out, OLYQA never reads or refreshes that file and says so once per
-    process (INFO) the first time it would have."""
-    global _notice_logged
-    try:
-        from aro_cli.config import load_config_readonly
-        auth_cfg = (load_config_readonly() or {}).get("auth")
-    except Exception:
-        return True
-    enabled = not isinstance(auth_cfg, dict) or bool(auth_cfg.get("adopt_external_logins", True))
-    if not enabled and not _notice_logged:
-        _notice_logged = True
-        logger.info(EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE)
-    return enabled
 
 
 @dataclass
@@ -167,18 +138,17 @@ def _remove_xai_oauth_device_code(provider: str, removed) -> RemovalResult:
 
 
 def _remove_codex_device_code(provider: str, removed) -> RemovalResult:
-    """Codex tokens also live in ~/.codex/auth.json (Codex CLI's file, kept).
-
-    Suppress the canonical ``device_code`` key — not just ``removed.source`` —
+    """Suppress the canonical ``device_code`` key — not just ``removed.source`` —
     so a ``manual:device_code`` removal still blocks the re-seed path.
     """
     from aro_cli.auth import suppress_credential_source
+    from aro_cli.auth_chatgpt import revoke_chatgpt_sign_in
 
+    revoke_chatgpt_sign_in(removed.access_token, removed.refresh_token)
     result = _remove_auth_store_oauth(provider, removed)
     suppress_credential_source(provider, "device_code")
     result.hints.extend([
         "Suppressed openai-codex device_code source — it will not be re-seeded.",
-        "Note: Codex CLI credentials still live in ~/.codex/auth.json",
         "Run `olyqa auth add openai-codex` to re-enable if needed.",
     ])
     return result
@@ -234,7 +204,7 @@ _REGISTRY: List[RemovalStep] = [
         provider="openai-codex", source_id="device_code",
         match_fn=lambda src: src == "device_code" or src.endswith(":device_code"),
         remove_fn=_remove_codex_device_code,
-        description="auth.json providers.openai-codex + ~/.codex/auth.json",
+        description="auth.json providers.openai-codex",
     ),
     RemovalStep(
         provider="xai-oauth", source_id="device_code",

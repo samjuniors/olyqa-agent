@@ -684,13 +684,13 @@ class TestBuildCodexClient:
         assert client is not None
         assert model == "gpt-5.4"
         assert mock_openai.call_args.kwargs["api_key"] == "codex-auth-token"
-        assert mock_openai.call_args.kwargs["base_url"] == "https://chatgpt.com/backend-api/codex"
+        assert mock_openai.call_args.kwargs["base_url"] == "https://api.openai.com/v1"
 
     def test_profile_codex_base_url_overrides_pool_endpoint(self, monkeypatch):
         """Auxiliary Codex calls use the same profile endpoint override as the main client."""
         entry = SimpleNamespace(
             runtime_api_key="codex-pool-token",
-            runtime_base_url="https://chatgpt.com/backend-api/codex",
+            runtime_base_url="https://api.openai.com/v1",
         )
         with (
             patch("agent.auxiliary_client._select_pool_entry", return_value=(True, entry)),
@@ -738,7 +738,7 @@ class TestBuildCodexClient:
             def __init__(self, entry_id, token):
                 self.id = entry_id
                 self.runtime_api_key = token
-                self.runtime_base_url = "https://chatgpt.com/backend-api/codex"
+                self.runtime_base_url = "https://api.openai.com/v1"
 
         class _Pool:
             def __init__(self):
@@ -1095,7 +1095,7 @@ class TestGetTextAuxiliaryClient:
     def test_codex_pool_entry_takes_priority_over_auth_store(self):
         class _Entry:
             access_token = "pooled-codex-token"
-            base_url = "https://chatgpt.com/backend-api/codex"
+            base_url = "https://api.openai.com/v1"
 
         class _Pool:
             def has_credentials(self):
@@ -1124,7 +1124,7 @@ class TestGetTextAuxiliaryClient:
         monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
         with patch("agent.auxiliary_client._read_nous_auth", return_value=None), \
              patch("agent.auxiliary_client._resolve_codex_credential_and_base",
-                   return_value=(None, "https://chatgpt.com/backend-api/codex")), \
+                   return_value=(None, "https://api.openai.com/v1")), \
              patch("agent.auxiliary_client._resolve_api_key_provider", return_value=(None, None)):
             client, model = get_text_auxiliary_client()
         assert client is None
@@ -1684,7 +1684,7 @@ class TestStaleFallbackCandidateSkip:
     def test_stale_anthropic_fallback_refreshes_and_retries(self, monkeypatch):
         """401 from the fallback candidate → refresh its creds → retry succeeds."""
         primary_client = MagicMock()
-        primary_client.base_url = "https://chatgpt.com/backend-api/codex"
+        primary_client.base_url = "https://api.openai.com/v1"
         primary_client.chat.completions.create.side_effect = self._timeout_err()
 
         stale_fb = MagicMock()
@@ -1726,7 +1726,7 @@ class TestStaleFallbackCandidateSkip:
         """Refresh fails (expired setup token) → candidate quarantined, chain
         walked again, next candidate serves the request."""
         primary_client = MagicMock()
-        primary_client.base_url = "https://chatgpt.com/backend-api/codex"
+        primary_client.base_url = "https://api.openai.com/v1"
         primary_client.chat.completions.create.side_effect = self._timeout_err()
 
         stale_fb = MagicMock()
@@ -1773,7 +1773,7 @@ class TestStaleFallbackCandidateSkip:
     def test_non_auth_fallback_error_still_raises(self, monkeypatch):
         """A non-auth error from the fallback candidate propagates unchanged."""
         primary_client = MagicMock()
-        primary_client.base_url = "https://chatgpt.com/backend-api/codex"
+        primary_client.base_url = "https://api.openai.com/v1"
         primary_client.chat.completions.create.side_effect = self._timeout_err()
 
         broken_fb = MagicMock()
@@ -1910,11 +1910,11 @@ class TestAuxiliaryFallbackLayering:
         pool_entry.id = "codex-pool-1"
         pool_entry.runtime_api_key = "codex-oauth-token"
         pool_entry.access_token = "codex-oauth-token"
-        pool_entry.runtime_base_url = "https://chatgpt.com/backend-api/codex"
+        pool_entry.runtime_base_url = "https://api.openai.com/v1"
 
         real_client = MagicMock()
         real_client.api_key = "codex-oauth-token"
-        real_client.base_url = "https://chatgpt.com/backend-api/codex"
+        real_client.base_url = "https://api.openai.com/v1"
 
         with patch("agent.auxiliary_client._select_pool_entry",
                    return_value=(True, pool_entry)), \
@@ -2217,7 +2217,7 @@ class TestTransientTransportRetry:
         """A stillborn stream (no-progress window, zero output) is cheap: it
         keeps the same-provider retry on the async site, mirroring sync."""
         primary = MagicMock()
-        primary.base_url = "https://chatgpt.com/backend-api/codex"
+        primary.base_url = "https://api.openai.com/v1"
         primary.chat.completions.create = AsyncMock(side_effect=[
             TimeoutError(
                 "Codex auxiliary Responses stream produced no output within "
@@ -2797,11 +2797,11 @@ class _FailingThenSuccessCompletions:
 class TestAuxiliaryAuthRefreshRetry:
     def test_call_llm_refreshes_codex_on_401_for_vision(self):
         failing_client = MagicMock()
-        failing_client.base_url = "https://chatgpt.com/backend-api/codex"
+        failing_client.base_url = "https://api.openai.com/v1"
         failing_client.chat.completions = _FailingThenSuccessCompletions()
 
         fresh_client = MagicMock()
-        fresh_client.base_url = "https://chatgpt.com/backend-api/codex"
+        fresh_client.base_url = "https://api.openai.com/v1"
         fresh_client.chat.completions.create.return_value = _DummyResponse("fresh-sync")
 
         with (
@@ -2879,11 +2879,11 @@ class TestAuxiliaryPoolRotationRetry:
         rate_err.status_code = 429
 
         stale_client = MagicMock()
-        stale_client.base_url = "https://chatgpt.com/backend-api/codex"
+        stale_client.base_url = "https://api.openai.com/v1"
         stale_client.chat.completions.create.side_effect = [rate_err, rate_err]
 
         fresh_client = MagicMock()
-        fresh_client.base_url = "https://chatgpt.com/backend-api/codex"
+        fresh_client.base_url = "https://api.openai.com/v1"
         fresh_client.chat.completions.create.return_value = _DummyResponse("rotated-sync")
 
         class _Pool:
@@ -3202,7 +3202,7 @@ class TestCodexAdapterPromptCacheKey:
     """
 
     @staticmethod
-    def _build_adapter(base_url="https://chatgpt.com/backend-api/codex", model="gpt-5.5"):
+    def _build_adapter(base_url="https://api.openai.com/v1", model="gpt-5.5"):
         from agent.auxiliary_client import _CodexCompletionsAdapter
         from types import SimpleNamespace
 
@@ -3303,7 +3303,7 @@ class TestCodexAdapterPromptCacheKey:
 
     def test_codex_backend_forwards_auxiliary_service_tier(self):
         adapter, captured = self._build_adapter(
-            base_url="https://chatgpt.com/backend-api/codex",
+            base_url="https://api.openai.com/v1",
             model="gpt-5.6-luna",
         )
         adapter.create(
@@ -3437,7 +3437,7 @@ class TestCodexAdapterGithubResponsesMessageIdDrop:
 
     def test_keeps_message_id_for_codex_backend_host(self):
         adapter, captured = self._build_adapter(
-            base_url="https://chatgpt.com/backend-api/codex"
+            base_url="https://api.openai.com/v1"
         )
         adapter.create(messages=self._replay_messages())
         message_item = next(
@@ -3988,7 +3988,7 @@ class TestAuxiliaryClientPoisonedCacheEviction:
             CodexAuxiliaryClient, AsyncCodexAuxiliaryClient,
         )
 
-        real = SimpleNamespace(api_key="k", base_url="https://chatgpt.com/backend-api/codex",
+        real = SimpleNamespace(api_key="k", base_url="https://api.openai.com/v1",
                                responses=SimpleNamespace(stream=lambda **k: None),
                                close=lambda: None)
         sync_wrapper = CodexAuxiliaryClient(real, "gpt-5.5")
@@ -4022,7 +4022,7 @@ class TestAuxiliaryClientPoisonedCacheEviction:
         from agent.auxiliary_client import _client_cache, _client_cache_lock
 
         poisoned = MagicMock(name="poisoned_client")
-        poisoned.base_url = "https://chatgpt.com/backend-api/codex"
+        poisoned.base_url = "https://api.openai.com/v1"
         poisoned.chat.completions.create.side_effect = ConnectionError("transport closed")
 
         cache_key = ("openai-codex", False, None, None, None)
@@ -4840,7 +4840,7 @@ class TestNoProgressTimeoutTaskConfigGating:
                 raise _Stop()
 
             real_client = SimpleNamespace(
-                api_key="k", base_url="https://chatgpt.com/backend-api/codex/", close=lambda: None,
+                api_key="k", base_url="https://api.openai.com/v1/", close=lambda: None,
                 responses=SimpleNamespace(create=lambda **kw: None),
             )
             client = CodexAuxiliaryClient(real_client, "gpt-5.6-sol")
@@ -4886,7 +4886,7 @@ class TestMoaAggregatorStreamingBypass:
 
         real_client = SimpleNamespace(
             api_key="test-key",
-            base_url="https://chatgpt.com/backend-api/codex/",
+            base_url="https://api.openai.com/v1/",
             close=lambda: None,
         )
         client = CodexAuxiliaryClient(real_client, "gpt-5.6-sol")

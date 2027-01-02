@@ -631,7 +631,7 @@ export const zhHantSettings = {
       },
       compression: {
         enabled: '對話變大時摘要較早的上下文。',
-        codexGpt55Autoraise: '為支援的 ChatGPT Codex OAuth 模型將壓縮閾值提高到 85%。'
+        codexGpt55Autoraise: '為支援的 ChatGPT 模型將壓縮閾值提高到 85%。'
       },
       auxiliary: {
         compression: {

@@ -395,9 +395,6 @@ def _resolve_api_mode(agent, api_mode, provider_name, base_url):
         agent.api_mode = api_mode
     elif agent.provider in {"openai-codex", "xai", "xai-oauth"}:
         agent.api_mode = "codex_responses"
-    elif provider_name is None and host == "chatgpt.com" and "/backend-api/codex" in url:
-        agent.api_mode = "codex_responses"
-        agent.provider = "openai-codex"
     elif provider_name is None and host == "api.x.ai":
         agent.api_mode = "codex_responses"
         agent.provider = "xai"
@@ -1053,7 +1050,6 @@ _HOST_DEFAULT_HEADERS: List[tuple[str, Callable[[Any, str], Dict[str, str]]]] = 
     ("githubcopilot.com", _lazy_headers("aro_cli.models", "copilot_default_headers")),
     ("api.kimi.com", lambda _k, _b: {"User-Agent": "claude-code/0.1.0"}),
     ("portal.qwen.ai", _lazy_headers("agent.client_lifecycle", "_qwen_portal_headers")),
-    ("chatgpt.com", _lazy_headers("agent.codex_headers", "codex_cloudflare_headers", pass_key=True)),
     ("x.ai", _lazy_headers("tools.xai_http", "hermes_xai_default_headers")),
 ]
 
@@ -2463,6 +2459,9 @@ def init_agent(
     if is_actual_route(provider, base_url):
         from aro_cli.auth import normalize_actual_base_url
         base_url = normalize_actual_base_url(base_url)
+    if str(provider or "").strip().lower() == "openai-codex":
+        from aro_cli.auth_codex import chatgpt_plan_base_url
+        base_url = chatgpt_plan_base_url(base_url)
     agent.base_url = base_url or ""
     provider_name = provider.strip().lower() if isinstance(provider, str) and provider.strip() else None
     agent.provider = provider_name or ""

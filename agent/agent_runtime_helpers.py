@@ -1327,42 +1327,6 @@ def _revert_credential_rotation(agent) -> None:
     agent._credential_pool_revert_id = None
 
 
-def _primary_quota_reopened_early(agent, primary_provider, primary_model, matches_primary, load_primary_pool) -> bool:
-    """True when a Codex quota window that the primary pool still has benched has reopened.
-
-    A Codex 429 benches the entry, and arms ``_rate_limited_until``, until a ``resets_at`` that can be
-    days out (weekly window). The window can reopen sooner (redeemed reset, top-up, plan change); the
-    pool's throttled usage probe notices, but only on ``select()``, which a session pinned to its
-    fallback never reaches. Fails closed: any doubt leaves both cooldowns in force.
-
-    At most one check per probe interval per agent: the probe caches its verdict and nothing clears
-    it on the next 429, so a "restored" answer the endpoint got wrong would otherwise restore,
-    fail, and fall back again on every turn of the cached window. Checks in between could only
-    replay that cached verdict, so they return before loading the pool.
-    """
-    if primary_provider != "openai-codex":
-        return False
-    from aro_cli.auth_codex import CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS
-    now = time.monotonic()
-    if now - getattr(agent, "_codex_reopen_checked_at", float("-inf")) < CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS:
-        return False
-    agent._codex_reopen_checked_at = now
-    try:
-        pool = getattr(agent, "_credential_pool", None)
-        if pool is None or not matches_primary(pool):
-            pool = load_primary_pool()
-        if pool is None:
-            return False
-        model = primary_model or None
-        benched_until = pool.next_available_at(model=model)
-        if benched_until is None or benched_until <= time.time():
-            return False
-        return pool.lift_reopened_cooldowns(model=model)
-    except Exception:
-        logger.debug("Early quota-reopen check failed; keeping the cooldown", exc_info=True)
-        return False
-
-
 def restore_primary_runtime(agent) -> bool:
     """Restore the primary runtime at the start of a new turn so fallback stays turn-scoped
     (long-lived CLI agents and the gateway's cached agents)."""
@@ -1395,8 +1359,6 @@ def restore_primary_runtime(agent) -> bool:
         key = resolve_runtime_pool_key(primary_provider, primary_runtime_base_url)
         loaded = load_pool(key) if key else None
         return loaded if loaded is not None and _matches_primary(loaded) else None
-    if _primary_quota_reopened_early(agent, primary_provider, primary_model, _matches_primary, _load_primary_pool):
-        agent._rate_limited_until = 0
     if getattr(agent, "_rate_limited_until", 0) > time.monotonic():
         return False  # primary still in rate-limit cooldown, stay on fallback
     blocked, prefetched_pool, prefetched = _primary_reset_gate_blocks(
@@ -2065,13 +2027,6 @@ def create_openai_client(agent, client_kwargs: dict, *, reason: str, shared: boo
     # keeps SDK retries because it is NOT wrapped by the conversation loop.
     client_kwargs.setdefault("max_retries", 0)
     _ensure_copilot_headers(client_kwargs)
-    # All primary construction and recovery paths must identify Hermes to the official Codex
-    # endpoint, including snapshots with custom header overrides.
-    from agent.codex_headers import apply_required_codex_headers
-    apply_required_codex_headers(
-        client_kwargs, access_token=client_kwargs.get("api_key", ""),
-        base_url=str(client_kwargs.get("base_url", "")),
-    )
     # ``process_bootstrap.OpenAI`` is a lazy SDK proxy; resolved at call time so tests can patch it.
     from agent import process_bootstrap
     client = process_bootstrap.OpenAI(**client_kwargs)

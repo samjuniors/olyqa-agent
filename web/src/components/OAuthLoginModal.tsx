@@ -313,34 +313,38 @@ export function OAuthLoginModal({ provider, onClose, onSuccess }: Props) {
 
           {start?.flow === "device_code" && phase === "polling" && (
             <>
-              <p className="text-sm text-muted-foreground">
-                {t.oauth.enterCodePrompt}
-              </p>
-              <div className="flex items-center justify-between gap-2 border border-border bg-secondary/30 p-4">
-                <code className="font-mono-ui text-2xl tracking-widest text-foreground">
-                  {deviceCode}
-                </code>
-                <Button
-                  size="sm"
-                  outlined
-                  className="shrink-0 uppercase"
-                  onClick={() => void handleCopyDeviceCode(deviceCode)}
-                  prefix={
-                    copyStatus === "copied" ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )
-                  }
-                  aria-label={t.oauth.copyCode}
-                >
-                  {copyStatus === "copied" ? t.oauth.copied : t.oauth.copyCode}
-                </Button>
-              </div>
-              {copyStatus === "failed" && (
-                <p className="text-xs text-destructive">
-                  {t.oauth.copyFailed}
-                </p>
+              {deviceCode && (
+                <>
+                  <p className="text-sm text-muted-foreground">
+                    {t.oauth.enterCodePrompt}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 border border-border bg-secondary/30 p-4">
+                    <code className="font-mono-ui text-2xl tracking-widest text-foreground">
+                      {deviceCode}
+                    </code>
+                    <Button
+                      size="sm"
+                      outlined
+                      className="shrink-0 uppercase"
+                      onClick={() => void handleCopyDeviceCode(deviceCode)}
+                      prefix={
+                        copyStatus === "copied" ? (
+                          <Check className="h-4 w-4" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )
+                      }
+                      aria-label={t.oauth.copyCode}
+                    >
+                      {copyStatus === "copied" ? t.oauth.copied : t.oauth.copyCode}
+                    </Button>
+                  </div>
+                  {copyStatus === "failed" && (
+                    <p className="text-xs text-destructive">
+                      {t.oauth.copyFailed}
+                    </p>
+                  )}
+                </>
               )}
               <a
                 href={verificationUrl}

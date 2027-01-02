@@ -1517,7 +1517,7 @@ export const frOverrides = {
       },
       compression: {
         enabled: 'Résumer le contexte ancien quand les conversations grossissent.',
-        codexGpt55Autoraise: 'Relever la compression à 85 % pour les modèles ChatGPT Codex OAuth pris en charge.'
+        codexGpt55Autoraise: 'Relever la compression à 85 % pour les modèles ChatGPT pris en charge.'
       },
       auxiliary: {
         compression: {
@@ -4948,8 +4948,7 @@ export const frOverrides = {
       '/blueprint': 'Configurer une automatisation à partir d’un modèle',
       '/browser': 'Gérer le navigateur de l’agent [connect|disconnect|status|use]',
       '/palette': 'Ouvrir la palette de commandes floue (aussi Ctrl+P)',
-      '/usage':
-        'Afficher l’utilisation des jetons et les limites de débit ; `reset` utilise une réinitialisation de limite Codex en réserve',
+      '/usage': 'Afficher l’utilisation des jetons et les limites de débit',
       '/subscription': 'Voir votre forfait Nous et le modifier dans le navigateur',
       '/topup': 'Afficher votre solde Nous et gérer la facturation sur le portail',
       '/platform': 'Suspendre, reprendre ou lister une plateforme de gateway en échec',

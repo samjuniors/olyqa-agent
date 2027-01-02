@@ -68,6 +68,7 @@ def test_bounded_fast_window_policy(monkeypatch):
         ("azure", "https://foo.openai.azure.com"),
         ("custom", "http://10.0.0.1:8000/v1"),
         ("openai", "https://proxy.example.com/v1"),
+        ("openai-codex", "https://api.openai.com/v1"),
     ):
         proxied = _agent(provider=provider, base_url=base_url)
         fast_mode.begin_turn(proxied, conversation_history=[])
@@ -77,7 +78,7 @@ def test_bounded_fast_window_policy(monkeypatch):
         "claude-opus-5", provider="bedrock", base_url="https://bedrock-runtime.us-east-1.amazonaws.com"
     ) is None
     # first-party routes (and the legacy model-only call) still resolve
-    assert resolve_fast_mode_overrides("gpt-5.4", provider="openai-codex", base_url="https://chatgpt.com/backend-api/codex")
+    assert resolve_fast_mode_overrides("gpt-5.4", provider="openai-api", base_url="https://api.openai.com/v1")
     assert resolve_fast_mode_overrides("grok-4.6", provider="xai", base_url="https://api.x.ai/v1")
     assert resolve_fast_mode_overrides("gpt-5.4") == {"service_tier": "priority"}
 

@@ -176,7 +176,7 @@ for example `gpt-image-2.5-sunburst-high`. Both support generation and editing
 with up to 16 reference images. Existing GPT Image 2 selections and the
 `gpt-image-2-medium` default are unchanged.
 
-This is paid API usage, separate from a ChatGPT/Codex subscription. Both models
+This is paid API usage, separate from a ChatGPT plan. Both models
 cost $5 per million text-input tokens, $8 per million image-input tokens, and
 $30 per million image-output tokens (cached input rates are $1.25 and $2,
 respectively). Per-image cost varies with usage; the GPT Image 2 calculator

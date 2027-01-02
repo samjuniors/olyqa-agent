@@ -32,8 +32,6 @@ _OAUTH_CAPABLE_PROVIDERS = {"nous", "openai-codex", "xai-oauth", "qwen-oauth", "
 # ...and default to it when ``--type`` is omitted. OpenRouter stays API-key-first: the documented
 # ``olyqa auth add openrouter --api-key sk-or-...`` must keep working with no ``--type``.
 _OAUTH_DEFAULT_PROVIDERS = _OAUTH_CAPABLE_PROVIDERS - {"openrouter"}
-# Providers whose sibling CLI login Hermes may borrow (``auth.adopt_external_logins``).
-EXTERNAL_LOGIN_PROVIDERS = {"openai-codex"}
 
 
 def _get_custom_provider_entries() -> list[dict]:
@@ -214,9 +212,7 @@ class _OAuthAddSpec:
 
     login: Callable[[Any], dict]
     token: Callable[[dict], str]
-    # Pool ``source`` string, or a callable deriving it from the login result when one provider
-    # offers several flows (Codex: device code vs browser PKCE).
-    source: str | Callable[[dict], str]
+    source: str
     fields: Callable[[dict, str], dict]
     activate_first: bool = False
     # OpenRouter's PKCE exchange mints a plain API key (no refresh pair), so its pool entry is an
@@ -225,21 +221,15 @@ class _OAuthAddSpec:
 
 
 def _codex_login(args) -> dict:
-    from aro_cli.auth_codex_browser import codex_oauth_login
-    return codex_oauth_login(args)
-
-
-def _codex_pool_source(creds: dict) -> str:
-    if creds.get("source") == "loopback_pkce":
-        return f"{SOURCE_MANUAL}:loopback_pkce"
-    return SOURCE_MANUAL_DEVICE_CODE
+    from aro_cli.auth_chatgpt import chatgpt_login
+    return chatgpt_login(args, another_account=bool(load_pool("openai-codex").entries()))
 
 
 _OAUTH_ADD_SPECS: dict[str, _OAuthAddSpec] = {
     "openai-codex": _OAuthAddSpec(
         login=_codex_login,
         token=lambda creds: creds["tokens"]["access_token"],
-        source=_codex_pool_source,
+        source=SOURCE_MANUAL_DEVICE_CODE,
         fields=lambda creds, provider: {
             "refresh_token": creds["tokens"].get("refresh_token"),
             "base_url": creds.get("base_url"),
@@ -412,14 +402,14 @@ def _add_credential(args, provider: str, pool, requested_type: str) -> PooledCre
 
     creds = spec.login(args)
     token = spec.token(creds)
-    label = (getattr(args, "label", None) or "").strip() or label_from_token(
+    label = (getattr(args, "label", None) or "").strip() or creds.get("label") or label_from_token(
         token, f"{provider}-oauth-{len(pool.entries()) + 1}")
     # Every account gets a distinct, self-contained pool entry instead of routing through a
     # singleton save path (which collapsed every added account into the latest login).
     # ``manual:*`` entries refresh from their own token pair, so they need no singleton shadow.
     entry = PooledCredential(
         provider=provider, id=uuid.uuid4().hex[:6], label=label, auth_type=spec.auth_type, priority=0,
-        source=spec.source(creds) if callable(spec.source) else spec.source,
+        source=spec.source,
         access_token=token, **spec.fields(creds, provider))
     existing = pool.entries()
     entry = pool.add_entry(entry)
@@ -529,18 +519,6 @@ def auth_list_command(args) -> None:
             )
             print(row.rstrip())
         print()
-    if not provider_filter or provider_filter in EXTERNAL_LOGIN_PROVIDERS:
-        _print_external_login_notice()
-
-
-def _print_external_login_notice() -> None:
-    """One line telling the user why no Codex CLI login shows up when adoption is off."""
-    from agent.credential_sources import EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE, adopt_external_logins_enabled
-    if not adopt_external_logins_enabled():
-        print(EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE)
-
-
-    _print_oauth_heal_notices()
 
 
 def _print_oauth_heal_notices() -> None:

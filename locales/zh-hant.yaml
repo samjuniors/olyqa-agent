@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "預估上下文：~{count} 個 token"
     detailed_after_first: "_（首次代理回應後可檢視詳細使用情況）_"
     no_data: "此工作階段沒有可用的使用資料。"
-    unknown_subcommand: "未知的 /usage 子命令:`{args}`。請嘗試 `/usage` 或 `/usage reset [--force]`。"
-    reset_wrong_provider: "儲存的用量重設僅在 openai-codex 提供者上可用。請先使用 `/model` 切換。"
+    unknown_subcommand: "未知的 /usage 子命令:`{args}`。請嘗試 `/usage`。"
   credits:
     not_logged_in: "未登入 Nous Portal。登入後即可查看額度餘額並儲值。"
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "等待進行中的執行完成後，優雅地重新啟動閘道"
   usage:
-    description: "顯示 token 用量與速率限制；`reset` 兌換已保留的 Codex 限制重設"
+    description: "顯示 token 用量與速率限制"
   subscription:
     description: "查看你的 Nous 方案，並在瀏覽器中變更"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "提示：使用 'all' 或 '*' 可啟用全部工具集"
     example: "範例：python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "未知的 /usage 子指令：{args}。請試試 /usage 或 /usage reset [--force]。"
-    reset_wrong_provider: "已儲備的用量重設僅適用於 openai-codex 提供方。"
-    reset_switch_hint: "請先用 `/model` 或 `olyqa auth` 切換。"
-    checking_reset_credits: "⏳ 正在檢查已儲備的重設額度..."
-    codex_timeout: "❌ 與 Codex 後端通訊逾時 — 請稍後再試。"
+    unknown_subcommand: "未知的 /usage 子指令：{args}。請試試 /usage。"
     no_api_calls: "(._.) 本工作階段尚未發出任何 API 呼叫。"
     header_session: "📊 工作階段 Token 用量"
     label_model: "模型："

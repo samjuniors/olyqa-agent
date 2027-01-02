@@ -3,7 +3,7 @@
 Tier (stated honestly): REAL ``hermes -z`` processes with ``model.provider: openai-codex``
 and a seeded two-login pool in ``auth.json``. Two vendor boundaries are faked:
 
-* the ChatGPT Codex Responses backend — ``HERMES_CODEX_BASE_URL`` points at
+* OpenAI's Responses API on a ChatGPT plan — ``HERMES_CODEX_BASE_URL`` points at
   ``FakeResponsesServer``, which accepts ONLY login A's bearer, so a reply proves which login
   served the turn;
 * the OpenAI OAuth token endpoint. Its URL is a hard-coded ``https://`` constant with no
@@ -51,7 +51,7 @@ KNOWN: dict[str, tuple[str, str]] = {
 }
 
 
-TOKEN_URL = "https://auth.openai.com/oauth/token"
+TOKEN_URL = "https://auth.openai.com/api/accounts/oauth/token"
 MODEL = "gpt-5.3-codex"
 
 _SHIM = '''\

@@ -66,7 +66,7 @@ OpenAI-compatible base URL continues to use the compatible client instead.
 | AI Gateway | `ai-gateway` | `AI_GATEWAY_API_KEY` |
 | OpenRouter | `openrouter` | `OPENROUTER_API_KEY` |
 | Nous Portal | `nous` | `olyqa setup --portal` (fresh) or `olyqa auth add nous` (OAuth) |
-| OpenAI Codex | `openai-codex` | `olyqa model` → **ChatGPT or Codex Subscription** (ChatGPT OAuth) |
+| ChatGPT | `openai-codex` | `olyqa model` → **ChatGPT subscription** |
 | GitHub Copilot | `copilot` | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, or `GITHUB_TOKEN` |
 | GitHub Copilot ACP | `copilot-acp` | External process (editor integration) |
 | Anthropic | `anthropic` | `ANTHROPIC_API_KEY` |
@@ -187,7 +187,7 @@ fallback_providers:
     key_env: LOCAL_API_KEY
 ```
 
-**Codex OAuth as fallback:**
+**A ChatGPT plan as fallback:**
 ```yaml
 fallback_providers:
   - provider: openai-codex
@@ -244,7 +244,7 @@ The task-specific chain is most precise and wins when present. The top-level `fa
 **Built-in text discovery chain (compression, web extract, title generation, etc.):**
 
 ```text
-OpenRouter → Nous Portal → Custom endpoint → Codex OAuth →
+OpenRouter → Nous Portal → Custom endpoint → ChatGPT plan →
 API-key providers (z.ai, Kimi, MiniMax, Xiaomi MiMo, Hugging Face, Anthropic) → give up
 ```
 
@@ -252,7 +252,7 @@ API-key providers (z.ai, Kimi, MiniMax, Xiaomi MiMo, Hugging Face, Anthropic) �
 
 ```text
 Main provider (if vision-capable) → OpenRouter → Nous Portal →
-Codex OAuth → Anthropic → Custom endpoint → give up
+ChatGPT plan → Anthropic → Custom endpoint → give up
 ```
 
 Those built-in chains run **only when no main provider is selected** (`model.provider: auto` or unset). Once you have picked a main provider, an unavailable main route with no `fallback_chain` / `fallback_providers` skips the auxiliary task with a warning instead of guessing another provider you happen to be logged into — an expired xAI or Codex session must never bill your Nous Portal or OpenRouter balance behind your back. Declare a fallback if you want one.
@@ -317,7 +317,7 @@ These options apply to `auxiliary:`, `compression:`, and `fallback_providers:` e
 | `"auto"` | Try providers in order until one works (default) | At least one provider configured |
 | `"openrouter"` | Force OpenRouter | `OPENROUTER_API_KEY` |
 | `"nous"` | Force Nous Portal | `olyqa auth` |
-| `"codex"` | Force Codex OAuth | `olyqa model` → ChatGPT or Codex Subscription |
+| `"codex"` | Force the ChatGPT plan | `olyqa model` → ChatGPT subscription |
 | `"main"` | Use whatever provider the main agent uses (auxiliary tasks only) | Active main provider configured |
 | `"anthropic"` | Force Anthropic native | `ANTHROPIC_API_KEY` |
 | `"llamacpp"` | Force the managed local llama.cpp server | Local model server running; when it is off, the local model name is never sent to another provider |

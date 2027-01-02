@@ -849,8 +849,8 @@ def _print_nonretryable_auth_guidance(
 
             _vlines(
                 agent,
-                "   💡 Codex OAuth token was rejected (HTTP 401). Your token may have been",
-                "      refreshed by another client (Codex CLI, VS Code) or another OLYQA profile.",
+                "   💡 ChatGPT sign-in was rejected (HTTP 401). Your token may have been",
+                "      refreshed by another OLYQA profile, or disconnected in ChatGPT settings.",
                 f"      Sign this profile in again: `{oauth_relogin_command(provider)}`",
             )
         elif provider == "xai-oauth":

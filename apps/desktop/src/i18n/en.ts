@@ -4869,7 +4869,7 @@ export const en: Translations = {
       '/blueprint': 'Set up an automation from a blueprint template',
       '/browser': 'Manage the agent browser [connect|disconnect|status|use]',
       '/palette': 'Open the fuzzy command palette (also Ctrl+P)',
-      '/usage': 'Show token usage and rate limits; `reset` redeems a banked Codex limit reset',
+      '/usage': 'Show token usage and rate limits',
       '/subscription': 'View your Nous plan and change it in the browser',
       '/topup': 'Show your Nous balance and manage billing on the portal',
       '/platform': 'Pause, resume, or list a failing gateway platform',

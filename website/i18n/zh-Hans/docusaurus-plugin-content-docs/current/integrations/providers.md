@@ -15,7 +15,7 @@ sidebar_position: 1
 | 提供商 | 配置方式 |
 |----------|-------|
 | **Nous Portal** | `olyqa model`（OAuth，订阅制） |
-| **OpenAI Codex** | `olyqa model` → **ChatGPT or Codex Subscription**（ChatGPT OAuth，使用 Codex 模型） |
+| **ChatGPT** | `olyqa model` → **ChatGPT subscription**（在浏览器中登录 ChatGPT） |
 | **GitHub Copilot** | `olyqa model`（OAuth 设备码流程，`COPILOT_GITHUB_TOKEN`、`GH_TOKEN` 或 `gh auth token`） |
 | **GitHub Copilot ACP** | `olyqa model`（在本地生成 `copilot --acp --stdio` 子进程） |
 | **Anthropic** | `olyqa model` 或 `ANTHROPIC_API_KEY`（仅支持 API key，见下方说明） |
@@ -66,12 +66,12 @@ olyqa portal info        # 随时查看登录状态和路由信息
 **完整详情：** 参见专属的 [Nous Portal 集成页面](./nous-portal.md)（订阅内容、模型目录、故障排查）以及分步指南[使用 Nous Portal 运行 OLYQA](../guides/run-hermes-with-nous-portal.md)。
 
 
-:::info Codex 说明
-OpenAI Codex 提供商通过设备码（device code）认证——打开一个 URL 并输入验证码。OLYQA 将生成的凭据存储在 `~/.olyqa/auth.json` 的自有认证存储中，并在存在 `~/.codex/auth.json` 时可导入现有的 Codex CLI 凭据。无需安装 Codex CLI。
+:::info ChatGPT 说明
+OLYQA 使用 OpenAI 面向本地开源应用的 [Sign in with ChatGPT](https://developers.openai.com/siwc/token-sharing-open-source)。运行 `olyqa model` → **ChatGPT subscription**（或 `olyqa auth add openai-codex`）会打开浏览器，您在其中批准 OLYQA。浏览器必须位于运行 OLYQA 的电脑上；通过 SSH 使用时，请使用命令打印的隧道命令（参见 [OAuth over SSH](../guides/oauth-over-ssh.md)）。凭据存储在 `~/.olyqa/auth.json`。OLYQA 不使用 Codex CLI，也不读取其登录信息。OLYQA 1.0.4 及更早版本的 ChatGPT 登录已失效，请重新登录。
 
-如果 token 刷新因终端错误（HTTP 4xx、`invalid_grant`、授权被撤销等）失败，OLYQA 会将该刷新 token 标记为失效并停止重试，避免出现大量重复的认证失败。下一次请求会显示类型化的重新认证提示。运行 `olyqa auth add openai-codex`（或 `olyqa model` → **ChatGPT or Codex Subscription**）开始新的设备码登录；成功交换后隔离状态自动解除。
+如果 token 刷新因终端错误（HTTP 4xx、`invalid_grant`、授权被撤销等）失败，OLYQA 会将该刷新 token 标记为失效并停止重试，避免出现大量重复的认证失败。下一次请求会显示类型化的重新认证提示。运行 `olyqa auth add openai-codex`（或 `olyqa model` → **ChatGPT subscription**）重新登录；成功交换后隔离状态自动解除。
 
-在 Python/OpenSSL 3.5+ 上，如果网络中间设备拒绝 X25519MLKEM768 等后量子密钥交换组，设备码登录可能报 `[SSL: UNEXPECTED_EOF_WHILE_READING]` 或 TLS 握手超时（此时 curl 仍可能正常）。OLYQA 不会修改默认 TLS 策略。请在运行 `olyqa model` 前将 `OPENSSL_CONF` 指向一个把 `Groups` 限制为经典曲线的配置文件，或用 TLS 1.2 进行诊断：
+在 Python/OpenSSL 3.5+ 上，如果网络中间设备拒绝 X25519MLKEM768 等后量子密钥交换组，登录可能报 `[SSL: UNEXPECTED_EOF_WHILE_READING]` 或 TLS 握手超时（此时 curl 仍可能正常）。OLYQA 不会修改默认 TLS 策略。请在运行 `olyqa model` 前将 `OPENSSL_CONF` 指向一个把 `Groups` 限制为经典曲线的配置文件，或用 TLS 1.2 进行诊断：
 
 ```ini
 openssl_conf = openssl_init

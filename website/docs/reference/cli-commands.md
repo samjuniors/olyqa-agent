@@ -683,7 +683,6 @@ olyqa auth list openrouter                              # Show specific provider
 olyqa auth add openrouter --api-key sk-or-v1-xxx        # Add API key
 olyqa auth add openrouter --type oauth                  # Browser login (OpenRouter PKCE) mints a key for you
 olyqa auth add openai-codex --type oauth --priority 0   # Add an account and try it first
-olyqa auth add openai-codex --browser                   # Codex: browser auth-code + PKCE on localhost:1455 instead of device code
 olyqa auth remove openrouter 2                          # Remove by index
 olyqa auth priority openrouter backup-key 0             # Move a credential to the front of fill_first order
 olyqa auth reset openrouter                             # Clear cooldowns
@@ -698,13 +697,12 @@ Subcommands: `add`, `list`, `remove`, `reset`, `priority`, `refresh`, `status`, 
 
 ## `olyqa usage`
 
-The account-limits block of the `/usage` slash command — Codex 5-hour / weekly windows, plan and banked
-resets; OpenRouter credits — without starting a session, so shell scripts and cron
+The account-limits block of the `/usage` slash command — Nous Portal and OpenRouter credits, or where to see your usage — without starting a session, so shell scripts and cron
 jobs can read it.
 
 ```bash
 olyqa usage                          # configured model provider, human-readable block
-olyqa usage --provider openai-codex  # a specific provider
+olyqa usage --provider openrouter    # a specific provider
 olyqa usage --json                   # one JSON document on stdout
 ```
 
@@ -722,7 +720,7 @@ has no usage endpoint, or the fetch fails (stdout stays empty).
 
 ```json
 {
-  "provider": "openai-codex",
+  "provider": "example",
   "source": "usage_api",
   "title": "Account limits",
   "plan": "Plus",
@@ -731,7 +729,7 @@ has no usage endpoint, or the fetch fails (stdout stays empty).
     {"label": "Session", "used_percent": 37.0, "resets_at": "2026-09-19T21:00:00+00:00", "detail": null},
     {"label": "Weekly", "used_percent": 12.5, "resets_at": "2026-09-25T09:00:00+00:00", "detail": null}
   ],
-  "details": ["You have 1 reset banked - use /usage reset to activate"],
+  "details": [],
   "unavailable_reason": null
 }
 ```

@@ -1425,7 +1425,7 @@ class TestBuildAssistantMessage:
         checkpoint = {
             "type": "compaction",
             "encrypted_content": "opaque-checkpoint",
-            "_issuer_kind": "codex_backend",
+            "_issuer_kind": "chatgpt_plan",
         }
         msg = _mock_assistant_msg(content="Compacted")
         msg.codex_reasoning_items = [checkpoint]
@@ -1447,7 +1447,7 @@ class TestBuildAssistantMessage:
         checkpoint = {
             "type": "compaction",
             "encrypted_content": "opaque-checkpoint",
-            "_issuer_kind": "codex_backend",
+            "_issuer_kind": "chatgpt_plan",
         }
         msg = _mock_assistant_msg(content="Compacted")
         msg.codex_reasoning_items = [checkpoint]

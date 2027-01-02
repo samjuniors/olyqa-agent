@@ -80,12 +80,20 @@ _PERPLEXITY_RESERVED_TOOL_NAMES = (
     "people_search",
     "finance_search",
 )
-# xAI and OpenAI Responses (api.openai.com and the ChatGPT Codex backend) reserve ``tool_search``
+# xAI and OpenAI Responses (api.openai.com, by API key or ChatGPT plan) reserve ``tool_search``
 # for their native Tool Search ("Function 'tool_search.tool_search' not allowed in reserved
 # namespace 'tool_search'", #83122 / #95003).
 _XAI_RESERVED_TOOL_NAMES = ("tool_search",)
-_OPENAI_RESPONSES_HOSTS = frozenset({"api.openai.com", "chatgpt.com"})
+_OPENAI_RESPONSES_HOSTS = frozenset({"api.openai.com"})
 _RESERVED_TOOL_ALIAS_PREFIX = "hermes_"
+
+# Request fields OpenAI answers with HTTP 400 on a ChatGPT plan, whoever set them (request_overrides):
+# https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations
+_CHATGPT_PLAN_UNSUPPORTED_FIELDS = (
+    "background", "conversation", "max_output_tokens", "max_tool_calls", "metadata", "moderation",
+    "multi_agent", "previous_response_id", "prompt", "prompt_cache_retention", "safety_identifier",
+    "service_tier", "temperature", "top_logprobs", "top_p", "truncation", "user",
+)
 
 # Reverse map used ONLY when normalize_response runs on a transport that never
 # built a request; real requests carry request-local ``_last_wire_aliases``.
@@ -194,7 +202,7 @@ def _openai_prefers_native_web_search() -> bool:
     difference: it fails CLOSED (False). A resolution failure must leave the client-side
     OLYQA tool in place rather than swap in a built-in the endpoint might reject.
 
-    Only consulted for the Codex backend (``chatgpt.com/backend-api/codex``); a custom
+    Only consulted for a ChatGPT plan sign-in (``openai-codex``); a custom
     OpenAI-compatible endpoint does not implement the server-side tool.
     """
     try:
@@ -656,23 +664,22 @@ class ResponsesApiTransport(ProviderTransport):
         """Build Responses API kwargs (calls convert_messages/convert_tools internally).
 
         params: instructions, reasoning_config ({effort, enabled}), session_id (transcript id;
-        Codex header; cache-scope fallback), cache_scope_id (rotation-stable scope for the
+        cache-scope fallback), cache_scope_id (rotation-stable scope for the
         cache key / xAI conv header), max_tokens, timeout, request_overrides, provider, base_url,
         is_github_responses, is_codex_backend, is_xai_responses, github_reasoning_extra,
         context_management, replay_encrypted_reasoning.
 
         params: instructions: str — system prompt (extracted from messages[0] if not given)
         reasoning_config: dict | None — {effort, enabled} session_id: str | None — transcript/session id;
-        drives the Codex ``session_id`` header, and is the cache-scope fallback when no ``cache_scope_id``
+        the cache-scope fallback when no ``cache_scope_id``
         is given cache_scope_id: str | None — rotation-stable logical scope id (compression-lineage root;
         see agent/prompt_cache_scope.py). Preferred over session_id when deriving the prompt_cache_key
-        content hash and the xAI x-grok-conv-id header; the Codex x-client-request-id header mirrors the
-        resulting body key. Keeps the cache warm across context-compression session rotation (#79017)
+        content hash and the xAI x-grok-conv-id header. Keeps the cache warm across context-compression session rotation (#79017)
         max_tokens: int | None — max_output_tokens timeout: float | None — per-request timeout forwarded to
         the SDK request_overrides: dict | None — extra kwargs merged in provider: str | None — provider name
         for backend-specific logic base_url: str | None — endpoint URL base_url_hostname: str | None —
         hostname for backend detection is_github_responses: bool — Copilot/GitHub models backend
-        is_codex_backend: bool — chatgpt.com/backend-api/codex is_xai_responses: bool — xAI/Grok backend
+        is_codex_backend: bool — a ChatGPT plan sign-in is_xai_responses: bool — xAI/Grok backend
         github_reasoning_extra: dict | None — Copilot reasoning params
         """
         from agent.prompt_builder import DEFAULT_AGENT_IDENTITY
@@ -790,15 +797,8 @@ class ResponsesApiTransport(ProviderTransport):
             kwargs.pop("timeout", None)
 
         if is_codex_backend:
-            # SDK kwarg -> HTTP headers. ``session_id`` = raw physical id (transcript
-            # identity); ``x-client-request-id`` mirrors the body cache key so both agree.
-            headers = {
-                "session_id": str(session_id) if session_id else None,
-                "x-client-request-id": kwargs.get("prompt_cache_key") or _bounded_prompt_cache_key(_cache_scope),
-            }
-            headers = {k: v for k, v in headers.items() if v}
-            if headers:
-                _merge_extra_headers(kwargs, **headers)
+            for field in _CHATGPT_PLAN_UNSUPPORTED_FIELDS:
+                kwargs.pop(field, None)
         elif params.get("max_tokens") is not None:
             kwargs["max_output_tokens"] = params["max_tokens"]
 
@@ -885,7 +885,7 @@ class ResponsesApiTransport(ProviderTransport):
     ) -> dict:
         """Validate and sanitize Codex API kwargs before the call.
 
-        ``sanitize_harmony_tokens`` is for the ChatGPT Codex backend only (rejects literal Harmony tokens).
+        ``sanitize_harmony_tokens`` is for the ChatGPT plan only (rejects literal Harmony tokens).
         """
         from agent.codex_responses_adapter import _preflight_codex_api_kwargs
 

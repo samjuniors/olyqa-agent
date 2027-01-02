@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "Орієнтовний контекст: ~{count} токенів"
     detailed_after_first: "_(Детальне використання доступне після першої відповіді агента)_"
     no_data: "Дані про використання для цього сеансу відсутні."
-    unknown_subcommand: "Невідома підкоманда /usage: `{args}`. Спробуйте `/usage` або `/usage reset [--force]`."
-    reset_wrong_provider: "Накопичені скидання лімітів доступні лише з провайдером openai-codex. Спочатку перемкніться через `/model`."
+    unknown_subcommand: "Невідома підкоманда /usage: `{args}`. Спробуйте `/usage`."
   credits:
     not_logged_in: "Ви не ввійшли в Nous Portal. Увійдіть, щоб переглянути баланс кредитів і поповнити його."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "Плавно перезапустити шлюз після завершення активних запусків"
   usage:
-    description: "Показати використання токенів і обмеження швидкості; `reset` активує накопичене скидання ліміту Codex"
+    description: "Показати використання токенів і обмеження швидкості"
   subscription:
     description: "Переглянути ваш тариф Nous і змінити його в браузері"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "Порада: використовуйте 'all' або '*', щоб увімкнути всі набори інструментів"
     example: "Приклад: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Невідома підкоманда /usage: {args}. Спробуйте /usage або /usage reset [--force]."
-    reset_wrong_provider: "Накопичені скидання лімітів доступні лише з провайдером openai-codex."
-    reset_switch_hint: "Спочатку перемкніться через `/model` або `olyqa auth`."
-    checking_reset_credits: "⏳ Перевірка накопичених кредитів скидання..."
-    codex_timeout: "❌ Час очікування відповіді від бекенда Codex минув — спробуйте трохи пізніше."
+    unknown_subcommand: "Невідома підкоманда /usage: {args}. Спробуйте /usage."
     no_api_calls: "(._.) У цьому сеансі ще не було викликів API."
     header_session: "📊 Використання токенів сеансу"
     label_model: "Модель:"

@@ -76,12 +76,10 @@ from aro_cli.auth_xai import (  # noqa: F401  re-exported
     _xai_oauth_request_device_code, _xai_proactive_refresh_skew_seconds,
     _xai_validate_inference_base_url, refresh_xai_oauth_pure, resolve_xai_oauth_runtime_credentials)
 from aro_cli.auth_codex import (  # noqa: F401  re-exported
-    _codex_access_token_is_expiring, _codex_device_code_login, _codex_http_client,
-    _codex_pool_rate_limit_status, _codex_quota_probe_cache, _codex_usage_probe_url,
-    _import_codex_cli_tokens, _is_codex_rate_limit_shaped, _login_openai_codex,
-    _probe_codex_quota_restored, _read_codex_tokens, _refresh_codex_auth_tokens,
-    _refresh_expired_codex_probe_token, _save_codex_tokens, clear_codex_pool_quota_cooldowns,
-    refresh_codex_oauth_pure, resolve_codex_runtime_credentials)
+    CHATGPT_DEAD_REFRESH_CODES, _codex_access_token_is_expiring, _codex_http_client,
+    _codex_pool_rate_limit_status, _is_codex_rate_limit_shaped, _login_openai_codex, _read_codex_tokens,
+    _refresh_codex_auth_tokens, _save_codex_tokens, is_codex_cli_client_token, refresh_codex_oauth_pure,
+    resolve_codex_runtime_credentials)
 from aro_cli.auth_spotify import (  # noqa: F401  re-exported
     _refresh_spotify_oauth_state, get_spotify_auth_status, login_spotify_command,
     resolve_spotify_runtime_credentials)
@@ -100,7 +98,7 @@ from aro_cli.auth_constants import (  # noqa: F401  re-exported
     MINIMAX_OAUTH_CN_INFERENCE, MINIMAX_OAUTH_REFRESH_SKEW_SECONDS, DEFAULT_QWEN_BASE_URL,
     DEFAULT_GITHUB_MODELS_BASE_URL, DEFAULT_COPILOT_ACP_BASE_URL, DEFAULT_OLLAMA_CLOUD_BASE_URL,
     DEFAULT_ACTUAL_BASE_URL, DEFAULT_ACTUAL_LOCAL_BASE_URL, STEPFUN_STEP_PLAN_INTL_BASE_URL,
-    STEPFUN_STEP_PLAN_CN_BASE_URL, CODEX_OAUTH_CLIENT_ID, CODEX_OAUTH_TOKEN_URL,
+    STEPFUN_STEP_PLAN_CN_BASE_URL,
     CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, XAI_OAUTH_CLIENT_ID, XAI_OAUTH_SCOPE,
     XAI_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, QWEN_ACCESS_TOKEN_REFRESH_SKEW_SECONDS,
     DEFAULT_SPOTIFY_ACCOUNTS_BASE_URL, DEFAULT_SPOTIFY_API_BASE_URL, SPOTIFY_DOCS_URL,
@@ -178,7 +176,7 @@ _REGISTRY_ROWS: Tuple[Any, ...] = (
         "nous", "Nous Portal", "oauth_device_code", portal_base_url=DEFAULT_NOUS_PORTAL_URL,
         inference_base_url=DEFAULT_NOUS_INFERENCE_URL, client_id=DEFAULT_NOUS_CLIENT_ID,
         scope=DEFAULT_NOUS_SCOPE),
-    ProviderConfig("openai-codex", "OpenAI Codex", "oauth_external", inference_base_url=DEFAULT_CODEX_BASE_URL),
+    ProviderConfig("openai-codex", "ChatGPT", "oauth_external", inference_base_url=DEFAULT_CODEX_BASE_URL),
     ("openai-api", "OpenAI API", "https://api.openai.com/v1", ("OPENAI_API_KEY",), "OPENAI_BASE_URL"),
     ProviderConfig(
         "xai-oauth", "xAI Grok OAuth (SuperGrok / Premium+)", "oauth_external",
@@ -827,7 +825,14 @@ def _provider_state_in(store: Dict[str, Any], provider_id: str) -> Optional[Dict
     """Shallow copy of ``store["providers"][provider_id]`` when it is a dict, else None."""
     providers = store.get("providers") if store else None
     state = providers.get(provider_id) if isinstance(providers, dict) else None
-    return dict(state) if isinstance(state, dict) else None
+    if not isinstance(state, dict) or (provider_id == "openai-codex" and _is_codex_cli_client_state(state)):
+        return None
+    return dict(state)
+
+
+def _is_codex_cli_client_state(state: Any) -> bool:
+    tokens = state.get("tokens") if isinstance(state, dict) else None
+    return isinstance(tokens, dict) and is_codex_cli_client_token(tokens.get("access_token"))
 
 
 def _load_provider_state_with_source(
@@ -953,36 +958,56 @@ def is_runtime_provider_routable(provider_id: str) -> bool:
 
 
 def _is_claude_plan_row(row: Any) -> bool:
-    """An ``anthropic`` pool row saved by the Claude plan sign-in older versions offered."""
     if not isinstance(row, dict) or str(row.get("access_token")).startswith("sk-ant-api"):
         return False  # a Console key, however an older version labelled it
     return str(row.get("auth_type") or "").strip().lower() == "oauth" or is_claude_plan_token(row.get("access_token"))
 
 
-def _pool_without_claude_plan(store: Dict[str, Any]) -> Dict[str, Any]:
+# Pool rows from sign-ins older versions offered and OLYQA no longer uses: the Claude plan, and
+# ChatGPT under the Codex CLI's client ID.
+_RETIRED_SIGN_IN_ROWS: Dict[str, Callable[[Any], bool]] = {
+    "anthropic": _is_claude_plan_row,
+    "openai-codex": lambda row: isinstance(row, dict) and is_codex_cli_client_token(row.get("access_token")),
+}
+
+
+def _pool_without_retired_sign_ins(store: Dict[str, Any]) -> Dict[str, Any]:
     pool = store.get("credential_pool")
     pool = pool if isinstance(pool, dict) else {}
-    rows = pool.get("anthropic")
-    if isinstance(rows, list) and any(map(_is_claude_plan_row, rows)):
-        pool = {**pool, "anthropic": [row for row in rows if not _is_claude_plan_row(row)]}
+    for provider, retired in _RETIRED_SIGN_IN_ROWS.items():
+        rows = pool.get(provider)
+        if isinstance(rows, list) and any(map(retired, rows)):
+            pool = {**pool, provider: [row for row in rows if not retired(row)]}
     return pool
 
 
-def forget_claude_plan_sign_in() -> None:
-    """Delete a Claude plan sign-in an older version saved in this home: its ``auth.json`` rows and
-    ``.anthropic_oauth.json``. Claude Code's own ``~/.claude`` files are never touched."""
+def _without_retired_sign_ins(store: Dict[str, Any]) -> Dict[str, Any]:
+    providers = store.get("providers")
+    kept = {**store, "credential_pool": _pool_without_retired_sign_ins(store)}
+    if isinstance(providers, dict) and _is_codex_cli_client_state(providers.get("openai-codex")):
+        kept["providers"] = {k: v for k, v in providers.items() if k != "openai-codex"}
+    return kept
+
+
+def forget_retired_sign_ins() -> None:
+    """Delete sign-ins an older version saved in this home and OLYQA no longer uses: the Claude plan
+    (``auth.json`` rows, ``.anthropic_oauth.json``) and ChatGPT under the Codex CLI's client ID. The
+    files Claude Code (``~/.claude``) and the Codex CLI (``~/.codex``) keep are never touched."""
     with suppress(OSError):
         for path in get_hermes_home().glob(".anthropic_oauth.json*"):
             path.unlink()
 
     store = _load_auth_store()
-    if _pool_without_claude_plan(store) == store.get("credential_pool", {}):
+    if _without_retired_sign_ins(store) == {"credential_pool": {}, **store}:
         return
     with _auth_store_lock():
         store = _load_auth_store()
-        store["credential_pool"] = _pool_without_claude_plan(store)
-        _save_auth_store(store)
-    logger.warning("Removed the saved Claude plan sign-in. %s", CLAUDE_PLAN_NOT_SUPPORTED)
+        kept = _without_retired_sign_ins(store)
+        _save_auth_store(dict(kept))
+    if kept["credential_pool"].get("anthropic") != _store_section(store, "credential_pool").get("anthropic"):
+        logger.warning("Removed the saved Claude plan sign-in. %s", CLAUDE_PLAN_NOT_SUPPORTED)
+    else:
+        logger.warning("Removed a ChatGPT sign-in made by an older version. Sign in with ChatGPT again to use your plan.")
 
 
 def read_credential_pool(provider_id: Optional[str] = None) -> Dict[str, Any]:
@@ -990,8 +1015,8 @@ def read_credential_pool(provider_id: Optional[str] = None) -> Dict[str, Any]:
 
     In profile mode the global-root ``auth.json`` is a read-only fallback applied per provider ONLY
     when the profile has zero entries for it (``olyqa auth add`` in the profile shadows global)."""
-    pool = _pool_without_claude_plan(_load_auth_store())
-    global_pool = _pool_without_claude_plan(_load_global_auth_store())
+    pool = _pool_without_retired_sign_ins(_load_auth_store())
+    global_pool = _pool_without_retired_sign_ins(_load_global_auth_store())
 
     if provider_id is None:
         merged = dict(pool)
@@ -1403,6 +1428,7 @@ def clear_provider_auth(provider_id: Optional[str] = None) -> bool:
         if not target:
             return False
         cleared = False
+        signed_in = _chatgpt_token_pairs(auth_store) if target == "openai-codex" else set()
         for section in ("providers", "credential_pool"):
             entries = _store_section(auth_store, section)
             if target in entries:
@@ -1413,7 +1439,18 @@ def clear_provider_auth(provider_id: Optional[str] = None) -> bool:
             cleared = True
         if cleared:
             _save_auth_store(auth_store)
-        return cleared
+    if signed_in:
+        from aro_cli.auth_chatgpt import revoke_chatgpt_sign_in
+        for access_token, refresh_token in signed_in:
+            revoke_chatgpt_sign_in(access_token, refresh_token)
+    return cleared
+
+
+def _chatgpt_token_pairs(auth_store: Dict[str, Any]) -> set:
+    rows = _store_section(auth_store, "credential_pool").get("openai-codex")
+    state = _provider_state_in(auth_store, "openai-codex") or {}
+    return {(row["access_token"], row["refresh_token"]) for row in [state.get("tokens"), *(rows or [])]
+            if isinstance(row, dict) and row.get("access_token") and row.get("refresh_token")}
 
 
 def deactivate_provider() -> None:
@@ -2022,7 +2059,7 @@ OAUTH_PROVIDER_FLOWS: Dict[str, OAuthProviderFlow] = {
         terminal_refresh_codes=_OAUTH_GRANT_DEAD_CODES | _NOUS_AUTH_MISSING_CODES, logout_from_config=True),
     "openai-codex": OAuthProviderFlow(
         "openai-codex", "resolve_codex_runtime_credentials", "get_codex_auth_status",
-        terminal_refresh_codes=_OAUTH_GRANT_DEAD_CODES | {"codex_refresh_failed", "codex_auth_missing_refresh_token"},
+        terminal_refresh_codes=CHATGPT_DEAD_REFRESH_CODES | {"codex_refresh_failed", "codex_auth_missing_refresh_token"},
         logout_from_config=True),
     "xai-oauth": OAuthProviderFlow(
         "xai-oauth", "resolve_xai_oauth_runtime_credentials", "get_xai_oauth_auth_status",
@@ -2056,7 +2093,7 @@ def _codex_pool_rate_limited_status() -> Optional[Dict[str, Any]]:
         "source": f"pool:{rate_limit.get('label') or 'unknown'}", "rate_limited": True,
         "error_code": CODEX_RATE_LIMITED_CODE,
         "error": (rate_limit.get("message")
-                  or "Codex provider quota exhausted; retry after the usage limit resets."),
+                  or "ChatGPT plan limit reached; retry after it resets."),
         "reset_at": rate_limit.get("reset_at")}
 
 

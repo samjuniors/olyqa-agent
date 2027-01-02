@@ -31,6 +31,10 @@ def normalize_route_base_url(base_url: Any) -> str:
     route_host = parsed.netloc.rsplit("@", 1)[-1]
     if route_host.startswith("[") or ":" in host:
         host = f"[{host}]"
+    if host == "chatgpt.com":
+        # Saved by versions up to 1.0.4 for openai-codex, which now uses OpenAI's public API.
+        from aro_cli.auth_constants import DEFAULT_CODEX_BASE_URL
+        return DEFAULT_CODEX_BASE_URL
     if port is not None and (scheme, port) not in {("http", 80), ("https", 443)}:
         host = f"{host}:{port}"
     if "@" in parsed.netloc:

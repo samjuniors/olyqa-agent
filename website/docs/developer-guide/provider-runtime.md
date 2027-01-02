@@ -62,7 +62,7 @@ Current provider families include (see `plugins/model-providers/` for the comple
 - AI Gateway (Vercel)
 - OpenRouter
 - Nous Portal
-- OpenAI Codex
+- ChatGPT plan (`openai-codex`)
 - Copilot / Copilot ACP
 - Anthropic (native)
 - Google / Gemini (`gemini`)
@@ -151,9 +151,9 @@ Native Anthropic uses an API key (`ANTHROPIC_API_KEY`, or a key added with `olyq
 - OLYQA picks up a replaced key before native Messages API calls
 - OLYQA still retries once on a 401 after rebuilding the Anthropic client, as a fallback path
 
-## OpenAI Codex path
+## ChatGPT plan path
 
-Codex uses a separate Responses API path:
+The `openai-codex` provider uses the Responses API with a ChatGPT sign-in:
 
 - `api_mode = codex_responses`
 - dedicated credential resolution and auth store support

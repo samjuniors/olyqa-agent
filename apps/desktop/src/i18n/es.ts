@@ -1513,7 +1513,7 @@ export const esOverrides = {
       },
       compression: {
         enabled: 'Resume contexto antiguo cuando las conversaciones crecen.',
-        codexGpt55Autoraise: 'Sube la compresión al 85 % para los modelos compatibles de ChatGPT Codex OAuth.'
+        codexGpt55Autoraise: 'Sube la compresión al 85 % para los modelos compatibles de ChatGPT.'
       },
       auxiliary: {
         compression: {
@@ -4928,8 +4928,7 @@ export const esOverrides = {
       '/blueprint': 'Configurar una automatización a partir de una plantilla',
       '/browser': 'Gestionar el navegador del agente [connect|disconnect|status|use]',
       '/palette': 'Abrir la paleta de comandos aproximada (también Ctrl+P)',
-      '/usage':
-        'Mostrar el uso de tokens y los límites de frecuencia; `reset` canjea un restablecimiento de límite de Codex acumulado',
+      '/usage': 'Mostrar el uso de tokens y los límites de frecuencia',
       '/subscription': 'Ver tu plan de Nous y cambiarlo en el navegador',
       '/topup': 'Mostrar tu saldo de Nous y gestionar la facturación en el portal',
       '/platform': 'Pausar, reanudar o listar una plataforma del gateway que falla',

@@ -2690,6 +2690,7 @@ export type OAuthStartResponse =
   | {
       session_id: string;
       flow: "device_code";
+      /** Empty when the browser comes straight back and there is no code to type (ChatGPT). */
       user_code: string;
       verification_url: string;
       expires_in: number;

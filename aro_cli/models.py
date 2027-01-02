@@ -1156,8 +1156,10 @@ def _strip_vendor_prefix(model_id: str) -> str:
     return raw.split("/", 1)[1] if "/" in raw else raw
 
 
-def model_supports_fast_mode(model_id: Optional[str]) -> bool:
-    """Return whether OLYQA should expose the /fast toggle for this model."""
+def model_supports_fast_mode(model_id: Optional[str], provider: Optional[str] = None) -> bool:
+    """Return whether OLYQA should expose the /fast toggle for this model (never on a ChatGPT plan)."""
+    if provider and normalize_provider(provider) == "openai-codex":
+        return False
     from agent.model_metadata import is_grok_46_family
 
     return (
@@ -1189,7 +1191,6 @@ def _fast_mode_route_supported(
         allowed = {
             "openai": "api.openai.com",
             "openai-api": "api.openai.com",
-            "openai-codex": "chatgpt.com",
         }
     if provider and normalize_provider(provider) not in allowed:
         return False
@@ -1336,7 +1337,7 @@ def _codex_catalog(normalized: str, force_refresh: bool) -> list[str]:
     # refreshes or persists a credential, so an expired stored token means the hardcoded catalog
     # until the runtime lease refreshes it.
     # The token and the host it is routed to come from the same resolution (#121486): a pooled
-    # gateway key is only ever sent to that gateway, never to the chatgpt.com default.
+    # gateway key is only ever sent to that gateway, never to OpenAI.
     base_url = None
     try:
         from aro_cli.auth import _codex_access_token_is_expiring, resolve_codex_runtime_credentials

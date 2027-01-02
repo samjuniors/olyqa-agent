@@ -265,28 +265,6 @@ class TestTransportWiring:
         k3 = transport.build_kwargs(**base, session_id="rotated-1")
         assert k3["prompt_cache_key"] != k1["prompt_cache_key"]
 
-    def test_codex_session_header_keeps_physical_id(self):
-        """Transcript identity (#57012 contract) must NOT be rewritten."""
-        from agent.transports.codex import ResponsesApiTransport
-
-        transport = ResponsesApiTransport()
-        kwargs = transport.build_kwargs(
-            model="gpt-5.5",
-            messages=[
-                {"role": "system", "content": "sys"},
-                {"role": "user", "content": "hi"},
-            ],
-            tools=[],
-            session_id="rotated-1",
-            cache_scope_id="root-sess",
-            is_codex_backend=True,
-        )
-        assert kwargs["extra_headers"]["session_id"] == "rotated-1"
-        # Routing header mirrors the body's scoped cache key.
-        assert kwargs["extra_headers"]["x-client-request-id"] == kwargs[
-            "prompt_cache_key"
-        ]
-
     def test_xai_conv_id_uses_logical_scope(self):
         from agent.transports.codex import ResponsesApiTransport
 

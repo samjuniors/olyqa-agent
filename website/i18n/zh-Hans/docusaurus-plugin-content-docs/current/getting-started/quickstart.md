@@ -101,7 +101,7 @@ olyqa setup --portal
 | Provider | 说明 | 配置方式 |
 |----------|-----------|---------------|
 | **Nous Portal** | 订阅制，零配置 | 通过 `olyqa model` 进行 OAuth 登录 |
-| **OpenAI Codex** | ChatGPT 或 Codex 订阅，使用 Codex 模型 | 通过 `olyqa model` → **ChatGPT or Codex Subscription** 进行设备码认证 |
+| **ChatGPT** | ChatGPT 套餐 | 通过 `olyqa model` → **ChatGPT subscription** 在浏览器中登录 ChatGPT |
 | **Anthropic** | 直接使用 Claude 模型，按 token 付费 | `olyqa model`，使用 Anthropic API key |
 | **OpenRouter** | 跨多个 provider 的多模型路由 | 输入 API key |
 | **Z.AI** | GLM / Zhipu 托管模型 | 设置 `GLM_API_KEY` / `ZAI_API_KEY` |

@@ -1734,7 +1734,7 @@ These options apply to **auxiliary task configs** (`auxiliary:`, `compression:`)
 | `"auto"` | Best available (default). Vision tries OpenRouter → Nous → Codex. | — |
 | `"openrouter"` | Force OpenRouter — routes to any model (Gemini, GPT-4o, Claude, etc.) | `OPENROUTER_API_KEY` |
 | `"nous"` | Force Nous Portal | `olyqa auth` |
-| `"codex"` | Force Codex OAuth (ChatGPT account). Set `model` explicitly (e.g. `gpt-5.4`). | `olyqa model` → ChatGPT or Codex Subscription |
+| `"codex"` | Force the ChatGPT plan. Set `model` explicitly (e.g. `gpt-5.4`). | `olyqa model` → ChatGPT subscription |
 | `"minimax-oauth"` | Force MiniMax OAuth (browser login, no API key). Uses MiniMax-M2.7-highspeed for auxiliary tasks. | `olyqa model` → MiniMax (OAuth) |
 | `"xai-oauth"` | Force xAI Grok OAuth (browser login for SuperGrok or X Premium+ subscribers, no API key). Same OAuth token covers chat, TTS, image, video, and transcription. | `olyqa model` → xAI Grok OAuth (SuperGrok / Premium+) |
 | `"main"` | Use your active custom/main endpoint. This can come from `OPENAI_BASE_URL` + `OPENAI_API_KEY` or from a custom endpoint saved via `olyqa model` / `config.yaml`. Works with OpenAI, local models, or any OpenAI-compatible API. **Auxiliary tasks only — not valid for `model.provider`.** | Custom endpoint credentials + base URL |
@@ -1783,12 +1783,12 @@ auxiliary:
     model: "openai/gpt-4o"      # or "google/gemini-2.5-flash", etc.
 ```
 
-**Using Codex OAuth** (ChatGPT Pro/Plus account — no API key needed):
+**Using a ChatGPT plan** (no API key needed):
 ```yaml
 auxiliary:
   vision:
-    provider: "codex"     # uses your ChatGPT OAuth token
-    model: "gpt-5.4"      # no implicit default on the Codex route
+    provider: "codex"     # uses your ChatGPT sign-in
+    model: "gpt-5.4"      # no implicit default on a ChatGPT plan
 ```
 
 **Using MiniMax OAuth** (browser login, no API key needed):
@@ -1811,7 +1811,7 @@ auxiliary:
 `provider: "main"` uses whatever provider OLYQA uses for normal chat — whether that's a named custom provider (e.g. `beans`), a built-in provider like `openrouter`, or a legacy `OPENAI_BASE_URL` endpoint.
 
 :::tip
-If you use Codex OAuth as your main model provider, vision works automatically — no extra configuration needed. Codex is included in the auto-detection chain for vision.
+If you use a ChatGPT plan as your main model provider, vision works automatically — no extra configuration needed. It is included in the auto-detection chain for vision.
 :::
 
 :::warning
@@ -2416,15 +2416,6 @@ When `redact_pii` is `true`, the gateway redacts personally identifiable informa
 **Platform support:** Redaction applies to WhatsApp, Signal, and Telegram. Discord and Slack are excluded because their mention systems (`<@user_id>`) require the real ID in the LLM context.
 
 Hashes are deterministic — the same user always maps to the same hash, so the model can still distinguish between users in group chats. Routing and delivery use the original values internally.
-
-### OpenAI Codex request identity
-
-OpenAI requires third-party Codex harnesses to identify themselves.
-ChatGPT-authenticated requests to the official Codex endpoint automatically
-send `originator: hermes-agent` and `User-Agent: HermesAgent/<version>`.
-The existing ChatGPT account header is preserved. No additional prompt content
-or telemetry request is sent.
-Direct OpenAI API requests and custom proxy endpoints are unchanged.
 
 ## Speech-to-Text (STT)
 
