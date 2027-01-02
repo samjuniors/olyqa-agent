@@ -42,7 +42,6 @@ if (view === 'failed') {Object.assign(state, { active: false, manifest: { type: 
 }
 
 $desktopOnboarding.set({ ...$desktopOnboarding.get(), providers: [
-  { id: 'anthropic', name: 'Claude', flow: 'pkce', cli_command: '', docs_url: '', status: { logged_in: false } },
   { id: 'openai-codex', name: 'ChatGPT', flow: 'device_code', cli_command: '', docs_url: '', status: { logged_in: false } }
 ] as any })
 

@@ -5466,7 +5466,6 @@ export const en: Translations = {
     welcomeApiKey: 'Paste an API key',
     signInDesc: 'Sign in with a plan you already have, or bring a key. OLYQA runs on this computer and talks to your model provider directly.',
     planRows: {
-      anthropic: { title: 'Continue with Claude', description: 'Pro or Max plan · one command in a terminal' },
       'openai-codex': { title: 'Continue with ChatGPT', description: 'Plus or Pro plan · opens your browser' }
     },
     moreProviders: 'More providers',
