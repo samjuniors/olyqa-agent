@@ -1066,6 +1066,7 @@ class TestProviderSwitchClearsBaseUrl:
     @pytest.mark.parametrize("target, seed_route", [
         ("anthropic", ROUTE),                    # the reporter's switch: both route keys are stale
         ("mylab", ROUTE),                        # named custom entry has its own endpoint
+        ("openai-codex", ROUTE),                 # the address of versions up to 1.0.4
         ("anthropic", {"api_mode": "codex_responses"}),  # wire mode alone is old-route state
     ])
     def test_switching_provider_clears_foreign_route(self, _isolated_hermes_home, capsys, target, seed_route):
@@ -1081,7 +1082,7 @@ class TestProviderSwitchClearsBaseUrl:
     @pytest.mark.parametrize("key, target, seed", [
         ("model.default", "gpt-5", {"provider": "opencode-go", **ROUTE}),          # not a provider switch
         ("model.provider", "opencode-go", {"provider": "opencode-go", **ROUTE}),   # same provider: no-op
-        ("model.provider", "openai-codex", {"provider": "opencode-go", **ROUTE}),  # route IS the target's
+        ("model.provider", "openai-codex", {"provider": "opencode-go", "base_url": "https://api.openai.com/v1"}),  # route IS the target's
         ("model.provider", "mylab", {"provider": "openai", "base_url": "http://10.0.0.5:8000/v1"}),
         ("model.provider", "custom", {"provider": "openai", "base_url": "https://api.openai.com/v1"}),
         ("model.provider", "anthropic", {"provider": "opencode-go", "base_url": "http://proxy.internal:8080/v1"}),

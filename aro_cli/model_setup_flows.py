@@ -365,20 +365,20 @@ def _model_flow_nous(config, current_model="", args=None):
 
 
 def _model_flow_openai_codex(config, current_model=""):
-    """OpenAI Codex provider: ensure logged in, then pick model."""
+    """ChatGPT plan: ensure logged in, then pick model."""
     from aro_cli.auth import (
         get_codex_auth_status, _prompt_model_selection, _login_openai_codex, PROVIDER_REGISTRY, DEFAULT_CODEX_BASE_URL,
     )
     from aro_cli.codex_models import get_codex_model_ids
     if not _oauth_gate(
-        bool(get_codex_auth_status().get("logged_in")), "OpenAI Codex", _login_openai_codex, argparse.Namespace(),
+        bool(get_codex_auth_status().get("logged_in")), "ChatGPT", _login_openai_codex, argparse.Namespace(),
         PROVIDER_REGISTRY["openai-codex"], recheck=lambda: get_codex_auth_status().get("logged_in")):
         return
 
-    # Prefer the credential pool (where `hermes auth` stores device_code tokens),
+    # Prefer the credential pool (where `olyqa auth add` stores tokens),
     # fall back to legacy provider state.
     # Token and route base travel together (#121486): a pooled gateway key must never be sent to
-    # the chatgpt.com default by the catalog probe.
+    # the OpenAI default by the catalog probe.
     _codex_token = _codex_base = None
     with contextlib.suppress(Exception):
         _codex_status = get_codex_auth_status()
@@ -395,7 +395,7 @@ def _model_flow_openai_codex(config, current_model=""):
         codex_models, current_model=current_model, confirm_provider="openai-codex",
         confirm_base_url=_codex_base or DEFAULT_CODEX_BASE_URL, confirm_api_key=_codex_token or "")
     _activate_provider_model(selected, "openai-codex", DEFAULT_CODEX_BASE_URL,
-                             f"Default model set to: {selected} (via OpenAI Codex)")
+                             f"Default model set to: {selected} (with your ChatGPT plan)")
 
 
 def _model_flow_xai_oauth(_config, current_model="", *, args=None):

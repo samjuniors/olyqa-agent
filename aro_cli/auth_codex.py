@@ -1,8 +1,7 @@
-"""OpenAI Codex OAuth: token store, refresh, quota probe, device-code login.
+"""Saved ChatGPT sign-in (provider ``openai-codex``): token store, refresh, runtime resolution.
 
-Tokens live in ~/.hermes/auth.json, NOT ~/.codex/: OLYQA keeps its own Codex OAuth session
-separate from the Codex CLI / VS Code extension so one app's refresh-token rotation cannot
-invalidate the other's session.
+The sign-in itself is ``auth_chatgpt.py``. Tokens live in ~/.olyqa/auth.json; the Codex CLI's own
+login in ~/.codex is never read, refreshed or changed.
 
 Split out of ``hermes_cli/auth.py``; origin helpers are imported lazily inside each function
 so ``aro_cli.auth.<name>`` patches still intercept (and no import cycle).
@@ -11,19 +10,15 @@ so ``aro_cli.auth.<name>`` patches still intercept (and no import cycle).
 from __future__ import annotations
 
 import logging
-import hashlib
-import json
 import os
-import threading
 import time
 from contextlib import suppress
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Tuple
 from aro_cli.auth_constants import (
     _decode_jwt_claims, AUTH_LOCK_TIMEOUT_SECONDS, AuthError,
-    CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, CODEX_OAUTH_CLIENT_ID, CODEX_OAUTH_TOKEN_URL,
-    CODEX_OAUTH_USER_AGENT, CODEX_RATE_LIMITED_CODE, DEFAULT_CODEX_BASE_URL, _codex_err, httpx)
-from utils import env_float
+    CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS, CODEX_CLI_CLIENT_ID, CODEX_RATE_LIMITED_CODE,
+    DEFAULT_CODEX_BASE_URL, OPENAI_OAUTH_TOKEN_URL, OPENAI_OAUTH_USER_AGENT, _codex_err, httpx)
+from utils import base_url_host_matches, env_float
 
 if TYPE_CHECKING:  # annotation-only; the runtime import would be a cycle
     from aro_cli.auth import ProviderConfig
@@ -33,9 +28,9 @@ logger = logging.getLogger("aro_cli.auth")
 
 # ``{relogin}`` is filled at raise time with the profile-aware sign-in command: a bare
 # ``olyqa auth`` from a named profile re-signs the ROOT store (93889b770da, #114012).
-_MISSING_ACCESS_TOKEN_MSG = "Codex auth is missing access_token. Run `{relogin}` to re-authenticate."
-_MISSING_REFRESH_TOKEN_MSG = "Codex auth is missing refresh_token. Run `{relogin}` to re-authenticate."
-_NO_CREDENTIALS_MSG = "No Codex credentials stored. Run `{relogin}` to authenticate."
+_MISSING_ACCESS_TOKEN_MSG = "The saved ChatGPT sign-in is missing access_token. Run `{relogin}` to re-authenticate."
+_MISSING_REFRESH_TOKEN_MSG = "The saved ChatGPT sign-in is missing refresh_token. Run `{relogin}` to re-authenticate."
+_NO_CREDENTIALS_MSG = "No ChatGPT sign-in saved. Run `{relogin}` to authenticate."
 
 
 def _codex_relogin_command() -> str:
@@ -67,6 +62,19 @@ def _codex_access_token_is_expiring(access_token: Any, skew_seconds: int) -> boo
     return isinstance(exp, (int, float)) and float(exp) <= (time.time() + max(0, int(skew_seconds)))
 
 
+def is_codex_cli_client_token(access_token: Any) -> bool:
+    """A sign-in older versions made with the Codex CLI's client ID. OpenAI allows other apps only
+    under their own registration, so these are dropped and the user signs in again."""
+    return _decode_jwt_claims(access_token).get("client_id") == CODEX_CLI_CLIENT_ID
+
+
+def chatgpt_plan_base_url(base_url: Any) -> str:
+    """*base_url*, with ChatGPT's private backend (which older versions saved in config.yaml and in
+    sessions) replaced by the public API, the only server plan usage is allowed on."""
+    base = _stripped(base_url).rstrip("/")
+    return DEFAULT_CODEX_BASE_URL if base_url_host_matches(base, "chatgpt.com") else base
+
+
 def _codex_base_url() -> str:
     return os.getenv("HERMES_CODEX_BASE_URL", "").strip().rstrip("/") or DEFAULT_CODEX_BASE_URL
 
@@ -75,7 +83,7 @@ def _codex_pool_route_base_url(entry_base_url: Optional[str] = "") -> str:
     """Base URL the chat route sends a pooled Codex credential to — the same rule
     ``runtime_provider._pool_entry_mode_and_url`` applies (``HERMES_CODEX_BASE_URL`` > ``model.base_url``
     while the row still carries the canonical URL > the row's own URL). A pooled gateway key belongs to
-    that host only; composing it with the ambient default sends it to chatgpt.com (#121486)."""
+    that host only; composing it with the ambient default sends it to OpenAI (#121486)."""
     base = _stripped(entry_base_url).rstrip("/")
     try:
         from aro_cli.config import load_config_readonly
@@ -89,7 +97,7 @@ def _codex_pool_route_base_url(entry_base_url: Optional[str] = "") -> str:
         with suppress(Exception):
             from agent.secret_scope import get_secret_str
             base = _stripped(get_secret_str("HERMES_CODEX_BASE_URL", "")).rstrip("/") or base
-        return base or DEFAULT_CODEX_BASE_URL
+        return chatgpt_plan_base_url(base) or DEFAULT_CODEX_BASE_URL
 
 
 def _codex_runtime_result(
@@ -119,7 +127,7 @@ def _read_codex_tokens(*, _lock: bool = True) -> Dict[str, Any]:
     tokens = state.get("tokens")
     if not isinstance(tokens, dict):
         raise _codex_err(
-            f"Codex auth state is missing tokens. Run `{_codex_relogin_command()}` to re-authenticate.",
+            f"The saved ChatGPT sign-in is missing its tokens. Run `{_codex_relogin_command()}` to re-authenticate.",
             "codex_auth_invalid_shape", relogin=True)
     if not _nonempty_str(tokens.get("access_token")):
         raise _codex_err(_MISSING_ACCESS_TOKEN_MSG.format(relogin=_codex_relogin_command()),
@@ -214,48 +222,6 @@ def _save_codex_tokens(
         _save_auth_store(target_store, target_path=target_path)
 
 
-def _recover_codex_tokens_from_cli(
-        reason: str, observed_access_token: Optional[str] = None) -> Optional[Dict[str, str]]:
-    """Adopt a valid Codex CLI token pair into OLYQA auth, if available.
-
-    Automatic adoption only; the interactive import offer in ``_login_openai_codex`` asks first and is
-    not subject to ``auth.adopt_external_logins``.
-
-    ``observed_access_token`` is the singleton access_token (or None) the caller saw when it decided
-    the credential needs repair. Recovery repairs THAT credential and nothing else (#73667): a Codex
-    Desktop/CLI login into another ChatGPT workspace must not replace it silently, and a concurrent
-    explicit re-auth must not be overwritten, so the save is a compare-and-swap under the store lock.
-    """
-    from agent.credential_pool import _codex_principal_identity
-    from agent.credential_sources import adopt_external_logins_enabled
-    from aro_cli.auth import _import_codex_cli_tokens, _provider_state_transaction, _save_codex_tokens
-    if not adopt_external_logins_enabled():
-        return None
-    imported = _import_codex_cli_tokens()
-    # Require BOTH tokens before adopting: persisting a payload without a usable refresh_token
-    # would only break the next refresh cycle.
-    if not (imported and _stripped(imported.get("access_token"))
-            and _stripped(imported.get("refresh_token"))):
-        return None
-    observed = _stripped(observed_access_token) or None
-    with _provider_state_transaction("openai-codex") as (_store, state, _source):
-        stored = (state or {}).get("tokens")
-        stored = stored if isinstance(stored, dict) else {}
-        if (_stripped(stored.get("access_token")) or None) != observed:
-            logger.info("Codex CLI recovery skipped (%s): the credential was re-authenticated meanwhile.", reason)
-            return None
-        known = _codex_principal_identity(observed)
-        if known and _codex_principal_identity(imported["access_token"]) not in (None, known):
-            logger.warning(
-                "Codex CLI recovery refused (%s): the Codex CLI login belongs to a different ChatGPT "
-                "workspace than the OLYQA credential. Run `%s` to re-authenticate it.",
-                reason, _codex_relogin_command())
-            return None
-        logger.info("Codex auth recovered from Codex CLI auth.json (%s).", reason)
-        _save_codex_tokens(imported)  # nested: the per-path lock is reentrant
-    return dict(imported)
-
-
 def _refresh_payload_access_token(
     response: "httpx.Response", *, provider: str, invalid_json: Tuple[str, str],
     invalid_response: Optional[Tuple[str, str]], missing_access: Tuple[str, str],
@@ -293,7 +259,7 @@ _SSL_TROUBLE_MARKERS = ("[SSL:", "_ssl.c", "UNEXPECTED_EOF")
 
 
 def _ssl_interop_hint(exc: BaseException) -> str:
-    """Actionable hint for device-login transport errors that look like TLS middlebox interference.
+    """Actionable hint for sign-in transport errors that look like TLS middlebox interference.
 
     OpenSSL 3.5+ advertises post-quantum hybrid groups (e.g. X25519MLKEM768) by default, and some
     intercepting middleboxes reject the resulting larger TLS 1.3 ClientHello — while curl, using a
@@ -310,10 +276,10 @@ def _ssl_interop_hint(exc: BaseException) -> str:
     ):
         return ""
     return (
-        " This looks like a TLS handshake failure rather than a Codex outage: some networks reject"
+        " This looks like a TLS handshake failure rather than an OpenAI outage: some networks reject"
         " the larger TLS 1.3 ClientHello that OpenSSL 3.5+ sends by default (post-quantum hybrid"
         " groups). Workaround: point OPENSSL_CONF at a config restricting Groups to classic curves"
-        " (x25519:secp256r1:secp384r1:x448), or test with TLS 1.2 — see the Codex note in"
+        " (x25519:secp256r1:secp384r1:x448), or test with TLS 1.2 — see the ChatGPT note in"
         " https://github.com/samjuniors/olyqa-agent/blob/OLYQA/website/docs/integrations/providers.md"
     )
 
@@ -336,11 +302,11 @@ def _is_transient_transport_error(exc: BaseException) -> bool:
 
 
 def _codex_login_post(url: str, *, failure: Tuple[str, str], **kwargs: Any) -> "httpx.Response":
-    """One 15s POST for the device-login flow; transport errors become ``_codex_err(*failure)``.
+    """One 15s POST for the sign-in; transport errors become ``_codex_err(*failure)``.
 
     A transient transport blip (a dropped connection mid-flow) is retried twice with a small
-    linear backoff before failing: losing the token exchange to a single SSL EOF wastes a
-    device-code approval the user already completed in the browser (#114610).
+    linear backoff before failing: losing the token exchange to a single SSL EOF wastes an
+    approval the user already completed in the browser (#114610).
     """
     attempt, attempts = 1, 3
     while True:
@@ -409,7 +375,7 @@ def _cap_codex_response_body(response: "httpx.Response") -> None:
 
 
 def _codex_http_client(**kwargs: Any) -> "httpx.Client":
-    """Build an ``httpx.Client`` for Codex OAuth/probe endpoints with Happy-Eyeballs racing and a
+    """Build an ``httpx.Client`` for OpenAI's sign-in endpoints with Happy-Eyeballs racing and a
     1 MiB response-body cap (``_cap_codex_response_body``).
 
     A host advertising AAAA records but blackholing IPv6 makes each serial connect eat the full
@@ -418,8 +384,7 @@ def _codex_http_client(**kwargs: Any) -> "httpx.Client":
 
     Same broken-IPv6 failure mode as the chat transport (#13834): a host that advertises AAAA records but
     blackholes IPv6 makes each serial connect attempt eat the full connect timeout before IPv4 is tried, so
-    token refresh / device login / usage probes time out where the official Codex CLI (which races families
-    per RFC 8305) works.
+    token refresh and sign-in time out.
     """
     client = httpx.Client(event_hooks={"response": [_cap_codex_response_body]}, **kwargs)
     with suppress(Exception):
@@ -430,19 +395,25 @@ def _codex_http_client(**kwargs: Any) -> "httpx.Client":
 
 def _codex_quota_exhausted_error(retry_after: Optional[int]) -> AuthError:
     message = (
-        f"Codex provider quota exhausted (429); retry after {retry_after}s. "
+        f"ChatGPT plan limit reached (429); retry after {retry_after}s. "
         "Credentials are still valid."
         if retry_after is not None else
-        "Codex provider quota exhausted (429). Credentials are still valid; "
+        "ChatGPT plan limit reached (429). Credentials are still valid; "
         "retry after the usage limit resets.")
     return _codex_err(message, CODEX_RATE_LIMITED_CODE, relogin=False)
+
+
+# OpenAI's "sign in again" refresh errors; anything else may pass on its own.
+CHATGPT_DEAD_REFRESH_CODES = frozenset({
+    "invalid_grant", "invalid_token", "invalid_refresh_token", "token_expired", "refresh_token_expired",
+    "refresh_token_invalidated", "refresh_token_reused"})
 
 
 def _codex_refresh_failure_error(response: "httpx.Response") -> AuthError:
     """Decode a non-200 Codex token-refresh response into a shaped AuthError."""
     from aro_cli.auth import _nonempty_str
     code = "codex_refresh_failed"
-    message = f"Codex token refresh failed with status {response.status_code}."
+    message = f"ChatGPT sign-in refresh failed with status {response.status_code}."
     try:
         err = response.json()
         if isinstance(err, dict):
@@ -454,45 +425,43 @@ def _codex_refresh_failure_error(response: "httpx.Response") -> AuthError:
                     code = nested_code.strip()
                 nested_msg = err_obj.get("message")
                 if _nonempty_str(nested_msg):
-                    message = f"Codex token refresh failed: {nested_msg.strip()}"
+                    message = f"ChatGPT sign-in refresh failed: {nested_msg.strip()}"
             # OAuth spec shape: {"error": "code_str", "error_description": "..."}
             elif _nonempty_str(err_obj):
                 code = err_obj.strip()
                 err_desc = err.get("error_description") or err.get("message")
                 if _nonempty_str(err_desc):
-                    message = f"Codex token refresh failed: {err_desc.strip()}"
+                    message = f"ChatGPT sign-in refresh failed: {err_desc.strip()}"
     except Exception:
         pass
     if code == "refresh_token_reused":
         message = (
-            "Codex refresh token was already consumed by another client "
-            "(e.g. Codex CLI or VS Code extension). "
-            "Run `codex` in your terminal to generate fresh tokens, "
-            f"then run `{_codex_relogin_command()}` to re-authenticate.")
+            "The saved ChatGPT sign-in was already renewed by another process. "
+            f"Run `{_codex_relogin_command()}` to sign in again.")
     # A 401/403 from the token endpoint always means the refresh token is invalid/expired —
     # force relogin even if the body error code wasn't one of the known strings.
     relogin_required = (
-        code in {"invalid_grant", "invalid_token", "invalid_request", "refresh_token_reused"}
+        code in CHATGPT_DEAD_REFRESH_CODES or code == "invalid_request"
         or response.status_code in {401, 403})
     return _codex_err(message, code, relogin=relogin_required)
 
 
 def refresh_codex_oauth_pure(
     access_token: str, refresh_token: str, *, timeout_seconds: float = 20.0) -> Dict[str, Any]:
-    """Refresh Codex OAuth tokens without mutating OLYQA auth state."""
+    """Refresh a ChatGPT sign-in's tokens without mutating OLYQA auth state."""
     from aro_cli.auth import _nonempty_str, _utc_now_z
-    del access_token  # Access token is only used by callers to decide whether to refresh.
+    from aro_cli.auth_chatgpt import chatgpt_client_id
     if not _nonempty_str(refresh_token):
         raise _codex_err(_MISSING_REFRESH_TOKEN_MSG.format(relogin=_codex_relogin_command()),
                          "codex_auth_missing_refresh_token", relogin=True)
     with _codex_http_client(
         timeout=httpx.Timeout(max(5.0, float(timeout_seconds))),
-        headers={"Accept": "application/json", "User-Agent": CODEX_OAUTH_USER_AGENT}) as client:
+        headers={"Accept": "application/json", "User-Agent": OPENAI_OAUTH_USER_AGENT}) as client:
         response = client.post(
-            CODEX_OAUTH_TOKEN_URL, headers={"Content-Type": "application/x-www-form-urlencoded"},
+            OPENAI_OAUTH_TOKEN_URL, headers={"Content-Type": "application/x-www-form-urlencoded"},
             data={
                 "grant_type": "refresh_token", "refresh_token": refresh_token,
-                "client_id": CODEX_OAUTH_CLIENT_ID})
+                "client_id": chatgpt_client_id(access_token), "resource": DEFAULT_CODEX_BASE_URL})
     if response.status_code == 429:
         # Quota exhaustion on the token endpoint: the refresh token is still valid and re-auth
         # cannot lift a quota cap, so classify distinctly from auth failures ("retry later").
@@ -502,11 +471,11 @@ def refresh_codex_oauth_pure(
         raise _codex_refresh_failure_error(response)
     refresh_payload, refreshed_access = _refresh_payload_access_token(
         response, provider="openai-codex", invalid_response=None,
-        invalid_json=("Codex token refresh returned invalid JSON.", "codex_refresh_invalid_json"),
+        invalid_json=("ChatGPT sign-in refresh returned invalid JSON.", "codex_refresh_invalid_json"),
         # A 200 with a non-JSON body is an edge/proxy misfire, not a revoked grant: never relogin.
         invalid_json_relogin=False,
         missing_access=(
-            "Codex token refresh response was missing access_token.",
+            "ChatGPT sign-in refresh response was missing access_token.",
             "codex_refresh_missing_access_token"))
     updated = {
         "access_token": refreshed_access, "refresh_token": refresh_token.strip(),
@@ -535,25 +504,9 @@ def _refresh_codex_auth_tokens(tokens: Dict[str, str], timeout_seconds: float) -
         if stored_at and stored_rt and stored_rt != _stripped(tokens.get("refresh_token")):
             logger.info("Codex refresh token already rotated by a peer — adopting the stored pair.")
             return {**tokens, "access_token": stored_at, "refresh_token": stored_rt}
-        try:
-            refreshed = refresh_codex_oauth_pure(
-                str(tokens.get("access_token", "") or ""), str(tokens.get("refresh_token", "") or ""),
-                timeout_seconds=timeout_seconds)
-        except AuthError as exc:
-            # Self-heal cross-store rotation: refresh_tokens are single-use, so when the Codex CLI
-            # (or another Hermes process) rotates the shared token this frozen copy fails with a
-            # relogin-required error (invalid_grant / refresh_token_reused / 401). Adopt the
-            # canonical fresh token from ~/.codex/auth.json before surfacing a hard 401. Transient
-            # failures (429 quota) keep relogin_required=False — the stored token is still valid —
-            # re-raise.
-            if not getattr(exc, "relogin_required", False):
-                raise
-            imported = _recover_codex_tokens_from_cli(
-                f"refresh_token rejected: {getattr(exc, 'code', None) or 'auth_error'}",
-                observed_access_token=stored_at or None)
-            if not imported:
-                raise
-            return imported
+        refreshed = refresh_codex_oauth_pure(
+            str(tokens.get("access_token", "") or ""), str(tokens.get("refresh_token", "") or ""),
+            timeout_seconds=timeout_seconds)
         updated_tokens = {
             **tokens, "access_token": refreshed["access_token"],
             "refresh_token": refreshed["refresh_token"]}
@@ -562,38 +515,15 @@ def _refresh_codex_auth_tokens(tokens: Dict[str, str], timeout_seconds: float) -
     return updated_tokens
 
 
-def _import_codex_cli_tokens() -> Optional[Dict[str, str]]:
-    """Read ~/.codex/auth.json (Codex CLI file) tokens if valid and not expired; never writes."""
-    from aro_cli.auth import _codex_access_token_is_expiring
-    codex_home = os.getenv("CODEX_HOME", "").strip() or str(Path.home() / ".codex")
-    auth_path = Path(codex_home).expanduser() / "auth.json"
-    if not auth_path.is_file():
-        return None
-    try:
-        tokens = json.loads(auth_path.read_text(encoding="utf-8-sig")).get("tokens")
-        if not (isinstance(tokens, dict) and tokens.get("access_token")
-                and tokens.get("refresh_token")):
-            return None
-        # Importing stale tokens that can't be refreshed would leave the user with
-        # "Login successful!" but no working credentials.
-        if _codex_access_token_is_expiring(tokens["access_token"], 0):
-            logger.debug("Codex CLI tokens at %s are expired — skipping import.", auth_path)
-            return None
-        return dict(tokens)
-    except Exception:
-        return None
-
-
 def resolve_codex_runtime_credentials(
     *, force_refresh: bool = False, refresh_if_expiring: bool = True,
     refresh_skew_seconds: int = CODEX_ACCESS_TOKEN_REFRESH_SKEW_SECONDS,
     read_only: bool = False) -> Dict[str, Any]:
     """Resolve runtime credentials from OLYQA's own Codex token store.
 
-    ``read_only=True`` (status / doctor / pickers) reports the stored state as-is: no Codex CLI
-    adoption, no token refresh, no auth-store write — and it wins over ``force_refresh``. A
-    diagnostic that silently imports another program's rotating refresh token or spends one is a
-    mutation the user never asked for (#68004).
+    ``read_only=True`` (status / doctor / pickers) reports the stored state as-is: no token refresh,
+    no auth-store write — and it wins over ``force_refresh``. A diagnostic that spends a single-use
+    refresh token is a mutation the user never asked for (#68004).
 
     Falls back to the credential pool when the singleton (``providers.openai-codex.tokens``) has no
     usable access_token but the pool (``credential_pool.openai-codex``) does.
@@ -605,34 +535,15 @@ def resolve_codex_runtime_credentials(
     credential. See issue #32992.
     """
     from aro_cli.auth import (
-        _auth_store_lock, _codex_access_token_is_expiring, _probe_codex_quota_restored,
-        _read_codex_tokens)
+        _auth_store_lock, _codex_access_token_is_expiring, _read_codex_tokens)
     read_error: Optional[AuthError] = None
     data = None
-    observed: Optional[str] = None
     try:
-        if read_only:
-            # A read-only report takes no store lock: ``_save_auth_store`` replaces auth.json
-            # atomically, and materialising ``auth.lock`` is itself a write a diagnostic must not
-            # make. No recovery follows a read-only read, so no observed token is needed.
-            data = _read_codex_tokens(_lock=False)
-        else:
-            with _auth_store_lock():
-                # Observe the singleton in the same locked snapshot the read validates, so recovery
-                # can compare-and-swap against exactly the credential it is repairing (#73667).
-                from aro_cli.auth import _load_auth_store, _load_provider_state
-                raw = (_load_provider_state(_load_auth_store(), "openai-codex") or {}).get("tokens")
-                observed = raw.get("access_token") if isinstance(raw, dict) else None
-                data = _read_codex_tokens(_lock=False)
+        # A read-only report takes no store lock: ``_save_auth_store`` replaces auth.json atomically,
+        # and materialising ``auth.lock`` is itself a write a diagnostic must not make.
+        data = _read_codex_tokens(_lock=not read_only)
     except AuthError as exc:
         read_error = exc
-        if not read_only and exc.relogin_required and exc.code in {
-            "codex_auth_missing_access_token", "codex_auth_missing_refresh_token",
-            "codex_auth_invalid_shape"}:
-            imported = _recover_codex_tokens_from_cli(
-                str(exc.code or "auth_error"), observed_access_token=observed)
-            if imported:
-                data = {"tokens": imported, "last_refresh": imported.get("last_refresh")}
     if data is None:
         pool_token, pool_base = _pool_codex_credential()
         if pool_token and force_refresh and not read_only:
@@ -642,23 +553,11 @@ def resolve_codex_runtime_credentials(
             pool_token = refreshed.runtime_api_key if refreshed is not None else ""
         if pool_token:
             # Report the host this row routes to, not the ambient default: a pooled gateway key
-            # paired with chatgpt.com leaks to every consumer of this result (#121486).
+            # paired with the default host leaks to every consumer of this result (#121486).
             return _codex_runtime_result(pool_token, source="credential_pool", last_refresh=None,
                                          base_url=_codex_pool_route_base_url(pool_base))
         pool_rate_limit = _codex_pool_rate_limit_status()
         if pool_rate_limit:
-            # Before surfacing the persisted cooldown, ask the usage endpoint whether the quota
-            # reset early (banked reset redeemed, plan upgraded): ``last_error_reset_at`` can be
-            # days in the future while the account is already usable again. Never from a
-            # read-only caller: the picker fingerprint resolves on every cache-only read.
-            if not read_only and _probe_codex_pool_entry_quota_restored(pool_rate_limit):
-                logger.info("Codex quota restored upstream — clearing stale pool cooldown(s).")
-                clear_codex_pool_quota_cooldowns()
-                pool_token, pool_base = _pool_codex_credential()
-                if pool_token:
-                    return _codex_runtime_result(
-                        pool_token, source="credential_pool", last_refresh=None,
-                        base_url=_codex_pool_route_base_url(pool_base))
             reset_at = pool_rate_limit.get("reset_at")
             in_future = isinstance(reset_at, (int, float)) and reset_at > time.time()
             raise _codex_quota_exhausted_error(int(reset_at - time.time()) if in_future else None)
@@ -703,179 +602,6 @@ def _entry_is_rate_limit_exhausted(entry: Dict[str, Any]) -> bool:
     return entry.get("last_status") == "exhausted" and _is_codex_rate_limit_shaped(
         entry.get("last_error_code"), entry.get("last_error_reason"),
         entry.get("last_error_message"))
-
-
-# Throttle for the live Codex quota probe. It runs on the hot credential-selection path while the
-# pool is exhausted, so without a floor a busy gateway would hammer the usage endpoint per call.
-CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS = 300  # 5 minutes
-_codex_quota_probe_cache: Dict[str, Tuple[float, Optional[bool]]] = {}
-_codex_quota_probe_lock = threading.Lock()
-
-
-def _codex_quota_probe_cache_key(token: str) -> str:
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()[:16]
-
-
-def _codex_usage_probe_url(base_url: Optional[str]) -> str:
-    """Resolve the Codex usage endpoint for a probe.
-
-    Mirrors the Codex CLI's PathStyle split: base URLs containing ``/backend-api`` use the ChatGPT
-    ``/wham/usage`` path, everything else ``/api/codex/usage``. Kept local so this low-level auth
-    module does not import the auxiliary account-usage module.
-    """
-    normalized = _stripped(base_url).rstrip("/") or _codex_base_url()
-    if normalized.endswith("/codex"):
-        normalized = normalized[: -len("/codex")]
-    prefix = normalized + ("/wham" if "/backend-api" in normalized else "/api/codex")
-    return prefix + "/usage"
-
-
-def _probe_codex_quota_restored(
-    access_token: Any, *, base_url: Optional[str] = None,
-    min_interval_seconds: float = CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS) -> Optional[bool]:
-    """Ask the Codex usage endpoint whether this account's quota is usable again.
-
-    Probes are throttled per access token (module-local cache) so the hot selection path can fire
-    this freely.
-    """
-    from aro_cli.auth import _codex_quota_probe_cache, _nonempty_str
-    token = _stripped(access_token)
-    # Real Codex access tokens are JWTs. Refusing to probe non-JWT tokens avoids pointless
-    # network calls for corrupt/placeholder entries (and keeps hermetic test fixtures offline).
-    if not token or not _decode_jwt_claims(token):
-        return None
-    cache_key = _codex_quota_probe_cache_key(token)
-    now = time.monotonic()
-    with _codex_quota_probe_lock:
-        cached = _codex_quota_probe_cache.get(cache_key)
-        if cached is not None and (now - cached[0]) < min_interval_seconds:
-            return cached[1]
-        # Reserve the slot immediately so concurrent selectors don't stampede the endpoint.
-        _codex_quota_probe_cache[cache_key] = (now, None)
-    result: Optional[bool] = None
-    try:
-        # Account/residency headers from the JWT (required for some account shapes).
-        from agent.codex_headers import codex_account_headers
-        headers = {
-            "Authorization": f"Bearer {token}", "Accept": "application/json",
-            "User-Agent": "codex-cli", **codex_account_headers(token)}
-        with _codex_http_client(timeout=10.0) as client:
-            response = client.get(_codex_usage_probe_url(base_url), headers=headers)
-        if response.status_code == 200:
-            payload = response.json() or {}
-            # A model-scoped allowance (``additional_rate_limits``) at 100% still 429s that
-            # model, so it counts against "restored" like the account-wide windows (#97315).
-            windows = [payload.get("rate_limit") or {}] + [
-                extra.get("rate_limit") or {}
-                for extra in (payload.get("additional_rate_limits") or [])
-                if isinstance(extra, dict)]
-            worst_used: Optional[float] = None
-            for rate_limit in windows:
-                for key in ("primary_window", "secondary_window"):
-                    used = (rate_limit.get(key) or {}).get("used_percent")
-                    if isinstance(used, (int, float)):
-                        worst_used = max(worst_used or 0.0, float(used))
-            if worst_used is not None:
-                result = worst_used < 100.0
-        elif response.status_code == 429:
-            result = False
-    except Exception:
-        logger.debug("Codex quota probe failed", exc_info=True)
-        result = None
-    with _codex_quota_probe_lock:
-        _codex_quota_probe_cache[cache_key] = (now, result)
-    return result
-
-
-def _refresh_expired_codex_probe_token(
-    access_token: Any, refresh_token: Any, *,
-    min_interval_seconds: float = CODEX_QUOTA_PROBE_MIN_INTERVAL_SECONDS) -> Optional[Dict[str, Any]]:
-    """Refresh an EXPIRED stored access token so the quota probe can get a real answer.
-
-    Exhausted pool entries are skipped by the proactive refresh chain (#44799), so by the time
-    anything probes with the stored token it has expired; the usage endpoint answers
-    ``401 token_expired``, the probe returns None, and the cooldown is kept until
-    ``last_error_reset_at`` no matter what happened upstream (top-up, plan upgrade) — #89415.
-    Returns the rotated token pair (callers MUST persist it: refresh tokens are single-use) or
-    None when no refresh was needed/possible. The cooldown itself is left untouched.
-
-    Shares the probe's per-token throttle: a refresh that keeps failing (revoked grant, network
-    down) would otherwise POST to the token endpoint on every credential selection, while the
-    probe itself is capped at one call per ``min_interval_seconds``. A failed attempt reserves
-    the stale token's probe slot, so neither the refresh nor the doomed 401 probe fire again
-    until the interval has elapsed.
-    """
-    from aro_cli.auth import _codex_quota_probe_cache
-    token, refresh = _stripped(access_token), _stripped(refresh_token)
-    if not token or not refresh or not _codex_access_token_is_expiring(token, 0):
-        return None
-    cache_key = _codex_quota_probe_cache_key(token)
-    now = time.monotonic()
-    with _codex_quota_probe_lock:
-        cached = _codex_quota_probe_cache.get(cache_key)
-        if cached is not None and (now - cached[0]) < min_interval_seconds:
-            return None
-    try:
-        return refresh_codex_oauth_pure(token, refresh)
-    except Exception:
-        logger.debug("Codex pre-probe token refresh failed", exc_info=True)
-        with _codex_quota_probe_lock:
-            _codex_quota_probe_cache[cache_key] = (now, None)
-        return None
-
-
-def _probe_codex_pool_entry_quota_restored(entry: Dict[str, Any]) -> Optional[bool]:
-    """``_probe_codex_quota_restored`` for a persisted pool entry, refreshing an expired token first."""
-    from aro_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
-    token = _stripped(entry.get("access_token"))
-    fresh = _refresh_expired_codex_probe_token(token, entry.get("refresh_token"))
-    if fresh:
-        token = fresh["access_token"]
-        try:
-            with _auth_store_lock():
-                auth_store = _load_auth_store()
-                for disk_entry in _codex_pool_dicts(_pool_entries(auth_store, "openai-codex")):
-                    if disk_entry.get("id") == entry.get("id"):
-                        disk_entry.update(fresh)
-                        _save_auth_store(auth_store)
-                        break
-        except Exception:
-            logger.debug("Failed to persist refreshed Codex pool tokens", exc_info=True)
-    if not token:
-        return None
-    # The row keeps the canonical URL; a gateway key belongs to its route host (#121486).
-    return _probe_codex_quota_restored(token, base_url=_codex_pool_route_base_url(entry.get("base_url")))
-
-
-def clear_codex_pool_quota_cooldowns(access_token: Optional[str] = None) -> int:
-    """Clear rate-limit cooldowns on persisted openai-codex pool entries.
-
-    Called after the upstream quota is KNOWN to be restored (a ``/usage reset`` redemption or a
-    positive live probe) so auth.json stops freezing credentials behind a stale
-    ``last_error_reset_at``. With *access_token* only the matching entry clears; otherwise every
-    rate-limited entry does (a redeemed banked reset restores the whole account; a still-exhausted
-    entry just re-freezes with fresh metadata on its next 429).
-    """
-    from agent.credential_pool import _borrowed_single_use_pool_root, _profile_owns_pool_provider
-    from aro_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
-    cleared = 0
-    try:
-        # Same owner rule as ``persist_pool_entries``: a profile with no Codex rows of its own
-        # borrows the global-root pool, so the cooldown must clear where the rows actually live.
-        target = None if _profile_owns_pool_provider("openai-codex") else _borrowed_single_use_pool_root()
-        with _auth_store_lock(target_path=target):
-            auth_store = _load_auth_store(target)
-            for entry in _codex_pool_dicts(_pool_entries(auth_store, "openai-codex")):
-                if access_token and str(entry.get("access_token") or "") != access_token:
-                    continue
-                if _entry_is_rate_limit_exhausted(entry):
-                    _clear_pool_entry_status(entry)
-                    cleared += 1
-            if cleared:
-                _save_auth_store(auth_store, target_path=target)
-    except Exception:
-        logger.debug("Failed to clear Codex pool quota cooldowns", exc_info=True)
-    return cleared
 
 
 def _codex_pool_dicts(entries: Optional[List[Any]]) -> Iterator[Dict[str, Any]]:
@@ -941,190 +667,22 @@ def _pool_codex_credential() -> Tuple[str, str]:
 
 
 def _login_openai_codex(args, pconfig: ProviderConfig, *, force_new_login: bool = False) -> None:
-    """OpenAI Codex login: device code by default, browser PKCE when opted in (``--browser`` /
-    ``auth.codex_login_flow``). Tokens stored in ~/.hermes/auth.json."""
+    """Sign in with ChatGPT and make it the active provider."""
     from aro_cli.auth import (
-        _codex_access_token_is_expiring, _import_codex_cli_tokens,
-        _offer_existing_oauth_credentials, _print_login_success, _prompt_yes_no, _save_codex_tokens,
-        _update_config_for_provider, resolve_codex_runtime_credentials)
-    from aro_cli.auth_codex_browser import codex_oauth_login
+        _codex_access_token_is_expiring, _offer_existing_oauth_credentials, _print_login_success,
+        _save_codex_tokens, _update_config_for_provider, resolve_codex_runtime_credentials)
+    from aro_cli.auth_chatgpt import chatgpt_login
     del pconfig  # kept for parity with other provider login helpers
     if not force_new_login:
         if _offer_existing_oauth_credentials(
             "openai-codex", resolve=resolve_codex_runtime_credentials,
-            is_expiring=_codex_access_token_is_expiring, display_name="Codex",
+            is_expiring=_codex_access_token_is_expiring, display_name="ChatGPT",
             default_base_url=DEFAULT_CODEX_BASE_URL,
-            expired_notice="Existing Codex credentials are expired. Starting fresh login..."):
+            expired_notice="The saved ChatGPT sign-in has expired. Starting a new one..."):
             return
-        cli_tokens = _import_codex_cli_tokens()
-        if cli_tokens:
-            print("Found existing Codex CLI credentials at ~/.codex/auth.json")
-            print("OLYQA will create its own session to avoid conflicts with Codex CLI / VS Code.")
-            if _prompt_yes_no(
-                "Import these credentials? (a separate login is recommended) [y/N]: ", default="n"):
-                _save_codex_tokens(cli_tokens)
-                config_path = _update_config_for_provider("openai-codex", _codex_base_url())
-                print()
-                print("Credentials imported. Note: if Codex CLI refreshes its token,")
-                print("OLYQA will keep working independently with its own session.")
-                print(f"  Config updated: {config_path} (model.provider=openai-codex)")
-                return
 
-    # Run a fresh OAuth flow — Hermes gets its own session (device code unless the user opted in
-    # to the browser flow).
-    print()
-    creds = codex_oauth_login(args)
-    _save_codex_tokens(creds["tokens"], creds.get("last_refresh"))
+    creds = chatgpt_login(args)
+    _save_codex_tokens(creds["tokens"], creds.get("last_refresh"), creds.get("label"))
     config_path = _update_config_for_provider(
         "openai-codex", creds.get("base_url", DEFAULT_CODEX_BASE_URL))
     _print_login_success("openai-codex", config_path, show_auth_state=True)
-
-
-def _codex_login_rate_limited_error(response: "httpx.Response", *, during: str = "") -> AuthError:
-    """AuthError for a 429 from OpenAI's device-auth endpoints (throttle, not credential fault)."""
-    # Upstream rate-limit / usage-quota exhaustion on the token endpoint. The stored refresh token is still
-    # valid here — re-authenticating cannot lift a quota cap. Classify distinctly from auth failures so
-    # callers surface a "retry later" notice instead of a misleading "run olyqa auth" prompt (see issue
-    # #32790).
-    retry_after = _parse_retry_after_seconds(getattr(response, "headers", None))
-    wait_hint = (
-        f" Try again in about {retry_after}s." if retry_after is not None
-        else " Wait a minute and run the login again.")
-    return _codex_err(
-        f"OpenAI is rate-limiting Codex login requests (HTTP 429){during}. "
-        f"This is a temporary throttle on OpenAI's side, not a credential problem.{wait_hint}",
-        CODEX_RATE_LIMITED_CODE)
-
-
-def _codex_request_device_code(issuer: str, client_id: str) -> Dict[str, Any]:
-    """Step 1 of the Codex device flow: request a user code, retrying capped on HTTP 429.
-
-    OpenAI rate-limits this request when login is attempted too often from one IP/account — retry
-    with capped backoff (honoring ``Retry-After``) before surfacing an actionable message.
-    """
-    max_attempts = 4
-    for attempt in range(1, max_attempts + 1):
-        resp = _codex_login_post(
-            f"{issuer}/api/accounts/deviceauth/usercode", json={"client_id": client_id},
-            headers={"Content-Type": "application/json"},
-            failure=("Failed to request device code", "device_code_request_failed"))
-        if resp.status_code != 429:
-            break
-        if attempt < max_attempts:
-            # Exponential backoff (2s, 4s, 8s) capped, preferring the server's Retry-After.
-            retry_after = _parse_retry_after_seconds(getattr(resp, "headers", None))
-            delay = max(1, min(int(retry_after if retry_after is not None else 2 ** attempt), 60))
-            print(f"OpenAI is rate-limiting login requests (429); retrying in {delay}s...")
-            time.sleep(delay)
-    if resp.status_code == 429:
-        raise _codex_login_rate_limited_error(resp)
-    if resp.status_code != 200:
-        raise _codex_err(
-            f"Device code request returned status {resp.status_code}.", "device_code_request_error")
-    device_data = resp.json()
-    device_data["interval"] = max(3, int(device_data.get("interval", "5")))
-    if not device_data.get("user_code", "") or not device_data.get("device_auth_id", ""):
-        raise _codex_err("Device code response missing required fields.", "device_code_incomplete")
-    return device_data
-
-
-def _codex_poll_authorization_code(
-    issuer: str, *, device_auth_id: str, user_code: str, poll_interval: int) -> Dict[str, Any]:
-    """Step 3 of the Codex device flow: poll until sign-in completes (403/404 = still pending)."""
-    max_wait = 15 * 60  # 15 minutes
-    max_consecutive_blips = 6  # survives transient drops, still fails fast on a dead network
-    start = time.monotonic()
-    code_resp = None
-    try:
-        with _codex_http_client(timeout=httpx.Timeout(15.0)) as client:
-            consecutive_blips = 0
-            while time.monotonic() - start < max_wait:
-                time.sleep(poll_interval)
-                try:
-                    poll_resp = client.post(
-                        f"{issuer}/api/accounts/deviceauth/token",
-                        json={"device_auth_id": device_auth_id, "user_code": user_code},
-                        headers={"Content-Type": "application/json"})
-                except Exception as exc:
-                    if not _is_transient_transport_error(exc):
-                        raise _codex_err(
-                            f"Device auth polling request failed: {exc}{_ssl_interop_hint(exc)}",
-                            "device_code_poll_error") from exc
-                    consecutive_blips += 1
-                    if consecutive_blips >= max_consecutive_blips:
-                        raise _codex_err(
-                            f"Device auth polling request failed after {consecutive_blips} consecutive"
-                            f" transport errors: {exc}{_ssl_interop_hint(exc)}",
-                            "device_code_poll_error") from exc
-                    print("Transient network error while waiting for sign-in; retrying...")
-                    continue
-                consecutive_blips = 0
-                if poll_resp.status_code == 200:
-                    code_resp = poll_resp.json()
-                    break
-                if poll_resp.status_code not in {403, 404}:  # 403/404 = user hasn't finished yet
-                    raise _codex_err(
-                        f"Device auth polling returned status {poll_resp.status_code}.",
-                        "device_code_poll_error")
-    except KeyboardInterrupt:
-        print("\nLogin cancelled.")
-        raise SystemExit(130)
-    if code_resp is None:
-        raise _codex_err("Login timed out after 15 minutes.", "device_code_timeout")
-    return code_resp
-
-
-def _codex_exchange_authorization_code(
-    issuer: str, client_id: str, code_resp: Dict[str, Any]) -> Dict[str, Any]:
-    """Step 4 of the Codex device flow: swap the authorization code for tokens."""
-    authorization_code = code_resp.get("authorization_code", "")
-    code_verifier = code_resp.get("code_verifier", "")
-    if not authorization_code or not code_verifier:
-        raise _codex_err(
-            "Device auth response missing authorization_code or code_verifier.",
-            "device_code_incomplete_exchange")
-    token_resp = _codex_login_post(
-        CODEX_OAUTH_TOKEN_URL,
-        data={
-            "grant_type": "authorization_code", "code": authorization_code,
-            "redirect_uri": f"{issuer}/deviceauth/callback", "client_id": client_id,
-            "code_verifier": code_verifier},
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        failure=("Token exchange failed", "token_exchange_failed"))
-    if token_resp.status_code == 429:
-        raise _codex_login_rate_limited_error(token_resp, during=" during token exchange")
-    if token_resp.status_code != 200:
-        raise _codex_err(
-            f"Token exchange returned status {token_resp.status_code}.", "token_exchange_error")
-    tokens = token_resp.json()
-    if not tokens.get("access_token", ""):
-        raise _codex_err(
-            "Token exchange did not return an access_token.", "token_exchange_no_access_token")
-    return tokens
-
-
-def _codex_device_code_login() -> Dict[str, Any]:
-    """Run the OpenAI device code login flow and return credentials dict."""
-    from aro_cli.auth import _utc_now_z
-    issuer, client_id = "https://auth.openai.com", CODEX_OAUTH_CLIENT_ID
-    device_data = _codex_request_device_code(issuer, client_id)
-    user_code = device_data["user_code"]
-
-    # Step 2: Show user the code
-    print("To continue, follow these steps:\n")
-    print("  1. Open this URL in your browser:")
-    print(f"     \033[94m{issuer}/codex/device\033[0m\n")
-    print("  2. Enter this code:")
-    print(f"     \033[94m{user_code}\033[0m\n")
-    print("Waiting for sign-in... (press Ctrl+C to cancel)")
-    code_resp = _codex_poll_authorization_code(
-        issuer, device_auth_id=device_data["device_auth_id"], user_code=user_code,
-        poll_interval=device_data["interval"])
-    tokens = _codex_exchange_authorization_code(issuer, client_id, code_resp)
-    # Return tokens for the caller to persist (never writes to ~/.codex/)
-    return {
-        "tokens": {
-            "access_token": tokens.get("access_token", ""),
-            "refresh_token": tokens.get("refresh_token", "")},
-        "base_url": _codex_base_url(), "last_refresh": _utc_now_z(), "auth_mode": "chatgpt",
-        "source": "device-code"}

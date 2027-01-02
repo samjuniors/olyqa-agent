@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "Geschätzter Kontext: ~{count} Tokens"
     detailed_after_first: "_(Detaillierte Nutzung nach der ersten Agentenantwort verfügbar)_"
     no_data: "Keine Nutzungsdaten für diese Sitzung verfügbar."
-    unknown_subcommand: "Unbekannter /usage-Unterbefehl: `{args}`. Versuche `/usage` oder `/usage reset [--force]`."
-    reset_wrong_provider: "Gespeicherte Limit-Resets sind nur mit dem openai-codex-Anbieter verfügbar. Wechsle zuerst mit `/model`."
+    unknown_subcommand: "Unbekannter /usage-Unterbefehl: `{args}`. Versuche `/usage`."
   credits:
     not_logged_in: "Nicht bei Nous Portal angemeldet. Melde dich an, um dein Guthaben zu sehen und aufzuladen."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "Gateway nach Abschluss aktiver Läufe kontrolliert neu starten"
   usage:
-    description: "Token-Verbrauch und Rate-Limits anzeigen; `reset` löst einen gespeicherten Codex-Limit-Reset ein"
+    description: "Token-Verbrauch und Rate-Limits anzeigen"
   subscription:
     description: "Ihren Nous-Plan ansehen und im Browser ändern"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "Tipp: Verwenden Sie 'all' oder '*', um alle Toolsets zu aktivieren"
     example: "Beispiel: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Unbekannter /usage-Unterbefehl: {args}. Versuchen Sie /usage oder /usage reset [--force]."
-    reset_wrong_provider: "Das Zurücksetzen angesparter Nutzung ist nur beim Anbieter openai-codex verfügbar."
-    reset_switch_hint: "Wechseln Sie zuerst mit `/model` oder `olyqa auth`."
-    checking_reset_credits: "⏳ Prüfe angesparte Reset-Guthaben..."
-    codex_timeout: "❌ Zeitüberschreitung bei der Verbindung zum Codex-Backend — versuchen Sie es gleich noch einmal."
+    unknown_subcommand: "Unbekannter /usage-Unterbefehl: {args}. Versuchen Sie /usage."
     no_api_calls: "(._.) In dieser Sitzung wurden noch keine API-Aufrufe gemacht."
     header_session: "📊 Token-Verbrauch der Sitzung"
     label_model: "Modell:"

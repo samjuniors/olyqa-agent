@@ -25,7 +25,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 
-from utils import base_url_host_matches, base_url_hostname
+from utils import base_url_host_matches
 import fire
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn, TimeElapsedColumn, TimeRemainingColumn
 from rich.console import Console
@@ -340,8 +340,6 @@ class TrajectoryCompressor:
     def _detect_provider(self) -> str:
         """Provider name for the configured base_url, or ``""`` when unknown."""
         url = self.config.base_url or ""
-        if base_url_hostname(url) == "chatgpt.com" and "/backend-api/codex" in url.lower():
-            return "codex"
         return next((provider for host, provider in _PROVIDER_HOSTS if base_url_host_matches(url, host)), "")
 
     def count_tokens(self, text: str) -> int:

@@ -36,7 +36,7 @@ from agent.model_metadata import (
 
 def _codex_jwt(subject: str) -> str:
     """JWT-shaped test stand-in: the live-probe path gates on the token parsing as a JWT
-    (a gateway key is not a ChatGPT credential and must stay off chatgpt.com, #121486);
+    (a gateway key is not a ChatGPT sign-in and must stay off api.openai.com, #121486);
     the signature itself is never verified client-side."""
     import base64 as _b64
     import json as _json
@@ -453,19 +453,19 @@ class TestCodexOAuthContextLength:
         ) as mock_get, patch("agent.model_metadata.save_context_length") as mock_save:
             first = get_model_context_length(
                 "gpt-5.5",
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("token-account-a"),
                 provider="openai-codex",
             )
             first_again = get_model_context_length(
                 "gpt-5.5",
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("token-account-a"),
                 provider="openai-codex",
             )
             second = get_model_context_length(
                 "gpt-5.5",
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("token-account-b"),
                 provider="openai-codex",
             )
@@ -494,7 +494,7 @@ class TestCodexOAuthContextLength:
              patch("agent.model_metadata.save_context_length"):
             ctx = get_model_context_length(
                 model="gpt-5.5",
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("expired-token"),
                 provider="openai-codex",
             )
@@ -502,7 +502,7 @@ class TestCodexOAuthContextLength:
 
     def test_gateway_key_never_probes_the_direct_catalog(self):
         """A custom base's credential is the gateway's key, not a ChatGPT token: sending it to
-        chatgpt.com leaks it to a service it does not belong to and can never answer (#121486).
+        api.openai.com leaks it to a service it does not belong to and can never answer (#121486).
         The probe must decline (falling back to the static table) instead of firing."""
         import agent.model_metadata as mm
         mm._codex_oauth_context_cache = {}
@@ -515,7 +515,7 @@ class TestCodexOAuthContextLength:
 
     def test_custom_base_probes_its_own_catalog(self):
         """A JWT reached through a custom Codex base probes that base's ``/models``, never the
-        hard-coded chatgpt.com host (#121486)."""
+        default api.openai.com host (#121486)."""
         import agent.model_metadata as mm
         mm._codex_oauth_context_cache = {}
 
@@ -535,8 +535,7 @@ class TestCodexOAuthContextLength:
             )
 
         assert ctx == 272_000
-        assert mock_get.call_args.args[0].startswith(
-            "https://codex-gw.example/backend-api/codex/models?client_version=")
+        assert mock_get.call_args.args[0] == "https://codex-gw.example/backend-api/codex/models"
 
     @pytest.mark.parametrize(
         "stale_context,live_context",
@@ -552,7 +551,7 @@ class TestCodexOAuthContextLength:
         cache_file = tmp_path / "context_length_cache.yaml"
         monkeypatch.setattr(mm, "_get_context_cache_path", lambda: cache_file)
 
-        base_url = "https://chatgpt.com/backend-api/codex"
+        base_url = "https://api.openai.com/v1"
         stale_key = f"gpt-5.5@{base_url}"
         other_key = "other-model@https://api.openai.com/v1/"
         import aro_yaml as _yaml
@@ -604,7 +603,7 @@ class TestCodexOAuthContextLength:
              patch("agent.model_metadata.save_context_length"):
             ctx = get_model_context_length(
                 model=slug,
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("fake-token"),
                 provider="openai-codex",
             )
@@ -629,7 +628,7 @@ class TestCodexOAuthContextLength:
                  patch("agent.model_metadata.save_context_length"):
                 ctx = get_model_context_length(
                     model="gpt-5.6-sol-900k",
-                    base_url="https://chatgpt.com/backend-api/codex",
+                    base_url="https://api.openai.com/v1",
                     api_key=_codex_jwt("fake-token"),
                     provider="openai-codex",
                 )
@@ -654,7 +653,7 @@ class TestCodexOAuthContextLength:
              patch("agent.model_metadata.save_context_length"):
             ctx = get_model_context_length(
                 model=f"{base}-900k",
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("fake-token"),
                 provider="openai-codex",
             )
@@ -675,7 +674,7 @@ class TestCodexOAuthContextLength:
              patch("agent.model_metadata.save_context_length"):
             ctx = get_model_context_length(
                 model="gpt-5.6-sol",
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("fake-token"),
                 provider="openai-codex",
             )
@@ -688,7 +687,7 @@ class TestCodexOAuthContextLength:
 
         ok = MagicMock(status_code=200)
         ok.json.return_value = {"models": [{"slug": "GPT-5.6-Luna", "context_window": 272_000, "max_context_window": 600_000}]}
-        route = dict(base_url="https://chatgpt.com/backend-api/codex", api_key=_codex_jwt("fake-token"), provider="openai-codex")
+        route = dict(base_url="https://api.openai.com/v1", api_key=_codex_jwt("fake-token"), provider="openai-codex")
         with patch.object(mm, "_codex_oauth_context_cache", {}), patch.object(mm, "_codex_oauth_max_context_cache", {}), \
              patch("agent.model_metadata.get_cached_context_length", return_value=None), \
              patch("agent.model_metadata.save_context_length"):
@@ -709,7 +708,7 @@ class TestCodexOAuthContextLength:
             calls.append(url)
             raise OSError("catalog down")
 
-        route = dict(base_url="https://chatgpt.com/backend-api/codex", api_key=_codex_jwt("fake-token"), provider="openai-codex")
+        route = dict(base_url="https://api.openai.com/v1", api_key=_codex_jwt("fake-token"), provider="openai-codex")
         with patch.object(mm, "_codex_oauth_context_cache", {}), patch.object(mm, "_codex_oauth_max_context_cache", {}), \
              patch("agent.model_metadata.model_metadata_http.get", side_effect=down), \
              patch("agent.model_metadata.get_cached_context_length", return_value=None), \
@@ -758,7 +757,7 @@ class TestCodexOAuthContextLength:
              patch("agent.model_metadata.save_context_length"):
             ctx = get_model_context_length(
                 model=slug,
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("expired-token"),
                 provider="openai-codex",
             )
@@ -778,7 +777,7 @@ class TestCodexOAuthContextLength:
              patch("agent.model_metadata.save_context_length"):
             ctx = get_model_context_length(
                 model=slug,
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("expired-token"),
                 provider="openai-codex",
             )
@@ -831,7 +830,7 @@ class TestCodexOAuthContextLength:
              patch("agent.model_metadata.save_context_length"):
             ctx = get_model_context_length(
                 model=model_id,
-                base_url="https://chatgpt.com/backend-api/codex",
+                base_url="https://api.openai.com/v1",
                 api_key=_codex_jwt("fake-token"),
                 provider="openai-codex",
             )

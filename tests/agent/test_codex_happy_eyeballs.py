@@ -32,11 +32,11 @@ def _client_backends(client):
     ]
 
 
-def test_codex_sync_client_uses_happy_eyeballs_backend(no_proxy_env):
+def test_openai_sync_client_uses_happy_eyeballs_backend(no_proxy_env):
     from run_agent import AIAgent
 
     client = AIAgent._build_keepalive_http_client(
-        "https://chatgpt.com/backend-api/codex"
+        "https://api.openai.com/v1"
     )
     try:
         assert any(
@@ -49,7 +49,7 @@ def test_codex_sync_client_uses_happy_eyeballs_backend(no_proxy_env):
 
 def test_other_sync_clients_keep_httpcore_default_backend(no_proxy_env):
     client = process_bootstrap.build_keepalive_http_client(
-        "https://api.openai.com/v1"
+        "https://openrouter.ai/api/v1"
     )
     try:
         assert all(
@@ -167,7 +167,7 @@ def test_async_codex_client_relies_on_native_anyio_racing(no_proxy_env):
     assert params["happy_eyeballs_delay"].default == pytest.approx(0.25)
 
     client = process_bootstrap.build_keepalive_http_client(
-        "https://chatgpt.com/backend-api/codex", async_mode=True
+        "https://api.openai.com/v1", async_mode=True
     )
     try:
         assert all(

@@ -44,7 +44,9 @@ def _build_agent(monkeypatch):
 
     agent = run_agent.AIAgent(
         model="gpt-5-codex",
-        base_url="https://chatgpt.com/backend-api/codex",
+        provider="openai-codex",
+        api_mode="codex_responses",
+        base_url="https://api.openai.com/v1",
         api_key="codex-token",
         quiet_mode=True,
         max_iterations=4,
@@ -254,7 +256,6 @@ def test_api_mode_uses_explicit_provider_when_codex(monkeypatch):
     )
     assert agent.api_mode == "codex_responses"
     assert agent.provider == "openai-codex"
-    assert agent._is_codex_backend() is False
 
 
 def test_build_api_kwargs_codex(monkeypatch):
@@ -548,39 +549,34 @@ def test_consumer_codex_wire_guard_preserves_nested_retention_on_compatible_endp
 
 
 @pytest.mark.parametrize(
-    "base_url,model,expect_dropped",
+    "provider,base_url,model,expect_dropped",
     [
-        # Consumer ChatGPT Codex: the endpoint rejects retention outright.
-        ("https://chatgpt.com/backend-api/codex", "gpt-5.6-sol", True),
-        ("https://chatgpt.com/backend-api/codex", "gpt-5-codex", True),
+        # A ChatGPT plan rejects retention outright.
+        ("openai-codex", "https://api.openai.com/v1", "gpt-5.6-sol", True),
+        ("openai-codex", "https://api.openai.com/v1", "gpt-5-codex", True),
         # Hosts that support 24h retention must keep it (#70083, #88601).
-        ("https://api.meta.ai/v1", "gpt-5.6-sol", False),
-        ("https://bedrock-mantle.us-east-1.api.aws/v1", "openai.gpt-5.5", False),
-        # Non-Codex OpenAI and a same-host/different-path backend are both
-        # outside the consumer-Codex contract the guard enforces.
-        ("https://api.openai.com/v1", "gpt-5.6-sol", False),
-        ("https://chatgpt.com/backend-api/other", "gpt-5.6-sol", False),
+        (None, "https://api.meta.ai/v1", "gpt-5.6-sol", False),
+        (None, "https://bedrock-mantle.us-east-1.api.aws/v1", "openai.gpt-5.5", False),
+        # The same OpenAI host with an API key.
+        ("openai", "https://api.openai.com/v1", "gpt-5.6-sol", False),
     ],
 )
-def test_wire_guard_scopes_retention_drop_by_real_endpoint(
+def test_wire_guard_scopes_retention_drop_to_the_chatgpt_plan(
     monkeypatch,
+    provider,
     base_url,
     model,
     expect_dropped,
 ):
-    """The drop is scoped by the real endpoint, not by a stubbed predicate.
-
-    The sibling test above pins the helper's contract against an explicit
-    boolean. This one drives ``_is_codex_backend()`` off a real ``AIAgent``
-    built on each base URL, so a change to the hostname/path predicate that
-    widened the drop onto retention-supporting hosts would fail here.
-    """
+    """Drives ``_is_codex_backend()`` off a real ``AIAgent``, so a change that widened the
+    drop onto retention-supporting hosts would fail here."""
     from agent.codex_runtime import _sanitize_consumer_codex_request
 
     _patch_agent_bootstrap(monkeypatch)
     agent = run_agent.AIAgent(
         model=model,
         api_mode="codex_responses",
+        provider=provider,
         base_url=base_url,
         api_key="codex-token",
         quiet_mode=True,
@@ -1235,10 +1231,8 @@ def test_codex_backend_detection_is_narrow(monkeypatch):
     assert codex._is_codex_backend() is True
     assert copilot._is_codex_backend() is False
 
-    # Exact backend URL detection still works for an explicitly custom route.
-    setattr(codex, "provider", "custom")
-    assert codex._is_codex_backend() is True
-    setattr(codex, "api_mode", "chat_completions")
+    # An API key on the same host is not a ChatGPT plan.
+    setattr(codex, "provider", "openai")
     assert codex._is_codex_backend() is False
 
 

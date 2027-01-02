@@ -39,7 +39,7 @@ export const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   anthropic: 'Anthropic',
   'minimax-oauth': 'MiniMax',
   nous: 'Nous Portal',
-  'openai-codex': 'ChatGPT or Codex Subscription',
+  'openai-codex': 'ChatGPT',
   'qwen-oauth': 'Qwen Code',
   xai: 'xAI',
   'xai-oauth': 'xAI Grok'

@@ -25,7 +25,7 @@ def _classify_responses_issuer(
 ) -> str:
     """Stable identifier for the endpoint that mints ``reasoning.encrypted_content``. Blobs are sealed to their
     issuer (HTTP 400 ``invalid_encrypted_content``), so stamping lets replay drop foreign blobs after a model switch."""
-    for flag, kind in ((is_xai_responses, "xai_responses"), (is_github_responses, "github_responses"), (is_codex_backend, "codex_backend")):
+    for flag, kind in ((is_xai_responses, "xai_responses"), (is_github_responses, "github_responses"), (is_codex_backend, "chatgpt_plan")):
         if flag:
             return kind
     if not base_url:
@@ -396,7 +396,7 @@ def _assistant_message_item(
     mint short UUIDs), so those are dropped there while other issuers' policies are unchanged."""
     item_id, phase = raw.get("id"), raw.get("phase")
     keep_id = not is_github_responses and _nonblank(item_id) and len(item_id.strip()) <= _MAX_RESPONSES_ITEM_ID_LENGTH
-    if keep_id and current_issuer_kind == "codex_backend" and not item_id.strip().startswith("msg"):
+    if keep_id and current_issuer_kind == "chatgpt_plan" and not item_id.strip().startswith("msg"):
         keep_id = False
     return _message_item(
         content, status=_normalize_responses_message_status(raw.get("status")),
@@ -604,7 +604,7 @@ def _chat_messages_to_responses_input(
     # ``{"detail": "Unsupported content type"}`` (400) — even a single user turn with no replay state
     # (#51512). It accepts only typed parts, so string text goes out as ``input_text``/``output_text``
     # there; other Responses routes keep the string shorthand they have always received.
-    typed_text_only = current_issuer_kind == "codex_backend"
+    typed_text_only = current_issuer_kind == "chatgpt_plan"
     def emit(new_items: List[Dict[str, Any]], msg: Dict[str, Any]) -> None:
         items.extend(new_items)
         item_sources.extend([msg] * len(new_items))
@@ -690,11 +690,10 @@ def classify_responses_route(agent: Any) -> ResponsesRouteFlags:
     provider = getattr(agent, "provider", None)
     base_url = str(getattr(agent, "base_url", "") or "")
     hostname = str(getattr(agent, "_base_url_hostname", "") or "").lower() or base_url_hostname(base_url)
-    lower = str(getattr(agent, "_base_url_lower", "") or base_url).lower()
     def _host_is(domain: str) -> bool:
         return hostname == domain or hostname.endswith("." + domain)
     return ResponsesRouteFlags(
-        is_codex_backend=provider == "openai-codex" or (_host_is("chatgpt.com") and "/backend-api/codex" in lower),
+        is_codex_backend=provider == "openai-codex",
         is_xai_responses=provider in {"xai", "xai-oauth"} or hostname == "api.x.ai",
         is_github_responses=_host_is("models.github.ai") or _host_is("githubcopilot.com"),
     )
@@ -1228,7 +1227,7 @@ def _normalize_codex_response(
     # retries. Other backends trust response.status — forcing incomplete there stalls for minutes on a final state.
     reasoning_only = (scan.reasoning_items_raw or reasoning_parts or scan.saw_reasoning_item) and not final_text
     trusted_final = (
-        response_status == "completed" and issuer_kind not in ("codex_backend", "xai_responses", "github_responses")
+        response_status == "completed" and issuer_kind not in ("chatgpt_plan", "xai_responses", "github_responses")
     )
     if tool_calls:
         finish_reason = "tool_calls"

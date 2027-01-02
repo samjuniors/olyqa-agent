@@ -548,8 +548,7 @@ gateway:
     label_estimated_context: "Becsült kontextus: ~{count} token"
     detailed_after_first: "_(A részletes használat az első ügynökválasz után érhető el)_"
     no_data: "Ehhez a munkamenethez nincsenek elérhető használati adatok."
-    unknown_subcommand: "Ismeretlen /usage alparancs: `{args}`. Próbáld: `/usage` vagy `/usage reset [--force]`."
-    reset_wrong_provider: "A félretett limit-visszaállítások csak az openai-codex szolgáltatónál érhetők el. Válts először a `/model` paranccsal."
+    unknown_subcommand: "Ismeretlen /usage alparancs: `{args}`. Próbáld: `/usage`."
   credits:
     not_logged_in: "Nincs bejelentkezve a Nous Portalra. Jelentkezz be a kreditegyenleg megtekintéséhez és feltöltéséhez."
   verbose:
@@ -1675,7 +1674,7 @@ slash:
   restart:
     description: "Az átjáró kíméletes újraindítása az aktív futások befejezése után"
   usage:
-    description: "Tokenhasználat és sebességkorlátok megjelenítése; a `reset` beváltja a félretett Codex limit-visszaállítást"
+    description: "Tokenhasználat és sebességkorlátok megjelenítése"
   subscription:
     description: "A Nous csomagod megtekintése és módosítása a böngészőben"
   login:
@@ -3266,11 +3265,7 @@ cli:
     tip_enable_all: "Tipp: az 'all' vagy a '*' minden eszközkészletet bekapcsol"
     example: "Példa: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Ismeretlen /usage alparancs: {args}. Próbáld a /usage vagy a /usage reset [--force] parancsot."
-    reset_wrong_provider: "A felhalmozott használat visszaállítása csak az openai-codex szolgáltatónál érhető el."
-    reset_switch_hint: "Válts előbb a `/model` vagy a `olyqa auth` paranccsal."
-    checking_reset_credits: "⏳ Felhalmozott visszaállítási kreditek ellenőrzése..."
-    codex_timeout: "❌ Időtúllépés a Codex háttérrendszer elérésekor — próbáld újra kicsit később."
+    unknown_subcommand: "Ismeretlen /usage alparancs: {args}. Próbáld a /usage parancsot."
     no_api_calls: "(._.) Ebben a munkamenetben még nem volt API-hívás."
     header_session: "📊 Munkamenet tokenhasználata"
     label_model: "Modell:"

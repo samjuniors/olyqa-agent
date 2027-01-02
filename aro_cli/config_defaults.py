@@ -667,7 +667,7 @@ DEFAULT_CONFIG = {
         # freezes at its size until /compress (bypasses the cooldown) or /new.
         "abort_on_summary_failure": False,
         # (Historical key name.) When True, gpt-5.4/5.5/5.6 and gpt-6 Astra (any slug containing
-        # "astra" without "900k") on the ChatGPT Codex OAuth route raise their compaction trigger to
+        # "astra" without "900k") on a ChatGPT plan raise their compaction trigger to
         # 85%: Codex hard-caps them at a 272K window, so the global 50% would compact at ~136K. False = global `threshold`. Only that route; the same models via
         # OpenAI direct, OpenRouter or Copilot keep the global value.
         "codex_gpt55_autoraise": True,
@@ -678,7 +678,7 @@ DEFAULT_CONFIG = {
         # triggers thread/compact/start; off = never auto-trigger.
         "codex_app_server_auto": "native",
         # Opt in to OpenAI server-side compaction on the Responses API. Only gpt-5.6-family on
-        # api.openai.com or the Codex backend; local compression stays as fallback.
+        # api.openai.com or a ChatGPT plan; local compression stays as fallback.
         "codex_responses_native": False,
         # Absolute server compaction trigger (input tokens). None follows the local trigger with a
         # safety margin; explicit values only clamp downward so the server goes first.
@@ -1750,20 +1750,6 @@ DEFAULT_CONFIG = {
     # Custom personalities: {"name": "system prompt"} or {"name": {"description", "system_prompt",
     # "tone", "style"}}.
     "personalities": {},
-    "auth": {  # Login policy (credentials themselves live in auth.json / .env).
-        # Borrow and refresh the Codex CLI login (~/.codex/auth.json) automatically when Hermes has no usable
-        # login of its own. Its refresh token is single-use and rotates, so two programs on one login can log
-        # each other out; set false to make Hermes use only its own logins (`olyqa auth add <provider>`). `olyqa auth add openai-codex` still offers the import
-        # interactively.
-        "adopt_external_logins": True,
-        # How `olyqa auth add openai-codex` / `olyqa model` sign in to OpenAI Codex.
-        # "device_code" (default): open a URL, enter a code. "browser": authorization-code + PKCE on
-        # the loopback listener http://localhost:1455/auth/callback (the redirect OpenAI registered
-        # for the Codex client) — for organizations that disable the device-code grant. Falls back
-        # to device code when that port is busy. `olyqa auth add openai-codex --browser` opts in
-        # for one login without changing this key.
-        "codex_login_flow": "device_code",
-    },
     "security": {  # Security: pre-exec scanning via tirith plus related guards.
         "allow_private_urls": False,  # allow requests to private/internal IPs (OpenWrt, VPNs)
         # CIDR blocks a local TUN proxy answers DNS with (Mihomo/Clash fake-ip, Surge enhanced).

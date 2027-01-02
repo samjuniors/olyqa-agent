@@ -62,9 +62,8 @@ def build_usage_parser(subparsers) -> None:
     """Attach the ``usage`` subcommand to ``subparsers``."""
     usage_parser = subparsers.add_parser(
         "usage", help="Show account rate-limit windows (the /usage block) without starting a session",
-        description="Fetch the configured provider's account limits (Codex 5h/weekly windows, plan, banked "
-                    "resets; Anthropic OAuth windows; OpenRouter credits) — the same block the /usage slash "
-                    "command prints — and exit. Exit code 1 when no credential is configured or the fetch fails.",
+        description="Fetch the configured provider's account limits (OpenRouter credits, a link to ChatGPT's "
+                    "usage page) — the same block the /usage slash command prints — and exit. Exit code 1 when no credential is configured or the fetch fails.",
     )
     usage_parser.add_argument(
         "--provider", default=None, help="Provider to query (default: the configured model provider)")

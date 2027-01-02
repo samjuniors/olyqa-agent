@@ -632,8 +632,7 @@ gateway:
     label_estimated_context: "Contexte estimé : ~{count} jetons"
     detailed_after_first: "_(Utilisation détaillée disponible après la première réponse de l'agent)_"
     no_data: "Aucune donnée d'utilisation disponible pour cette session."
-    unknown_subcommand: "Sous-commande /usage inconnue : `{args}`. Essayez `/usage` ou `/usage reset [--force]`."
-    reset_wrong_provider: "Les réinitialisations de limite en réserve ne sont disponibles qu'avec le fournisseur openai-codex. Changez d'abord avec `/model`."
+    unknown_subcommand: "Sous-commande /usage inconnue : `{args}`. Essayez `/usage`."
   credits:
     not_logged_in: "Non connecté à Nous Portal. Connecte-toi pour voir ton solde de crédits et recharger."
   verbose:
@@ -1910,7 +1909,7 @@ slash:
   restart:
     description: "Redémarrer proprement le gateway après avoir laissé finir les exécutions actives"
   usage:
-    description: "Afficher la consommation de tokens et les limites de débit ; `reset` utilise une réinitialisation de limite Codex mise en réserve"
+    description: "Afficher la consommation de tokens et les limites de débit"
   subscription:
     description: "Voir votre forfait Nous et le modifier dans le navigateur"
   login:
@@ -3566,11 +3565,7 @@ cli:
     tip_enable_all: "Astuce : utilisez 'all' ou '*' pour activer tous les ensembles d'outils"
     example: "Exemple : python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Sous-commande /usage inconnue : {args}. Essayez /usage ou /usage reset [--force]."
-    reset_wrong_provider: "Les réinitialisations de consommation en réserve ne sont disponibles qu'avec le fournisseur openai-codex."
-    reset_switch_hint: "Changez d'abord avec `/model` ou `olyqa auth`."
-    checking_reset_credits: "⏳ Vérification des crédits de réinitialisation..."
-    codex_timeout: "❌ Délai dépassé en contactant le backend Codex — réessayez dans un instant."
+    unknown_subcommand: "Sous-commande /usage inconnue : {args}. Essayez /usage."
     no_api_calls: "(._.) Aucun appel API effectué dans cette session pour le moment."
     header_session: "📊 Tokens de la session"
     label_model: "Modèle :"

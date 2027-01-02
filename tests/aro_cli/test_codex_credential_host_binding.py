@@ -1,15 +1,13 @@
 """A Codex credential is only ever sent to the host it belongs to (#121486).
 
-Adversarial regressions for the catalog picker, the context probe, the auxiliary Codex client and
-the image plugin behind a custom Codex gateway. Every case records each outbound request and
+Adversarial regressions for the catalog picker, the context probe and the auxiliary Codex client behind a custom Codex gateway. Every case records each outbound request and
 asserts that no ``Authorization`` header reaches a host other than the credential's own route —
 including the ``model.base_url``-only gateway shape (``HERMES_CODEX_BASE_URL`` unset), an env/route
-mismatch, opaque and JWT-shaped gateway keys, a pool-selected credential, and the direct-ChatGPT
+mismatch, opaque and JWT-shaped gateway keys, a pool-selected credential, and the direct OpenAI
 positive control.
 """
 
 import base64
-import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -20,7 +18,7 @@ import pytest
 
 GW = "https://codex-gw.example/backend-api/codex"
 OTHER_GW = "https://other-gw.example/backend-api/codex"
-CHATGPT = "https://chatgpt.com/backend-api/codex"
+OPENAI = "https://api.openai.com/v1"
 OPAQUE = "dummy-gateway-pool-key"
 
 
@@ -54,7 +52,7 @@ def _write_config(home: Path, *, base_url: str = "") -> None:
     (home / "config.yaml").write_text(yaml.safe_dump({"model": model}))  # load cache keys on stat
 
 
-def _write_pool(home: Path, key: str, *, row_base: str = CHATGPT) -> None:
+def _write_pool(home: Path, key: str, *, row_base: str = OPENAI) -> None:
     """A pool-only setup: the gateway key lives in ``credential_pool.openai-codex`` (no singleton)."""
     (home / "auth.json").write_text(json.dumps({
         "version": 1, "providers": {},
@@ -99,7 +97,7 @@ def picker_http(monkeypatch):
 @pytest.mark.parametrize("key", [OPAQUE, JWT], ids=["opaque", "jwt"])
 def test_picker_model_base_url_only_gateway_keeps_pool_key_on_gateway(monkeypatch, picker_http, key):
     """``model.base_url`` gateway, env unset, pool-only key: the picker asks the gateway (the host
-    the chat route uses for that key), never chatgpt.com."""
+    the chat route uses for that key), never api.openai.com."""
     home = _home(monkeypatch)
     _write_config(home, base_url=GW)
     _write_pool(home, key)
@@ -191,8 +189,8 @@ def test_cli_default_model_swap_asks_the_session_route(monkeypatch, picker_http)
     assert _authorized_hosts(picker_http) == {"codex-gw.example"}
 
 
-def test_picker_direct_chatgpt_positive_control(monkeypatch, picker_http):
-    """No gateway anywhere: a ChatGPT OAuth JWT is still sent to chatgpt.com (allowed)."""
+def test_picker_direct_openai_positive_control(monkeypatch, picker_http):
+    """No gateway anywhere: a ChatGPT OAuth JWT is still sent to api.openai.com (allowed)."""
     home = _home(monkeypatch)
     _write_config(home)
     _write_singleton(home, JWT)
@@ -200,7 +198,7 @@ def test_picker_direct_chatgpt_positive_control(monkeypatch, picker_http):
 
     _codex_catalog("openai-codex", force_refresh=True)
 
-    assert _authorized_hosts(picker_http) == {"chatgpt.com"}
+    assert _authorized_hosts(picker_http) == {"api.openai.com"}
 
 
 @pytest.mark.parametrize("suffix", ["", "/"])
@@ -211,7 +209,7 @@ def test_full_picker_discovers_codex_models_with_pinned_canonical_url(monkeypatc
     from aro_cli.inventory import build_model_options_payload, load_picker_context
 
     home = _home(monkeypatch)
-    _write_config(home, base_url=CHATGPT + suffix)
+    _write_config(home, base_url=OPENAI + suffix)
     _write_singleton(home, JWT)
     tokens_before = json.loads((home / "auth.json").read_bytes())["providers"]["openai-codex"]["tokens"]
     config_before = (home / "config.yaml").read_bytes()
@@ -235,17 +233,17 @@ def test_full_picker_discovers_codex_models_with_pinned_canonical_url(monkeypatc
     row = next(p for p in payload["providers"] if p["slug"] == "openai-codex")
     assert discovered in row["models"]
     assert seen
-    assert all(urlparse(url).hostname == "chatgpt.com" for url, _ in seen)
+    assert all(urlparse(url).hostname == "api.openai.com" for url, _ in seen)
     assert all(headers["Authorization"] == f"Bearer {JWT}" for _, headers in seen)
     assert json.loads((home / "auth.json").read_bytes())["providers"]["openai-codex"]["tokens"] == tokens_before
     assert (home / "config.yaml").read_bytes() == config_before
 
 
-def test_picker_refuses_opaque_key_aimed_at_chatgpt(picker_http):
-    """Defense in depth: a non-JWT key composed with chatgpt.com is never sent there."""
+def test_picker_refuses_opaque_key_aimed_at_openai(picker_http):
+    """Defense in depth: a non-JWT key composed with api.openai.com is never sent there."""
     from aro_cli.codex_models import get_codex_model_ids
 
-    get_codex_model_ids(access_token=OPAQUE, base_url=CHATGPT)
+    get_codex_model_ids(access_token=OPAQUE, base_url=OPENAI)
 
     assert picker_http == []
 
@@ -265,7 +263,7 @@ def probe_http(monkeypatch):
 @pytest.mark.parametrize("key", [OPAQUE, JWT], ids=["opaque", "jwt"])
 def test_context_probe_asks_the_gateway_with_its_own_key(probe_http, key):
     """The route's base is bound to its key: a gateway key (opaque or JWT) probes that gateway's
-    catalog, never chatgpt.com."""
+    catalog, never api.openai.com."""
     from agent import model_metadata as mm
 
     live, fresh = mm._fetch_codex_oauth_context_lengths_with_source(key, base_url=GW)
@@ -274,22 +272,22 @@ def test_context_probe_asks_the_gateway_with_its_own_key(probe_http, key):
     assert fresh and live.get("gpt-5.5") == 272000
 
 
-def test_context_probe_refuses_opaque_key_on_the_chatgpt_default(probe_http):
+def test_context_probe_refuses_opaque_key_on_the_openai_default(probe_http):
     from agent import model_metadata as mm
 
     assert mm._fetch_codex_oauth_context_lengths_with_source(OPAQUE, base_url="") == ({}, False)
     assert probe_http == []
 
 
-def test_context_probe_direct_chatgpt_positive_control(probe_http):
+def test_context_probe_direct_openai_positive_control(probe_http):
     from agent import model_metadata as mm
 
-    mm._fetch_codex_oauth_context_lengths_with_source(JWT, base_url=CHATGPT)
+    mm._fetch_codex_oauth_context_lengths_with_source(JWT, base_url=OPENAI)
 
-    assert _authorized_hosts(probe_http) == {"chatgpt.com"}
+    assert _authorized_hosts(probe_http) == {"api.openai.com"}
 
 
-# ── auxiliary Codex client + image plugin (pool-selected credential) ───────────────────────
+# ── auxiliary Codex client (pool-selected credential) ───────────────────────
 
 
 def test_aux_codex_client_binds_pool_key_to_model_base_url_gateway(monkeypatch):
@@ -309,170 +307,7 @@ def test_aux_codex_client_singleton_positive_control(monkeypatch):
     _write_singleton(home, JWT)
     from agent import auxiliary_client as aux
 
-    assert aux._resolve_codex_credential_and_base() == (JWT, CHATGPT)
-
-
-def _load_image_plugin():
-    spec = importlib.util.spec_from_file_location(
-        "codex_img_binding_test", _REPO / "plugins/image_gen/openai-codex/__init__.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-@pytest.mark.parametrize("key", [OPAQUE, JWT], ids=["opaque", "jwt"])
-def test_image_request_goes_to_the_pool_entry_gateway(monkeypatch, key):
-    """Image generation with a pool-selected gateway key and a ``model.base_url``-only gateway:
-    zero Authorization-bearing traffic to chatgpt.com."""
-    import httpx
-
-    home = _home(monkeypatch)
-    _write_config(home, base_url=GW)
-    _write_pool(home, key)
-    img = _load_image_plugin()
-    seen = []
-
-    def handler(request):
-        seen.append((str(request.url), request.headers.get("authorization", "")))
-        return httpx.Response(200, json={"data": [{"b64_json": "aGk="}]}, request=request)
-
-    real_client = httpx.Client
-    monkeypatch.setattr(httpx, "Client", lambda *a, **kw: real_client(
-        transport=httpx.MockTransport(handler), headers=kw.get("headers"), timeout=kw.get("timeout")))
-    monkeypatch.setattr(img, "save_b64_image", lambda b64, prefix="": home / "img.png")
-
-    result = img.OpenAICodexImageGenProvider().generate("a cat")
-
-    assert result["success"] is True, result
-    assert _authorized_hosts(seen) == {"codex-gw.example"}
-    assert seen[0][1] == f"Bearer {key}"
-
-
-# ── quota-restored probe + /usage (pool rows keep the canonical ChatGPT URL) ──────────────
-
-
-class _UsageRecorder:
-    """``httpx.Client`` stand-in recording every Authorization-bearing GET."""
-
-    def __init__(self, seen):
-        self.seen = seen
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-    def get(self, url, headers=None, **_kw):
-        self.seen.append((str(url), (headers or {}).get("Authorization", "")))
-        return SimpleNamespace(status_code=200, json=lambda: {
-            "rate_limit": {"primary_window": {"used_percent": 10}}}, headers={})
-
-
-def _exhausted_jwt_pool(home: Path) -> None:
-    """A JWT-shaped gateway key in a rate-limited pool row that still carries the canonical URL."""
-    import time
-    now = time.time()
-    (home / "auth.json").write_text(json.dumps({
-        "version": 1, "providers": {},
-        "credential_pool": {"openai-codex": [{
-            "id": "gw", "label": "gateway", "auth_type": "oauth", "priority": 0,
-            "source": "device_code", "access_token": JWT, "base_url": CHATGPT,
-            "last_status": "exhausted", "last_status_at": now, "last_error_code": 429,
-            "last_error_reason": "usage_limit_reached", "last_error_message": "The usage limit has been reached",
-            "last_error_reset_at": now + 3 * 24 * 3600,
-        }]},
-    }))
-
-
-@pytest.fixture
-def usage_probe_http(monkeypatch):
-    from aro_cli import auth as auth_mod
-    from aro_cli import auth_codex
-    seen = []
-    auth_mod._codex_quota_probe_cache.clear()
-    monkeypatch.setattr(auth_codex, "_codex_http_client", lambda **kw: _UsageRecorder(seen))
-    yield seen
-    auth_mod._codex_quota_probe_cache.clear()
-
-
-def test_quota_restored_probe_of_a_persisted_entry_asks_the_gateway(monkeypatch, usage_probe_http):
-    home = _home(monkeypatch)
-    _write_config(home, base_url=GW)
-    _exhausted_jwt_pool(home)
-    from aro_cli.auth_codex import _probe_codex_pool_entry_quota_restored
-
-    entry = json.loads((home / "auth.json").read_text())["credential_pool"]["openai-codex"][0]
-    assert _probe_codex_pool_entry_quota_restored(entry) is True
-
-    assert _authorized_hosts(usage_probe_http) == {"codex-gw.example"}
-
-
-def test_pool_selection_quota_probe_asks_the_gateway(monkeypatch, usage_probe_http):
-    home = _home(monkeypatch)
-    _write_config(home, base_url=GW)
-    _exhausted_jwt_pool(home)
-    from agent.credential_pool import load_pool
-
-    pool = load_pool("openai-codex")
-    (entry,) = pool.entries()
-    assert pool._codex_quota_restored_upstream(entry) is True
-
-    assert _authorized_hosts(usage_probe_http) == {"codex-gw.example"}
-
-
-def test_quota_restored_probe_direct_chatgpt_positive_control(monkeypatch, usage_probe_http):
-    home = _home(monkeypatch)
-    _write_config(home)
-    _exhausted_jwt_pool(home)
-    from aro_cli.auth_codex import _probe_codex_pool_entry_quota_restored
-
-    entry = json.loads((home / "auth.json").read_text())["credential_pool"]["openai-codex"][0]
-    _probe_codex_pool_entry_quota_restored(entry)
-
-    assert _authorized_hosts(usage_probe_http) == {"chatgpt.com"}
-
-
-def test_usage_pool_fallback_tier_sends_gateway_key_to_the_gateway(monkeypatch):
-    """``/usage`` tier 3 (runtime resolver raised): the pooled key is paired with its route."""
-    from agent import account_usage
-
-    home = _home(monkeypatch)
-    _write_config(home, base_url=GW)
-    _write_pool(home, OPAQUE)
-    seen = []
-
-    def _no_runtime(**_kw):
-        raise account_usage.AuthError("no creds", provider="openai-codex", code="codex_auth_missing")
-
-    monkeypatch.setattr(account_usage, "resolve_codex_runtime_credentials", _no_runtime)
-    monkeypatch.setattr(account_usage.httpx, "Client", lambda **kw: _UsageRecorder(seen))
-
-    account_usage.fetch_account_usage("openai-codex")
-
-    assert _authorized_hosts(seen) == {"codex-gw.example"}
-    assert seen[0][1] == f"Bearer {OPAQUE}"
-
-
-def test_usage_forced_refresh_keeps_the_refreshed_pool_key_on_the_gateway(monkeypatch):
-    """The 401 retry refreshes the live agent's own pool entry; the row's canonical URL must not
-    pull the refreshed gateway key over to chatgpt.com."""
-    from agent import account_usage
-
-    home = _home(monkeypatch)
-    _write_config(home, base_url=GW)
-    monkeypatch.setattr(account_usage, "_read_codex_tokens", lambda: {"tokens": {}})
-
-    class Pool:
-        def try_refresh_matching(self, api_key_hint=None, credential_id=None):
-            return SimpleNamespace(runtime_api_key="fresh-gw-key", runtime_base_url=CHATGPT)
-
-    monkeypatch.setattr("agent.credential_pool.load_pool", lambda provider: Pool())
-
-    token, base_url, _acct = account_usage._resolve_codex_usage_credentials(
-        GW, "stale-gw-key", force_refresh=True)
-
-    assert (token, base_url) == ("fresh-gw-key", GW)
+    assert aux._resolve_codex_credential_and_base() == (JWT, OPENAI)
 
 
 def test_route_fallback_reads_the_profile_scoped_override_not_a_sibling_process_env(monkeypatch):

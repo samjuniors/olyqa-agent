@@ -149,9 +149,21 @@ export function FlowPanel({
 
   return (
     <Step title={t.onboarding.signInWith(title)}>
-      <p className="text-sm text-muted-foreground">{t.onboarding.deviceCodeOpened(title)}</p>
-      <DeviceCode code={flow.start.user_code} copied={flow.copied} onCopy={() => void copyDeviceCode()} />
-      <FlowFooter left={<DocsLink href={flow.start.verification_url}>{t.onboarding.reopenVerification}</DocsLink>}>
+      {flow.start.user_code ? (
+        <>
+          <p className="text-sm text-muted-foreground">{t.onboarding.deviceCodeOpened(title)}</p>
+          <DeviceCode code={flow.start.user_code} copied={flow.copied} onCopy={() => void copyDeviceCode()} />
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground">{t.onboarding.autoBrowser(title)}</p>
+      )}
+      <FlowFooter
+        left={
+          <DocsLink href={flow.start.verification_url}>
+            {flow.start.user_code ? t.onboarding.reopenVerification : t.onboarding.reopenSignInPage}
+          </DocsLink>
+        }
+      >
         <span className="flex items-center gap-2 text-xs text-muted-foreground">
           <Loader2 className="size-3 animate-spin" />
           {t.onboarding.waitingAuthorize}

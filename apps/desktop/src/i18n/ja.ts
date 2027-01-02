@@ -981,7 +981,7 @@ export const ja = defineLocale({
       },
       compression: {
         enabled: '会話が大きくなったとき、古いコンテキストを要約します。',
-        codexGpt55Autoraise: '対応する ChatGPT Codex OAuth モデルの圧縮しきい値を 85% に引き上げます。'
+        codexGpt55Autoraise: '対応する ChatGPT モデルの圧縮しきい値を 85% に引き上げます。'
       },
       auxiliary: {
         compression: {

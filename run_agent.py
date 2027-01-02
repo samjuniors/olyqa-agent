@@ -654,14 +654,10 @@ class AIAgent(
         if not re.search(r"(?:^|[/\-_])gpt-5\.5(?:$|[\-_])", eff_model.lower()):
             return None
         return (
-            f"Codex backend appears to be silently rejecting {eff_model!r} "
-            "on chatgpt.com/backend-api/codex (no stream events, no error). "
-            "This is a known backend-side pattern that has affected ChatGPT "
-            "Plus accounts intermittently. "
-            "Workaround: try `gpt-5.4` on the same OAuth profile, "
-            "or switch to a different model/provider in your fallback chain. "
-            "Some ChatGPT Codex accounts do not support `gpt-5.4-codex`. "
-            "See hermes-agent#21444 for symptom history."
+            f"OpenAI appears to be silently rejecting {eff_model!r} on your ChatGPT plan "
+            "(no stream events, no error). "
+            "Workaround: try `gpt-5.4` on the same sign-in, "
+            "or switch to a different model/provider in your fallback chain."
         )
 
     def _is_openrouter_url(self) -> bool:
@@ -678,10 +674,8 @@ class AIAgent(
         return (self.provider or "").strip().lower() in {"copilot", "github-copilot", "github"} or self._is_copilot_url()
 
     def _is_codex_backend(self) -> bool:
-        """Return True for the ChatGPT OAuth Codex Responses backend."""
-        return (getattr(self, "api_mode", None) == "codex_responses"
-                and getattr(self, "_base_url_hostname", "") == "chatgpt.com"
-                and "/backend-api/codex" in (getattr(self, "_base_url_lower", "") or ""))
+        """Return True for Responses calls on a ChatGPT plan sign-in."""
+        return getattr(self, "api_mode", None) == "codex_responses" and getattr(self, "provider", None) == "openai-codex"
 
     _anthropic_prompt_cache_policy = _forward("agent.agent_runtime_helpers", "anthropic_prompt_cache_policy")
     _direct_native_anthropic_tool_cache_capability = _forward("agent.agent_runtime_helpers", "_direct_native_anthropic_tool_cache_capability")

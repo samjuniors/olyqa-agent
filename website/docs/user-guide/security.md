@@ -666,16 +666,9 @@ terminal:
 
 Paths are relative to `~/.olyqa/`. Files are mounted to `/root/.hermes/` inside the container. This list is read by `tools/credential_files.py` (`terminal.credential_files`) — it lives under the `terminal:` block but is loaded by the credential-files module, not the core terminal backend, so it isn't part of the bundled `DEFAULT_CONFIG` snapshot.
 
-### Borrowed CLI logins (Codex CLI) {#borrowed-cli-logins}
+### Sign-ins of other CLIs {#borrowed-cli-logins}
 
-When OLYQA has no usable login of its own for `openai-codex`, it can borrow the Codex CLI's `~/.codex/auth.json` and refresh it on your behalf. It uses single-use, rotating refresh tokens: once two programs hold one token family, whichever refreshes first invalidates the other's copy, which shows up as "I logged in once in the terminal and OLYQA keeps failing" (or the reverse). If you run that CLI alongside OLYQA, give OLYQA its own login and turn adoption off:
-
-```yaml
-auth:
-  adopt_external_logins: false   # default: true
-```
-
-With the switch off OLYQA never reads or refreshes that file: `olyqa auth list` prints one line saying so, and the log carries one INFO line per process. Only automatic adoption is affected — `olyqa auth add openai-codex` still asks before importing an existing Codex CLI login. Automatic recovery also only repairs the credential OLYQA already holds: a Codex CLI/Desktop login into a different ChatGPT workspace is refused with a warning (re-authenticate with `olyqa auth add openai-codex`), and a login you complete while recovery is running is never overwritten. Add your own login with `olyqa auth add openai-codex`. OLYQA never reads Claude Code's sign-in.
+OLYQA has its own sign-in for every provider. It never reads the sign-ins of the Codex CLI (`~/.codex/auth.json`) or Claude Code.
 
 ### What Each Sandbox Filters
 

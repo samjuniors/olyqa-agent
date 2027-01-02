@@ -1326,7 +1326,7 @@ class TestPreflightCompression:
         checkpoint = {
             "type": "compaction",
             "encrypted_content": "opaque-checkpoint",
-            "_issuer_kind": "codex_backend",
+            "_issuer_kind": "chatgpt_plan",
         }
         db = SessionDB(db_path=db_path)
         db.create_session(session_id, source="test")

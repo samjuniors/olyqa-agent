@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "السياق المُقدّر: ~{count} رمزًا"
     detailed_after_first: "_(الاستخدام المُفصّل متاح بعد أول رد من الوكيل)_"
     no_data: "لا تتوفّر بيانات استخدام لهذه الجلسة."
-    unknown_subcommand: "أمر فرعي غير معروف لـ /usage: `{args}`. جرّب `/usage` أو `/usage reset [--force]`."
-    reset_wrong_provider: "إعادة تعيين الاستخدام المُدّخر متاحة فقط على مزوّد openai-codex. بدّل عبر `/model` أولًا."
+    unknown_subcommand: "أمر فرعي غير معروف لـ /usage: `{args}`. جرّب `/usage`."
   credits:
     not_logged_in: "لم تُسجّل الدخول إلى Nous Portal. سجّل الدخول لرؤية رصيد أرصدتك وإعادة الشحن."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "إعادة تشغيل البوّابة بسلاسة بعد إنهاء التشغيلات النشطة"
   usage:
-    description: "عرض استخدام الرموز وحدود المعدّل؛ `reset` يستبدل إعادة تعيين حد Codex المدّخرة"
+    description: "عرض استخدام الرموز وحدود المعدّل"
   subscription:
     description: "عرض خطة Nous الخاصة بك وتغييرها في المتصفح"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "نصيحة: استخدم 'all' أو '*' لتفعيل كل مجموعات الأدوات"
     example: "مثال: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "أمر فرعي غير معروف لـ /usage: {args}. جرّب /usage أو /usage reset [--force]."
-    reset_wrong_provider: "إعادة تعيين الاستخدام المُدَّخر متاحة فقط مع المزوّد openai-codex."
-    reset_switch_hint: "بدّل أولًا عبر `/model` أو `olyqa auth`."
-    checking_reset_credits: "⏳ جارٍ التحقق من رصيد إعادة التعيين المُدَّخر..."
-    codex_timeout: "❌ انتهت مهلة الاتصال بخادم Codex — أعد المحاولة بعد قليل."
+    unknown_subcommand: "أمر فرعي غير معروف لـ /usage: {args}. جرّب /usage."
     no_api_calls: "(._.) لم تُجرَ أي استدعاءات API في هذه الجلسة بعد."
     header_session: "📊 استخدام الرموز في الجلسة"
     label_model: "النموذج:"

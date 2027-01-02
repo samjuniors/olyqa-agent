@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "推定コンテキスト: ~{count} トークン"
     detailed_after_first: "_(詳細な使用状況は最初のエージェント応答後に利用可能)_"
     no_data: "このセッションの使用データはありません。"
-    unknown_subcommand: "不明な /usage サブコマンド: `{args}`。`/usage` または `/usage reset [--force]` をお試しください。"
-    reset_wrong_provider: "バンクされた使用制限リセットは openai-codex プロバイダーでのみ利用できます。まず `/model` で切り替えてください。"
+    unknown_subcommand: "不明な /usage サブコマンド: `{args}`。`/usage` をお試しください。"
   credits:
     not_logged_in: "Nous Portal にログインしていません。ログインすると残高の確認とチャージができます。"
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "実行中の処理を完了させてからゲートウェイを安全に再起動"
   usage:
-    description: "トークン使用量とレート制限を表示。`reset` で蓄えた Codex の制限リセットを適用"
+    description: "トークン使用量とレート制限を表示"
   subscription:
     description: "Nous プランを確認し、ブラウザで変更"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "ヒント: 'all' または '*' で全ツールセットを有効化できます"
     example: "例: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "不明な /usage サブコマンド: {args}。/usage または /usage reset [--force] を試してください。"
-    reset_wrong_provider: "蓄積使用量のリセットは openai-codex プロバイダーでのみ利用できます。"
-    reset_switch_hint: "先に `/model` または `olyqa auth` で切り替えてください。"
-    checking_reset_credits: "⏳ 蓄積されたリセットクレジットを確認中..."
-    codex_timeout: "❌ Codex バックエンドとの通信がタイムアウトしました — しばらくしてから再試行してください。"
+    unknown_subcommand: "不明な /usage サブコマンド: {args}。/usage を試してください。"
     no_api_calls: "(._.) このセッションではまだ API 呼び出しがありません。"
     header_session: "📊 セッションのトークン使用量"
     label_model: "モデル:"

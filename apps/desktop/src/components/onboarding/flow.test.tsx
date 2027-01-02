@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as HermesApi from '@/hermes'
 import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext } from '@/store/onboarding'
+import { makeOAuthProvider } from '@/test/oauth-provider'
 
 import { FlowPanel } from './flow'
 
@@ -124,4 +125,27 @@ describe('ConfirmingModelPanel model pick', () => {
       expect(flow.label).toBe('Nous Portal')
     }
   })
+})
+
+it('asks for no code when the browser comes straight back', () => {
+  $desktopOnboarding.set({
+    ...confirmingModelState(),
+    flow: {
+      status: 'polling',
+      copied: false,
+      provider: makeOAuthProvider('openai-codex', 'ChatGPT'),
+      start: {
+        expires_in: 900,
+        flow: 'device_code',
+        poll_interval: 2,
+        session_id: 's1',
+        user_code: '',
+        verification_url: 'https://auth.openai.com/authorize'
+      }
+    }
+  })
+  render(<Harness />)
+
+  expect(screen.getByText(/nothing to copy or paste/)).toBeTruthy()
+  expect(screen.queryByText(/Enter this code/)).toBeNull()
 })

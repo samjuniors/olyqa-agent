@@ -412,7 +412,7 @@ _STATIC_FAMILY_PREFIXES = {
     "openai-codex": ("gpt-", "codex-", "o1", "o3", "o4"),
     "xai-oauth": ("grok-",),
 }
-_STATIC_LABELS = {"openai-codex": "OpenAI Codex", "xai-oauth": "xAI Grok OAuth (SuperGrok / Premium+)"}
+_STATIC_LABELS = {"openai-codex": "ChatGPT", "xai-oauth": "xAI Grok OAuth (SuperGrok / Premium+)"}
 
 
 def _family_head(model_id: str) -> str:

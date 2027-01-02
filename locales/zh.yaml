@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "估计上下文：~{count} 个令牌"
     detailed_after_first: "_（首次代理响应后可查看详细使用情况）_"
     no_data: "此会话暂无使用数据。"
-    unknown_subcommand: "未知的 /usage 子命令：`{args}`。请尝试 `/usage` 或 `/usage reset [--force]`。"
-    reset_wrong_provider: "存储的用量重置仅在 openai-codex 提供商上可用。请先使用 `/model` 切换。"
+    unknown_subcommand: "未知的 /usage 子命令：`{args}`。请尝试 `/usage`。"
   credits:
     not_logged_in: "未登录 Nous Portal。登录后即可查看额度余额并充值。"
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "等待活跃运行结束后平滑重启网关"
   usage:
-    description: "显示 token 用量与速率限制；`reset` 兑换已存下的 Codex 限额重置"
+    description: "显示 token 用量与速率限制"
   subscription:
     description: "查看你的 Nous 套餐并在浏览器中更改"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "提示：使用 'all' 或 '*' 可启用所有工具集"
     example: "示例：python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "未知的 /usage 子命令：{args}。请尝试 /usage 或 /usage reset [--force]。"
-    reset_wrong_provider: "累积用量重置仅在 openai-codex 提供方上可用。"
-    reset_switch_hint: "请先用 `/model` 或 `olyqa auth` 切换。"
-    checking_reset_credits: "⏳ 正在检查累积的重置额度..."
-    codex_timeout: "❌ 与 Codex 后端通信超时 — 请稍后重试。"
+    unknown_subcommand: "未知的 /usage 子命令：{args}。请尝试 /usage。"
     no_api_calls: "(._.) 本会话尚未发起任何 API 调用。"
     header_session: "📊 会话 Token 用量"
     label_model: "模型："

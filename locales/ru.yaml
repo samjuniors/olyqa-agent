@@ -545,8 +545,7 @@ gateway:
     label_estimated_context: "Ориентировочный контекст: ~{count} токенов"
     detailed_after_first: "_(Подробное использование доступно после первого ответа агента)_"
     no_data: "Данные об использовании для этого сеанса отсутствуют."
-    unknown_subcommand: "Неизвестная подкоманда /usage: `{args}`. Попробуйте `/usage` или `/usage reset [--force]`."
-    reset_wrong_provider: "Накопленные сбросы лимитов доступны только с провайдером openai-codex. Сначала переключитесь через `/model`."
+    unknown_subcommand: "Неизвестная подкоманда /usage: `{args}`. Попробуйте `/usage`."
   credits:
     not_logged_in: "Вы не вошли в Nous Portal. Войдите, чтобы увидеть баланс кредитов и пополнить его."
   verbose:
@@ -1658,7 +1657,7 @@ slash:
   restart:
     description: "Аккуратно перезапустить шлюз после завершения активных запусков"
   usage:
-    description: "Показать расход токенов и лимиты; `reset` использует накопленный сброс лимита Codex"
+    description: "Показать расход токенов и лимиты"
   subscription:
     description: "Посмотреть ваш тариф Nous и изменить его в браузере"
   login:
@@ -3249,11 +3248,7 @@ cli:
     tip_enable_all: "Совет: используйте 'all' или '*', чтобы включить все наборы инструментов"
     example: "Пример: python cli.py --toolsets web,terminal"
   usage:
-    unknown_subcommand: "Неизвестная подкоманда /usage: {args}. Попробуйте /usage или /usage reset [--force]."
-    reset_wrong_provider: "Сброс накопленного использования доступен только у провайдера openai-codex."
-    reset_switch_hint: "Сначала переключитесь через `/model` или `olyqa auth`."
-    checking_reset_credits: "⏳ Проверяю накопленные кредиты на сброс..."
-    codex_timeout: "❌ Тайм-аут при обращении к бэкенду Codex — попробуйте ещё раз чуть позже."
+    unknown_subcommand: "Неизвестная подкоманда /usage: {args}. Попробуйте /usage."
     no_api_calls: "(._.) В этом сеансе ещё не было вызовов API."
     header_session: "📊 Расход токенов за сеанс"
     label_model: "Модель:"

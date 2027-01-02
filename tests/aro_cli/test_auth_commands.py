@@ -56,7 +56,7 @@ def _codex_pool_only_store(*, exhausted: bool = False) -> dict:
         "source": "manual:device_code",
         "access_token": _jwt_with_email("codex@example.com"),
         "refresh_token": "refresh-token",
-        "base_url": "https://chatgpt.com/backend-api/codex",
+        "base_url": "https://api.openai.com/v1",
         "last_refresh": "2026-06-15T10:00:00Z",
     }
     if exhausted:
@@ -474,7 +474,7 @@ def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch
                     "access_token": first_token,
                     "refresh_token": "first-refresh-token",
                 },
-                "base_url": "https://chatgpt.com/backend-api/codex",
+                "base_url": "https://api.openai.com/v1",
                 "last_refresh": "2026-03-23T10:00:00Z",
             },
             {
@@ -482,12 +482,12 @@ def test_auth_add_codex_oauth_keeps_distinct_pool_accounts(tmp_path, monkeypatch
                     "access_token": second_token,
                     "refresh_token": "second-refresh-token",
                 },
-                "base_url": "https://chatgpt.com/backend-api/codex",
+                "base_url": "https://api.openai.com/v1",
                 "last_refresh": "2026-03-23T10:05:00Z",
             },
         ]
     )
-    monkeypatch.setattr("aro_cli.auth._codex_device_code_login", lambda: next(logins))
+    monkeypatch.setattr("aro_cli.auth_chatgpt.chatgpt_login", lambda *_a, **_kw: next(logins))
 
     from aro_cli.auth_commands import auth_add_command
     from agent.credential_pool import load_pool
@@ -535,12 +535,12 @@ def _codex_jwt(email: str, account_id: str, subject: str) -> str:
 def _add_codex_twice(tmp_path, monkeypatch, capsys, second_token: str) -> str:
     monkeypatch.setenv("HERMES_HOME", str(tmp_path / "hermes"))
     _write_auth_store(tmp_path, {"version": 1, "providers": {}})
-    codex_login = {"base_url": "https://chatgpt.com/backend-api/codex", "last_refresh": "2026-09-01T00:00:00Z"}
+    codex_login = {"base_url": "https://api.openai.com/v1", "last_refresh": "2026-09-01T00:00:00Z"}
     logins = iter([
         {"tokens": {"access_token": _codex_jwt("me@example.com", "acct-A", "user-1"), "refresh_token": "rt-1"}, **codex_login},
         {"tokens": {"access_token": second_token, "refresh_token": "rt-2"}, **codex_login},
     ])
-    monkeypatch.setattr("aro_cli.auth._codex_device_code_login", lambda: next(logins))
+    monkeypatch.setattr("aro_cli.auth_chatgpt.chatgpt_login", lambda *_a, **_kw: next(logins))
     from aro_cli.auth_commands import auth_add_command
 
     class _Args:

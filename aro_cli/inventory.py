@@ -341,7 +341,7 @@ def _apply_capabilities(rows: list[dict], *, metadata_config: dict | None = None
                 except Exception:
                     reasoning = True
 
-            entry: dict[str, Any] = {"fast": bool(model_supports_fast_mode(model)), "reasoning": reasoning}
+            entry: dict[str, Any] = {"fast": bool(model_supports_fast_mode(model, slug)), "reasoning": reasoning}
 
             if reasoning and read_reasoning_catalog is not None:
                 try:
