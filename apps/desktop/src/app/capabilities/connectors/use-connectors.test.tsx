@@ -15,6 +15,7 @@ const installMcpCatalogEntry = vi.fn()
 const testMcpServer = vi.fn()
 const connectAccountConnectors = vi.fn()
 const completeMcpDesktopOAuth = vi.fn()
+const notifyError = vi.fn()
 
 vi.mock('@/hermes', async importOriginal => ({
   ...(await importOriginal<typeof HermesApi>()),
@@ -31,7 +32,7 @@ vi.mock('@/lib/mcp-dashboard-oauth', () => ({
 
 vi.mock('@/store/notifications', () => ({
   notify: vi.fn(),
-  notifyError: vi.fn(),
+  notifyError: (...args: unknown[]) => notifyError(...args),
   readableError: (error: unknown) => ({ message: String(error) })
 }))
 
@@ -126,7 +127,7 @@ it('adds a direct connector and opens its own sign-in in one click', async () =>
   )
   expect(installMcpCatalogEntry.mock.calls[0]?.[0]).toBe('notion')
   // The new server is not probed while its sign-in is open: that would offer a second sign-in.
-  expect(await screen.findByText('Notion: connecting')).toBeTruthy()
+  expect(await screen.findByText('Notion: stopWaiting')).toBeTruthy()
   expect(testMcpServer).not.toHaveBeenCalled()
 
   finish({ tools: [] })
@@ -137,6 +138,27 @@ it('adds a direct connector and opens its own sign-in in one click', async () =>
   // The sign-in writes back the server that was installed, address included.
   const [[, config]] = queryClient.getQueriesData<{ mcp_servers: object }>({ queryKey: ['hermes-config-record'] })
   expect(config?.mcp_servers).toEqual({ notion: { auth: 'oauth', url: notion.url } })
+})
+
+it('lets the user stop waiting for a sign-in and start it again', async () => {
+  let finish: (error: Error) => void = () => undefined
+  completeMcpDesktopOAuth.mockReturnValueOnce(new Promise((_resolve, reject) => (finish = reject)))
+  renderHarness()
+
+  fireEvent.click(await screen.findByText('Notion: install'))
+  expect(await screen.findByText('Finish the sign-in in your browser.')).toBeTruthy()
+  const { cancelled } = completeMcpDesktopOAuth.mock.calls[0]![0] as { cancelled: () => boolean }
+  expect(cancelled()).toBe(false)
+
+  fireEvent.click(screen.getByText('Notion: stopWaiting'))
+  expect(cancelled()).toBe(true)
+  finish(new Error('OAuth cancelled by user'))
+
+  completeMcpDesktopOAuth.mockResolvedValueOnce({ tools: [] })
+  fireEvent.click(await screen.findByText('Notion: authenticate'))
+
+  expect(await screen.findByText('Notion: connected')).toBeTruthy()
+  expect(notifyError).not.toHaveBeenCalled()
 })
 
 it('says a connector goes through Nous, and opens nothing until the user agrees', async () => {

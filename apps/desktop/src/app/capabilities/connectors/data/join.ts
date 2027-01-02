@@ -13,7 +13,7 @@ import type { McpCatalogEntry } from '@/hermes'
 import { connectorTitle } from '@/lib/connector-tools'
 import { type McpServers, serverEnabled } from '@/lib/mcp-servers'
 
-import { canAuthenticate } from '../../mcp/mcp-status'
+import { canAuthenticate, type ServerStatus } from '../../mcp/mcp-status'
 import { toolRows } from '../derive-tools'
 import type {
   BundledEntryInput,
@@ -205,7 +205,7 @@ export function joinHostedConnectors({
 export interface LocalJoinInput {
   catalog: readonly McpCatalogEntry[]
   servers: McpServers
-  status: Readonly<Record<string, LocalServerStatus>>
+  status: Readonly<Record<string, ServerStatus>>
   toolCounts?: Readonly<Record<string, { on: number; total: number }>>
   usage?: Readonly<Record<string, number>>
 }

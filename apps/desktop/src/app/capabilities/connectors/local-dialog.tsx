@@ -25,6 +25,7 @@ export interface LocalConnectorDialogProps {
   onInstall: (env: Record<string, string>) => void
   onReconnect: () => void
   onRemoveServer: () => void
+  onVerb: () => void
   profile: ProfileScope
 }
 
@@ -38,6 +39,7 @@ export function LocalConnectorDialog({
   onInstall,
   onReconnect,
   onRemoveServer,
+  onVerb,
   profile
 }: LocalConnectorDialogProps) {
   const name = localServerName(card)
@@ -72,6 +74,7 @@ export function LocalConnectorDialog({
       }}
       onReconnect={onReconnect}
       onServerToggle={next => void controller.setServerEnabled(name, next)}
+      onVerb={onVerb}
       open
       tools={
         plugin !== undefined ? (

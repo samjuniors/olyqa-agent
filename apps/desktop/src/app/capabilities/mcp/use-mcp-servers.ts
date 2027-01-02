@@ -36,7 +36,8 @@ type PublishedProbes = Pick<McpProbes, 'costFor' | 'probes' | 'runProbe' | 'tool
 
 export interface McpServersController extends McpDraft, PublishedProbes {
   addServerEntry: (name: string, entry: McpServerEntry) => Promise<boolean>
-  authing: null | string
+  /** Sign-ins open in the browser, by server. Abort one to stop waiting for it. */
+  signIns: Readonly<Record<string, AbortController>>
   authenticate: (name: string) => Promise<void>
   availableCatalog: McpCatalogEntry[]
   catalog: McpCatalogEntry[]
@@ -93,7 +94,7 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
 
   const [saving, setSaving] = useState(false)
 
-  const [authing, setAuthing] = useState<null | string>(null)
+  const [signIns, setSignIns] = useState<Readonly<Record<string, AbortController>>>({})
 
   const servers = useMemo(() => getServers(config ?? null), [config])
   const names = useMemo(() => Object.keys(servers), [servers])
@@ -141,7 +142,7 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
   useOnProfileSwitch(() => {
     profileEpoch.current += 1
     fleet.resetForProfileSwitch()
-    setAuthing(null)
+    setSignIns({})
     draft.reset()
     armProfileLatch()
   })
@@ -170,14 +171,15 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
 
   const authenticate = async (serverName: string) => {
     const epoch = profileEpoch.current
-    setAuthing(serverName)
+    const signIn = new AbortController()
+    setSignIns(current => ({ ...current, [serverName]: signIn }))
     fleet.setProbe(serverName, 'probing')
 
     try {
       const flow = await completeMcpDesktopOAuth({
         serverName,
         profile,
-        cancelled: () => profileEpoch.current !== epoch
+        cancelled: () => signIn.signal.aborted || profileEpoch.current !== epoch
       })
 
       const result: McpTestResult = { ok: true, tools: flow.tools ?? [] }
@@ -226,10 +228,13 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
       }
 
       fleet.setProbe(serverName, { ok: false, error: err instanceof Error ? err.message : String(err), tools: [] })
-      notifyError(err, serverName)
+
+      if (!signIn.signal.aborted) {
+        notifyError(err, serverName)
+      }
     } finally {
       if (profileEpoch.current === epoch) {
-        setAuthing(current => (current === serverName ? null : current))
+        setSignIns(({ [serverName]: _done, ...others }) => others)
       }
     }
   }
@@ -429,7 +434,7 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
     ...draft,
     addServerEntry,
     authenticate,
-    authing,
+    signIns,
     availableCatalog,
     catalog,
     catalogLoading: catalogQuery.isLoading,

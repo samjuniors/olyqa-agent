@@ -295,16 +295,7 @@ function HostedLead({
     <div className="grid shrink-0 gap-3 border-b border-(--ui-stroke-tertiary) px-3.5 py-3">
       {connectElement}
 
-      {showsReason ? (
-        <div className="flex items-center gap-3">
-          <p className="min-w-0 flex-1 text-xs text-(--ui-text-secondary)">{reason}</p>
-          {waiting ? (
-            <Button onClick={waiting} size="inline" variant="textStrong">
-              {t.connectorsPage.card.verb.stopWaiting}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
+      {showsReason ? <ReasonLine onStopWaiting={waiting} reason={reason} /> : null}
 
       <OrgNote count={orgDisabledCount} onOpenAdmin={onOpenAdmin} />
 
@@ -333,9 +324,33 @@ function HostedFoot({ card }: PartProps) {
   return card.ways.hosted ? <FootLine>{t.connectorsPage.dialog.nousLine}</FootLine> : null
 }
 
-function LocalLead({ card, installFields = [], installing, onInstall }: PartProps) {
+function ReasonLine({ onStopWaiting, reason }: { onStopWaiting?: () => void; reason: string }) {
+  const { t } = useI18n()
+
+  return (
+    <div className="flex items-center gap-3">
+      <p className="min-w-0 flex-1 text-xs text-(--ui-text-secondary)">{reason}</p>
+      {onStopWaiting ? (
+        <Button onClick={onStopWaiting} size="inline" variant="textStrong">
+          {t.connectorsPage.card.verb.stopWaiting}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+function LocalLead({ card, installFields = [], installing, onInstall, onVerb }: PartProps) {
+  const { t } = useI18n()
   const local = card.ways.local
   const install = local?.installed === false && installFields.length > 0 ? onInstall : undefined
+
+  if (card.verb === 'stopWaiting') {
+    return (
+      <div className="shrink-0 border-b border-(--ui-stroke-tertiary) px-3.5 py-3">
+        <ReasonLine onStopWaiting={onVerb} reason={t.connectorsPage.card.reason.finishSignIn} />
+      </div>
+    )
+  }
 
   if (!install) {
     return null

@@ -106,7 +106,9 @@ export function CatalogRow({
             {item.card?.residency === 'hosted' ? ` · ${t.connectorsPage.dialog.wayHosted}` : null}
           </span>
         </div>
-        <p className="truncate text-aro-sm text-(--ui-text-secondary)">{item.description}</p>
+        <p className="truncate text-aro-sm text-(--ui-text-secondary)">
+          {item.card?.verb === 'stopWaiting' ? t.connectorsPage.card.reason.finishSignIn : item.description}
+        </p>
       </div>
       {children ? <div className="relative z-10 flex shrink-0 items-center gap-2">{children}</div> : null}
     </li>
@@ -115,12 +117,7 @@ export function CatalogRow({
 
 export function AddButton({ busy, item, onAdd }: { busy: boolean; item: CatalogItem; onAdd: () => void }) {
   const { t } = useI18n()
-
-  const label = !busy
-    ? t.pluginsPage.add(item.title)
-    : item.added
-      ? t.connectorsPage.card.reason.finishSignIn
-      : t.pluginsPage.adding
+  const label = busy ? t.pluginsPage.adding : t.pluginsPage.add(item.title)
 
   return (
     <Tip label={label}>

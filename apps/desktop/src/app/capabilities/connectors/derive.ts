@@ -52,6 +52,7 @@ const LOCAL_PHASES = {
   off: { reason: undefined, state: 'off', verb: undefined },
   ok: { reason: undefined, state: 'connected', verb: undefined },
   probing: { reason: undefined, state: 'connecting', verb: undefined },
+  'signing-in': { reason: 'finishSignIn', state: 'connecting', verb: 'stopWaiting' },
   unknown: { reason: undefined, state: 'connecting', verb: undefined }
 } satisfies Record<LocalServerStatus, Phase>
 

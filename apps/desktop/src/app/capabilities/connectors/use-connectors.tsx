@@ -78,8 +78,13 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
   const pluginServers = usePluginServers(profile)
 
   const servers = useMemo(
-    () => [...(mcp.configLoading ? lastKnownServers : local), ...pluginServers],
-    [lastKnownServers, local, mcp.configLoading, pluginServers]
+    () => [
+      ...(mcp.configLoading ? lastKnownServers : local).map(server =>
+        mcp.signIns[server.name] ? { ...server, status: 'signing-in' as const } : server
+      ),
+      ...pluginServers
+    ],
+    [lastKnownServers, local, mcp.configLoading, mcp.signIns, pluginServers]
   )
 
   useEffect(() => {
@@ -191,6 +196,12 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
 
         return
       case 'stopWaiting': {
+        if (card.residency === 'local') {
+          mcp.signIns[localServerName(card)]?.abort()
+
+          return
+        }
+
         if (open) {
           void write(connector.giveUp(open.opId))
 
@@ -221,10 +232,7 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
   }
 
   const busySlug = switcher.pending ?? connector.pending
-  const signingIn = mcp.authing === null ? undefined : cards.find(card => card.ways.local?.serverName === mcp.authing)
-
-  const busyKey =
-    installing ?? (signingIn ? cardKey(signingIn) : busySlug === null ? null : hostedCardKey(busySlug))
+  const busyKey = installing ?? (busySlug === null ? null : hostedCardKey(busySlug))
 
   const dialogs = (
     <>
@@ -239,6 +247,7 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
           onInstall={env => void startInstall(openCard, env)}
           onReconnect={() => void startConnect(openCard, true)}
           onRemoveServer={() => setRemoveServer(openCard)}
+          onVerb={() => runVerb(openCard)}
           profile={profile}
         />
       ) : null}
