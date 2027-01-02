@@ -340,7 +340,8 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
         { name: 'planner', description: 'Plan work', category: '', enabled: true, usage: 0, provenance: 'hub' }
       ])
       getSkillHubSources.mockResolvedValue({ ...hub, installed: { [planner.identifier]: { name: 'planner' } } })
-      await queryClient.invalidateQueries()
+      // Started, not awaited, like the real install.
+      void queryClient.invalidateQueries()
     })
     await renderCatalog()
 
