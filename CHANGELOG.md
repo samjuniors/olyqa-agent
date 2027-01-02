@@ -4,7 +4,7 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
-## [1.0.5] — 2027-01-01
+## [1.0.5] — 2027-01-02
 
 See the [1.0.5 release notes](docs/releases/v1.0.5.md).
 
