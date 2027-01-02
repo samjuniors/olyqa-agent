@@ -210,7 +210,7 @@ export const VirtualSessionList: FC<VirtualSessionListProps> = ({
       // virtualized (#84964) — the scrollbar still dragged, only the wheel
       // died. The outer sidebar scroller keeps its own overscroll-contain, so
       // the gesture still never escapes the sidebar.
-      className={cn('scrollbar-fade relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto', className)}
+      className={cn('relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto', className)}
       ref={scrollerRef}
     >
       <div className="relative" style={{ height: `${totalSize}px` }}>

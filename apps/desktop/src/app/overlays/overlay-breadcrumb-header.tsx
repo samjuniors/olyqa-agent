@@ -18,7 +18,7 @@ interface OverlayBreadcrumbHeaderProps {
 export function OverlayBreadcrumbHeader({ child, group, rootLabel, trailing }: OverlayBreadcrumbHeaderProps) {
   return (
     <div className={cn('mb-3 flex shrink-0 items-start justify-between gap-3', PAGE_INSET_X)}>
-      <header className="min-w-0">
+      <header className="min-w-min">
         <nav aria-label={rootLabel} className="mb-1 flex min-w-0 flex-wrap items-center gap-1.5 text-aro-sm text-(--ui-text-secondary)">
           <span>{rootLabel}</span>
           {child && (
@@ -30,9 +30,9 @@ export function OverlayBreadcrumbHeader({ child, group, rootLabel, trailing }: O
             </>
           )}
         </nav>
-        <h2 className="text-aro-xl font-semibold wrap-anywhere text-foreground">{child?.label ?? group.label}</h2>
+        <h2 className="text-aro-xl font-semibold wrap-break-word text-foreground">{child?.label ?? group.label}</h2>
       </header>
-      {trailing && <div className="flex shrink-0 items-center">{trailing}</div>}
+      {trailing && <div className="flex min-w-0 items-center">{trailing}</div>}
     </div>
   )
 }

@@ -47,7 +47,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-chat .aro-header-icon[data-aro-update] { color: var(--aro-sky-fg); }
 /* A page that covers the chat covers its title too. */
 :root[data-aro-ui='true'][data-aro-shell='codex']:has([data-slot='workspace-page']) .app-titlebar > .aro-titlebar-chat { display: none; }
-.aro-draft-title { padding-inline: 8px; font-size: var(--aro-text-md); color: var(--aro-ink-3); }
+.aro-draft-title { padding-inline: 8px; white-space: nowrap; font-size: var(--aro-text-md); color: var(--aro-ink-3); }
 /* The chat screen keeps only the summary's anchor. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-session-header][data-titlebar-hosted] {
   position: absolute; inset: 0 0 auto; height: 0; min-height: 0; padding: 0; border: 0; background: none;
@@ -149,7 +149,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.codex-sidebar .session-row-more, .aro-titlebar-chat [data-slot='chat-actions-trigger']) > svg { width: 16px; height: 16px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] { min-width: 208px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='menuitem'] { gap: 10px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='menuitem'] > svg { width: 14px; height: 14px; flex: none; margin: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='menuitem'] > svg { width: 14px; height: 14px; flex: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .tooltip-bubble [data-slot='tooltip-arrow'] { visibility: hidden; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='separator'] + [role='group']:empty + [role='separator'] { display: none; }
 /* The global paragraph colour would paint this tip dark grey on blue in light mode. */

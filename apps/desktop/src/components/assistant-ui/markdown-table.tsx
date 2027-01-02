@@ -192,8 +192,9 @@ export function ResizableMarkdownTh({ children, className, ...props }: Component
       {...props}
     >
       {/* Truncation lives on an inner box, not the cell: the grab band straddles
-          the cell's edge, so a clipping `<th>` would cut half of it off. */}
-      <span className="block overflow-hidden text-ellipsis whitespace-nowrap">{children}</span>
+          the cell's edge, so a clipping `<th>` would cut half of it off. In auto
+          layout a long header wraps, so it cannot squeeze the other columns. */}
+      <span className="block overflow-hidden text-ellipsis [.table-fixed_&]:whitespace-nowrap">{children}</span>
       {/* Invisible grab band straddling the seam, with the hairline revealed on
           hover — the pane sash treatment (`tree-split.tsx`) scaled to a header
           row. The table carries no vertical rules otherwise, so the line only

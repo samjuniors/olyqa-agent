@@ -52,7 +52,7 @@ export function SegmentedControl<T extends string>({
             type="button"
           >
             {Icon && <Icon aria-hidden className="size-3.5 shrink-0" />}
-            {label}
+            <span className="truncate">{label}</span>
           </button>
         )
       })}

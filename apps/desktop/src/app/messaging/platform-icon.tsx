@@ -12,10 +12,10 @@ import {
   SiWechat,
   SiWhatsapp
 } from '@icons-pack/react-simple-icons'
-import type { ComponentPropsWithoutRef, ComponentType, SVGProps } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef, memo } from 'react'
 
-import { AvatarChip } from '@/components/ui/avatar-chip'
+import { AvatarChip, type AvatarChipBrand } from '@/components/ui/avatar-chip'
 import { Globe, Link as LinkIcon, MessageSquareText } from '@/lib/icons'
 
 // ---------------------------------------------------------------------------
@@ -44,20 +44,17 @@ function PhotonIcon(props: React.SVGProps<SVGSVGElement>) {
 // the same hex to keep visual consistency.
 type IconKind = 'brand' | 'generic'
 
-interface PlatformIconSpec {
-  Icon?: ComponentType<SVGProps<SVGSVGElement>>
-  color: string
+interface PlatformIconSpec extends AvatarChipBrand {
   kind: IconKind
-  monogram?: string
 }
 
 const PLATFORM_ICONS: Record<string, PlatformIconSpec> = {
   telegram: { Icon: SiTelegram, color: '#26A5E4', kind: 'brand' },
   discord: { Icon: SiDiscord, color: '#5865F2', kind: 'brand' },
   // Slack removed from Simple Icons by Salesforce request — letter monogram.
-  slack: { color: '#4A154B', kind: 'brand', monogram: 'S' },
+  slack: { color: '#4A154B', kind: 'brand', monochrome: true, monogram: 'S' },
   mattermost: { Icon: SiMattermost, color: '#0058CC', kind: 'brand' },
-  matrix: { Icon: SiMatrix, color: '#000000', kind: 'brand' },
+  matrix: { Icon: SiMatrix, color: '#000000', kind: 'brand', monochrome: true },
   signal: { Icon: SiSignal, color: '#3A76F0', kind: 'brand' },
   whatsapp: { Icon: SiWhatsapp, color: '#25D366', kind: 'brand' },
   bluebubbles: { Icon: SiApple, color: '#0BD318', kind: 'brand' },
