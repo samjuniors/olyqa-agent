@@ -375,7 +375,7 @@ def interactive_setup() -> None:
     elif get_env_value("IRC_PORT"):
         save_env_value("IRC_PORT", "")  # user cleared the prompt; drop the override
     for label, env, what in (("Bot nickname (e.g. hermes-bot)", "IRC_NICKNAME", "Nickname"),
-                             ("Channel to join (e.g. #hermes — comma-separate for multiple)", "IRC_CHANNEL", "Channel")):
+                             ("Channel to join (e.g. #olyqa — comma-separate for multiple)", "IRC_CHANNEL", "Channel")):
         if not _required(label, env, get_env_value(env) or "", what):
             return
     print()

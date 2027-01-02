@@ -187,7 +187,7 @@ def _cmd_install(*, realtime: bool, assume_yes: bool) -> int:
                               "  brew install failed — install them manually")
             print("\n  NOTE: macOS does not auto-route audio. Open\n    System Settings → Sound → "
                   "Input\n  and select 'BlackHole 2ch' before starting a realtime meeting.\n  "
-                  "hermes will not switch your default input for you.")
+                  "OLYQA will not switch your default input for you.")
     print("\ndone. verify with: olyqa meet setup")
     return 0
 
