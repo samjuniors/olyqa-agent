@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 
+import { PanelEmpty } from '@/app/overlays/panel'
 import type { ProfileScope } from '@/hermes'
+import { useI18n } from '@/i18n'
 import { isToolEnabled } from '@/lib/mcp-tool-filter'
 
 import { okProbe } from '../mcp/mcp-status'
@@ -153,6 +155,12 @@ export function LocalToolsPanel({ card, controller, onRemove }: LocalToolsPanelP
       tools={rows}
     />
   )
+}
+
+export function NotInstalledPanel() {
+  const copy = useI18n().t.connectorsPage.tools
+
+  return <PanelEmpty description={copy.notInstalledBody} icon="plug" title={copy.title} />
 }
 
 export function orgDisabledCount(policy: ConnectorPolicyView, slug: string, tools: readonly ToolInput[]): number {

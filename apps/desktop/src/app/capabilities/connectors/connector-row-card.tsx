@@ -92,7 +92,7 @@ export function ConnectorRowCard({
     >
       <ConnectorLogo
         className="size-9 shrink-0 rounded-control"
-        connector={{ iconUrl: local ? undefined : connectorIconUrl(card.slug), name: card.slug, title: card.name }}
+        connector={{ iconUrl: card.ways.hosted ? connectorIconUrl(card.slug) : undefined, name: card.slug, title: card.name }}
       />
 
       <div className="grid min-w-0 flex-1 gap-0.5">

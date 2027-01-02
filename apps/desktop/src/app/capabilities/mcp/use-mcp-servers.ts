@@ -47,7 +47,8 @@ export interface McpServersController extends McpDraft, PublishedProbes {
   configLoading: boolean
   descriptionFor: (name: string, entry: McpServerEntry) => null | string
   names: string[]
-  onCatalogInstalled: () => Promise<void>
+  /** Re-read the servers after an install, and start the sign-in the new one needs. */
+  onCatalogInstalled: (entry: McpCatalogEntry) => Promise<void>
   profile?: ProfileScope
   profilePending: boolean
   refetchConfig: () => void
@@ -186,13 +187,22 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
       }
 
       fleet.setProbe(serverName, result)
-      const probedConfig = result.ok ? { ...servers[serverName], auth: 'oauth' } : servers[serverName]
-      probeCache.set(probeKey(serverName, probedConfig, scopeProfileKey), { at: Date.now(), result })
+      const signedIn = (doc: McpServers): McpServers => ({ ...doc, [serverName]: { ...doc[serverName], auth: 'oauth' } })
+      let nextServers = signedIn(servers)
+
+      // Read the servers as they are now: more can have been added while the browser was open.
+      setConfig(current => {
+        if (!current) {
+          return current
+        }
+
+        nextServers = signedIn(getServers(current))
+
+        return { ...current, mcp_servers: nextServers }
+      })
+      probeCache.set(probeKey(serverName, nextServers[serverName], scopeProfileKey), { at: Date.now(), result })
 
       if (result.ok) {
-        const nextServers = { ...servers, [serverName]: { ...servers[serverName], auth: 'oauth' } }
-        setConfig(current => (current ? { ...current, mcp_servers: nextServers } : current))
-
         if (draft.dirty) {
           draft.patchDraft(doc =>
             doc[serverName] ? { ...doc, [serverName]: { ...doc[serverName], auth: 'oauth' } } : doc
@@ -219,7 +229,7 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
       notifyError(err, serverName)
     } finally {
       if (profileEpoch.current === epoch) {
-        setAuthing(null)
+        setAuthing(current => (current === serverName ? null : current))
       }
     }
   }
@@ -256,14 +266,25 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
     }
   }
 
-  const onCatalogInstalled = async () => {
+  const onCatalogInstalled = async (entry: McpCatalogEntry) => {
+    const needsSignIn = entry.auth_type === 'oauth'
+
+    if (needsSignIn) {
+      // Held as checking, so the automatic probe of a new server does not race its sign-in.
+      fleet.setProbe(entry.name, 'probing')
+    }
+
     void catalogQuery.refetch()
     const { data } = await refetchConfigQuery()
     const nextServers = getServers(data ?? null)
 
     mirror(nextServers, doc => ({ ...nextServers, ...doc }))
 
-    notifyDeferredReload()
+    if (needsSignIn) {
+      void authenticate(entry.name)
+    } else {
+      notifyDeferredReload()
+    }
   }
 
   const writeEntry = async (

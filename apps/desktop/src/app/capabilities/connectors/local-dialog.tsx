@@ -1,9 +1,7 @@
 import { compactNumber } from '@hermes/shared'
 import { useLocation, useNavigate } from 'react-router'
 
-import { PanelEmpty } from '@/app/overlays/panel'
 import type { ProfileScope } from '@/hermes'
-import { useI18n } from '@/i18n'
 
 import type { McpServersController } from '../mcp/use-mcp-servers'
 
@@ -14,7 +12,7 @@ import { ConnectorDialogMenu } from './dialog-menu'
 import type { InstallField } from './local-server-control'
 import { LocalAdvanced } from './local-slots'
 import { PluginToolsPanel } from './plugin-tools-panel'
-import { LocalToolsPanel } from './tools-panel'
+import { LocalToolsPanel, NotInstalledPanel } from './tools-panel'
 import type { ConnectorCardModel } from './types'
 
 export interface LocalConnectorDialogProps {
@@ -42,7 +40,6 @@ export function LocalConnectorDialog({
   onRemoveServer,
   profile
 }: LocalConnectorDialogProps) {
-  const { t } = useI18n()
   const name = localServerName(card)
   const openPlugins = useOpenPluginsTab()
   const plugin = card.plugin
@@ -82,11 +79,7 @@ export function LocalConnectorDialog({
         ) : installed ? (
           <LocalToolsPanel card={card} controller={controller} onRemove={onRemoveServer} />
         ) : (
-          <PanelEmpty
-            description={t.connectorsPage.tools.notInstalledBody}
-            icon="plug"
-            title={t.connectorsPage.tools.title}
-          />
+          <NotInstalledPanel />
         )
       }
     />
