@@ -640,7 +640,7 @@ def _lock_holder_hint(lock_path: Path) -> str:
             return ""
         except OSError:
             pass  # exists but is not signalable (e.g. EPERM): still a live holder
-    return (f"another hermes process (pid {pid}) probably still holds it "
+    return (f"another OLYQA process (pid {pid}) probably still holds it "
             "(e.g. a dashboard or a slow credential refresh)")
 
 

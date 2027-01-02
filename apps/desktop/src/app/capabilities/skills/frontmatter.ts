@@ -14,7 +14,10 @@ export function parseFrontmatter(content: string): { body: string; meta: [string
 
   const flush = () => {
     if (currentKey !== null) {
-      meta.push([currentKey, block.join('\n').trim()])
+      // `hermes:` under metadata is the key our loader reads, not something to read: show what is in it.
+      const value = block.join('\n').trim().replace(/^hermes:\n((?: +.*(?:\n|$))+)/m, (_, nested: string) => nested.replace(/^ {2}/gm, ''))
+
+      meta.push([currentKey, value])
     }
 
     currentKey = null
