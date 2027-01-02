@@ -1,6 +1,6 @@
 export type ConnectorResidency = 'hosted' | 'local'
 
-export type LocalServerStatus = 'error' | 'needs-auth' | 'off' | 'ok' | 'probing' | 'unknown'
+export type LocalServerStatus = 'error' | 'needs-auth' | 'off' | 'ok' | 'probing' | 'signing-in' | 'unknown'
 
 export interface HostedConnectorInput {
   accountLabel?: string

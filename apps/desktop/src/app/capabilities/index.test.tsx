@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { QueryClientProvider } from '@tanstack/react-query'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import type * as ReactRouterDom from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -318,6 +318,42 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
 
     await act(async () => finishScan(verdict()))
     await waitFor(() => expect(vi.mocked(installHubSkill)).toHaveBeenCalledWith(reviewer.identifier, 'researcher'))
+
+    // Marked at once, before the lists are read again, with no plus left to press twice.
+    expect(await screen.findByRole('img', { name: 'Added' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Add Reviewer' })).toBeNull()
+  })
+
+  it('keeps a community skill in its list, marked as added, once it is installed', async () => {
+    const { installHubSkill } = await import('@/store/hub-actions')
+
+    const planner = {
+      description: 'Plan work', identifier: 'someone/skills/planner', name: 'planner', repo: null,
+      source: 'github', tags: [], trust_level: 'community'
+    }
+
+    const hub = { sources: [], featured: [planner], installed: {}, index_available: false }
+    getSkillHubSources.mockResolvedValue(hub)
+    scanSkillHub.mockResolvedValue(verdict({ identifier: planner.identifier, name: planner.name }))
+    vi.mocked(installHubSkill).mockImplementationOnce(async () => {
+      getSkills.mockResolvedValue([
+        { name: 'planner', description: 'Plan work', category: '', enabled: true, usage: 0, provenance: 'hub' }
+      ])
+      getSkillHubSources.mockResolvedValue({ ...hub, installed: { [planner.identifier]: { name: 'planner' } } })
+      // Started, not awaited, like the real install.
+      void queryClient.invalidateQueries()
+    })
+    await renderCatalog()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Planner' }))
+
+    await waitFor(() => {
+      const list = within(screen.getByRole('region', { name: 'From the community' }))
+
+      expect(list.getByRole('button', { name: 'Planner' })).toBeTruthy()
+      expect(list.getByRole('img', { name: 'Added' })).toBeTruthy()
+    })
+    expect(screen.queryByRole('button', { name: 'Add Planner' })).toBeNull()
   })
 
   it.each([

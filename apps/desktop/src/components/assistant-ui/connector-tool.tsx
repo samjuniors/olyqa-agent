@@ -326,6 +326,7 @@ export function ConnectorOffer({ owner, request }: ConnectorOfferProps) {
   return (
     <div className="my-2 grid min-w-0 max-w-lg gap-1" data-connector-offer ref={cardRef}>
       <ConnectorCard title={copy.title}>
+        <p className="pb-1.5 text-aro-xs text-(--ui-text-tertiary)">{copy.throughNous}</p>
         {request.targets.map(target => {
           const phase = CONNECTOR_CARD_PHASES[target.state]
           const busy = reissuing.has(target.name)

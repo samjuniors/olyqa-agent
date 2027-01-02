@@ -21,7 +21,7 @@ import { ConnectorDialogMenu } from './dialog-menu'
 import { localCost } from './local-dialog'
 import type { InstallField } from './local-server-control'
 import { LocalAdvanced } from './local-slots'
-import { HostedToolsPanel, LocalToolsPanel, orgDisabledCount } from './tools-panel'
+import { HostedToolsPanel, LocalToolsPanel, NotInstalledPanel, orgDisabledCount } from './tools-panel'
 import type { ConnectorCardModel } from './types'
 import { type WayChoice, wayInUse } from './ways-section'
 
@@ -65,7 +65,7 @@ export function HostedConnectorDialog({
   const tools = useConnectorTools(profile, card.slug, hosted.listSlugs.has(card.slug))
   const operation = accountOperationFor(useStore($accountOperations), card.slug)
   const inUse = wayInUse(card.ways)
-  const [way, setWay] = useState<WayChoice>(inUse ?? 'hosted')
+  const [way, setWay] = useState<WayChoice>(inUse ?? card.residency)
 
   useEffect(() => {
     if (inUse) {
@@ -137,8 +137,12 @@ export function HostedConnectorDialog({
       rulesReadOnly={hosted.rulesFailed}
       togglePending={togglePending}
       tools={
-        way === 'local' && local?.installed === true ? (
-          <LocalToolsPanel card={card} controller={controller} onRemove={onRemoveServer} />
+        way === 'local' && local ? (
+          local.installed === true ? (
+            <LocalToolsPanel card={card} controller={controller} onRemove={onRemoveServer} />
+          ) : (
+            <NotInstalledPanel />
+          )
         ) : (
           hostedPanel
         )

@@ -52,8 +52,8 @@ export function useNativeLocalHub(profile: ProfileScope): boolean {
   return runtime.transport === 'aro-direct-stdio' && !remote
 }
 
-/** One click: scan, then install only if the scan allows this exact skill.
- *  Anything else stops and hands the skill to `onBlocked`, which shows why. */
+/** One click: scan, then install only if the scan allows this exact skill, then call
+ *  `onAdded`. Anything else stops and hands the skill to `onBlocked`, which shows why. */
 export function useAddHubSkill(profile: ProfileScope, onBlocked: (skill: HubSkillRef) => void) {
   const { t } = useI18n()
   const inFlight = useRef(new Set<string>())
@@ -66,7 +66,7 @@ export function useAddHubSkill(profile: ProfileScope, onBlocked: (skill: HubSkil
       .join('|')
   )
 
-  const add = async (skill: HubSkillRef) => {
+  const add = async (skill: HubSkillRef, onAdded: () => void) => {
     const { identifier, title } = skill
 
     if (inFlight.current.has(identifier) || $hubActions.get()[identifier]?.running) {
@@ -99,6 +99,7 @@ export function useAddHubSkill(profile: ProfileScope, onBlocked: (skill: HubSkil
       }
 
       await installHubSkill(identifier, profile)
+      onAdded()
       notify({ kind: 'success', title: t.pluginsPage.added(title), message: '' })
     } catch (err) {
       notifyHubActionFailed(err, t.skills.hub.actionFailed, title, profile)

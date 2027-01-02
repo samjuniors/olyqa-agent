@@ -57,6 +57,7 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
   const [addOpen, setAddOpen] = useState(false)
   const [removeServer, setRemoveServer] = useState<null | ConnectorCardModel>(null)
   const [disconnecting, setDisconnecting] = useState<null | ConnectorCardModel>(null)
+  const [asking, setAsking] = useState<null | ConnectorCardModel>(null)
   const [installing, setInstalling] = useState<null | string>(null)
 
   const local = useMemo(
@@ -77,8 +78,13 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
   const pluginServers = usePluginServers(profile)
 
   const servers = useMemo(
-    () => [...(mcp.configLoading ? lastKnownServers : local), ...pluginServers],
-    [lastKnownServers, local, mcp.configLoading, pluginServers]
+    () => [
+      ...(mcp.configLoading ? lastKnownServers : local).map(server =>
+        mcp.signIns[server.name] ? { ...server, status: 'signing-in' as const } : server
+      ),
+      ...pluginServers
+    ],
+    [lastKnownServers, local, mcp.configLoading, mcp.signIns, pluginServers]
   )
 
   useEffect(() => {
@@ -151,7 +157,7 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
 
     try {
       await installBundledEntry(entry, env, profile)
-      await mcp.onCatalogInstalled()
+      await mcp.onCatalogInstalled(entry)
       setOpenKey(cardKey(card))
     } catch (error) {
       notifyError(error, t.settings.mcp.catalogInstallFailed(card.name))
@@ -170,7 +176,7 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
         return
 
       case 'connect':
-        void startConnect(card, false)
+        setAsking(card)
 
         return
 
@@ -190,6 +196,12 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
 
         return
       case 'stopWaiting': {
+        if (card.residency === 'local') {
+          mcp.signIns[localServerName(card)]?.abort()
+
+          return
+        }
+
         if (open) {
           void write(connector.giveUp(open.opId))
 
@@ -235,6 +247,7 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
           onInstall={env => void startInstall(openCard, env)}
           onReconnect={() => void startConnect(openCard, true)}
           onRemoveServer={() => setRemoveServer(openCard)}
+          onVerb={() => runVerb(openCard)}
           profile={profile}
         />
       ) : null}
@@ -247,7 +260,7 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
           installFields={bundledEntry(openCard)?.required_env}
           installing={installing === cardKey(openCard)}
           onClose={() => setOpenKey(null)}
-          onConnect={() => void startConnect(openCard, false)}
+          onConnect={() => setAsking(openCard)}
           onDisconnect={() => setDisconnecting(openCard)}
           onGiveUp={opId => void write(connector.giveUp(opId))}
           onInstall={env => void startInstall(openCard, env)}
@@ -267,6 +280,20 @@ export function useConnectors({ gateway, profile }: UseConnectorsOptions) {
         controller={mcp}
         onClose={() => setRemoveServer(null)}
         onRemoved={() => setOpenKey(null)}
+      />
+
+      <ConfirmDialog
+        confirmLabel={copy.dialog.nousConfirm}
+        description={copy.dialog.nousBody(asking?.name ?? '')}
+        dismissOnConfirm
+        onClose={() => setAsking(null)}
+        onConfirm={() => {
+          if (asking) {
+            void startConnect(asking, false)
+          }
+        }}
+        open={asking !== null}
+        title={copy.dialog.nousTitle(asking?.name ?? '')}
       />
 
       <ConfirmDialog

@@ -8,6 +8,7 @@ import { connectorIconUrl } from '@/lib/connector-tools'
 import {
   BarChart3,
   Brain,
+  Check,
   FileText,
   Globe,
   House,
@@ -44,7 +45,7 @@ export function CatalogMark({ className, item }: { className?: string; item: Cat
       <ConnectorLogo
         className={cn('size-9 shrink-0 rounded-control', className)}
         connector={{
-          iconUrl: card.residency === 'local' ? undefined : connectorIconUrl(card.slug),
+          iconUrl: card.ways.hosted ? connectorIconUrl(card.slug) : undefined,
           name: card.slug,
           title: card.name
         }}
@@ -100,9 +101,14 @@ export function CatalogRow({
           >
             {item.title}
           </button>
-          <span className="shrink-0 text-aro-xs text-(--ui-text-tertiary)">{t.pluginsPage.kind[item.kind]}</span>
+          <span className="shrink-0 text-aro-xs text-(--ui-text-tertiary)">
+            {t.pluginsPage.kind[item.kind]}
+            {item.card?.residency === 'hosted' ? ` · ${t.connectorsPage.dialog.wayHosted}` : null}
+          </span>
         </div>
-        <p className="truncate text-aro-sm text-(--ui-text-secondary)">{item.description}</p>
+        <p className="truncate text-aro-sm text-(--ui-text-secondary)">
+          {item.card?.verb === 'stopWaiting' ? t.connectorsPage.card.reason.finishSignIn : item.description}
+        </p>
       </div>
       {children ? <div className="relative z-10 flex shrink-0 items-center gap-2">{children}</div> : null}
     </li>
@@ -118,6 +124,23 @@ export function AddButton({ busy, item, onAdd }: { busy: boolean; item: CatalogI
       <Button aria-label={label} loading={busy} onClick={onAdd} size="icon-sm" variant="ghost">
         <Plus className="size-4" />
       </Button>
+    </Tip>
+  )
+}
+
+/** Takes the plus's place once the item is added. */
+export function AddedMark() {
+  const label = useI18n().t.pluginsPage.addedMark
+
+  return (
+    <Tip label={label}>
+      <span
+        aria-label={label}
+        className="flex size-7 items-center justify-center text-emerald-600 dark:text-emerald-400"
+        role="img"
+      >
+        <Check aria-hidden className="size-4" />
+      </span>
     </Tip>
   )
 }

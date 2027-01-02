@@ -83,6 +83,7 @@ export interface Translations {
   }
   connectors: {
     title: string
+    throughNous: string
     connect: string
     skip: string
     cancel: string
@@ -248,6 +249,9 @@ export interface Translations {
       waysTitle: (name: string) => string
       wayNotConnected: (name: string) => string
       wayHosted: string
+      nousTitle: (name: string) => string
+      nousBody: (name: string) => string
+      nousConfirm: string
       bothOn: (name: string) => string
       turnOffLocal: string
       providedByPlugin: (plugin: string) => string
@@ -3242,6 +3246,7 @@ export interface Translations {
     addAndSignIn: string
     adding: string
     added: (name: string) => string
+    addedMark: string
     tryIt: string
     tryItem: (name: string) => string
     toggle: (name: string) => string
@@ -3257,6 +3262,7 @@ export interface Translations {
     factSecurity: string
     needsNothing: string
     needsSignIn: string
+    needsNous: string
     needsKey: string
     securityPending: string
     securityPassed: string
