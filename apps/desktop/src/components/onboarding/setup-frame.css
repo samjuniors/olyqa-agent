@@ -6,7 +6,6 @@
   position: fixed;
   inset: 0;
   overflow: auto;
-  scrollbar-width: thin;
   color: var(--aro-ink, var(--foreground));
   background: var(--codex-canvas, var(--aro-bg, var(--background)));
   transition: opacity 200ms ease;
@@ -83,7 +82,7 @@
   background: color-mix(in srgb, var(--primary) 45%, transparent);
 }
 .aro-setup-close {
-  margin-inline-start: 4px;
+  margin-inline-start: auto;
   app-region: no-drag;
 }
 
@@ -335,11 +334,8 @@ details[open] > .aro-setup-disclosure::after {
   font-weight: 600;
 }
 .aro-setup-row-text small {
-  overflow: hidden;
   color: var(--muted-foreground);
   font-size: var(--aro-text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .aro-setup-row-badge {
   padding: 1px 7px;

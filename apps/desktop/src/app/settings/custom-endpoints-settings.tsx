@@ -447,7 +447,7 @@ export function CustomEndpointsSettings({ onConfigSaved, onMainModelChanged }: C
             <fieldset className="grid min-w-0 gap-1.5 text-xs text-muted-foreground">
               <legend className="mb-1.5">{ce.apiMode}</legend>
               <SegmentedControl
-                className="w-full max-w-full"
+                className="w-full max-w-full max-xl:grid-flow-row max-xl:grid-cols-2"
                 onChange={apiMode => setForm(current => ({ ...current, apiMode }))}
                 options={apiModeOptions}
                 value={form.apiMode}

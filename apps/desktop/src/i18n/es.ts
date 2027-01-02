@@ -4355,8 +4355,21 @@ export const esOverrides = {
     noPlan: 'Ningún plan activo',
     implPlan: 'Plan de implementación'
   },
+  aroUsage: {
+    title: 'Uso',
+    thisChat: 'Este chat',
+    week: 'Últimos 7 días',
+    month: 'Últimos 30 días',
+    tokens: n => `${n} tokens`,
+    weekShort: n => `${n} en 7 días`,
+    estimate:
+      'Los tokens en caché no se cuentan. Los costos son estimados; la factura de tu proveedor es la exacta.',
+    unavailable: 'El uso anterior no se puede leer ahora.',
+    details: 'Detalles de uso',
+    sentReceived: 'Enviados / recibidos'
+  },
   aroBilling: {
-    costTitle: 'Análisis de tokens y costos de OLYQA (BYOK y local)',
+    costTitle: 'Uso y costo',
     estimatedSpend: 'Gasto estimado',
     totalTokens: 'Total de tokens',
     promptCacheHit: 'Aciertos de caché de prompts',
@@ -5485,6 +5498,7 @@ export const esOverrides = {
     recoveryTitle: 'Connect a provider to continue',
     recoveryDesc: 'Your workspace is ready. Connect or repair a provider to send your message.',
     manualTitle: 'Add a provider',
+    connectFirstTitle: 'Conecta un modelo para empezar',
     manualDesc: 'Connect another provider for this workspace.',
     apiKeyPitch: 'Use a provider API key or a custom endpoint.',
     explorePitch: 'Open the workspace and connect a provider in Settings when you’re ready.',

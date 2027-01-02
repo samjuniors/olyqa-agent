@@ -116,9 +116,22 @@ describe('onboarding Picker', () => {
     expect(window.localStorage.getItem('hermes-onboarding-skipped-v1')).toBe('1')
   })
 
+  it('leads with the short list when opened from a chat that has no model yet, and comes back to it', () => {
+    setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), manual: true })
+    render(<Picker ctx={ctx} />)
+
+    expect(screen.getByRole('button', { name: 'Continue with ChatGPT' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Set up later' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'More providers' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('button', { name: 'Continue with ChatGPT' })).toBeTruthy()
+  })
+
   it('hides "choose later" in manual (add-provider) mode', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal')])
-    $desktopOnboarding.set({ ...$desktopOnboarding.get(), manual: true })
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), configured: true, manual: true })
     render(<Picker ctx={ctx} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Add API Key' }))

@@ -88,7 +88,7 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
       <ModelPickerContent
         align="end"
         className="aro-pick-pop w-auto max-w-[calc(100vw-16px)] p-0"
-        side="bottom"
+        side="top"
         sideOffset={6}
       >
         <ModelMenuCloseContext.Provider value={() => setMenuOpen(false)}>

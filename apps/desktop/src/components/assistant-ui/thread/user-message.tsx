@@ -535,9 +535,13 @@ export const UserMessage: FC<{
                     </button>
                   </ActionBarPrimitive.Edit>
                 )}
-                {/* Hover cluster, bottom-right: when it was sent, then Stop or
-                    Restore. Its fill masks the last line's tail while shown. */}
-                <div className="pointer-events-none absolute right-2 bottom-2 z-10 flex items-center gap-1 rounded-control bg-(--dt-user-bubble) pl-1 opacity-0 transition-opacity group-hover/user-message:opacity-100 group-hover/user-message:transition-none group-focus-within/user-message:opacity-100">
+                {/* Hover cluster: when it was sent, then Stop or Restore. The chat sets
+                    it beside the bubble (codex-conversation.css), so it never covers
+                    the message; in the full-width HUD bubble it stays bottom-right. */}
+                <div
+                  className="pointer-events-none absolute right-2 bottom-2 z-10 flex items-center gap-1 rounded-control bg-(--dt-user-bubble) pl-1 opacity-0 transition-opacity group-hover/user-message:opacity-100 group-hover/user-message:transition-none group-focus-within/user-message:opacity-100"
+                  data-slot="aui_user-message-hover"
+                >
                   <MessageHoverTime className={cn(!showStop && !showRestore && 'pr-0.5')} />
                   {showStop ? (
                     <button

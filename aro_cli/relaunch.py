@@ -134,7 +134,7 @@ def relaunch(
             print(
                 f"\nOLYQA relaunch failed: {exc}\n"
                 f"Command: {' '.join(new_argv)}\n"
-                f"Fix: open a new terminal so PATH picks up, then re-run hermes.",
+                f"Fix: open a new terminal so PATH picks up, then re-run olyqa.",
                 file=sys.stderr,
             )
             sys.exit(1)
