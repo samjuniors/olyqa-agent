@@ -278,7 +278,7 @@ export function AroBrowserPreview({
     <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)}>
       {/* Tab Strip */}
       <div aria-label={tr.aroBrowser.browserTabs} className="flex shrink-0 items-center gap-1 border-b border-aro-line-soft bg-aro-sunken/60 px-2 py-1 select-none" role="tablist">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">
+        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto aro-no-scrollbar">
           {tabs.map((t) => {
             const isActive = t.id === activeTab.id
 

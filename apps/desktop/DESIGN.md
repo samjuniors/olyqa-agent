@@ -549,6 +549,15 @@ text line.
 
 ---
 
+### 6.9 Scrollbars
+
+`styles.css` owns the one scrollbar look for every native scroller, on every
+platform: no thumb at rest, a thumb while the pointer is over the scroller or it
+has keyboard focus, wider and darker under the pointer, darkest while dragged.
+Do not set `scrollbar-width` or `scrollbar-color` (`none` excepted): Chromium
+then ignores the thumb styles, and the hover feedback with them. Hide a bar with
+`aro-no-scrollbar`, never restyle one per call site.
+
 ## 7. Surfaces: glass, density, theming
 
 - Glass defaults to **29% Tint, Sidebar only**, fade zero, both appearances;

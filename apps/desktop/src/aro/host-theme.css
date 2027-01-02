@@ -346,16 +346,6 @@
   background: var(--aro-iris-tint);
 }
 
-:root[data-aro-ui='true'] [data-aro-context-pane] ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-:root[data-aro-ui='true'] [data-aro-context-pane] ::-webkit-scrollbar-thumb {
-  background: var(--aro-line);
-  border-radius: var(--aro-radius-pill);
-}
-
 /* -------------------------------------------------------------------------- */
 /* OLYQA conversation surface + composer.                                      */
 /* The prototype's Workbench is the visual reference; these selectors restyle */
@@ -2478,8 +2468,8 @@
 }
 
 /* A borderless field inside a surface that already shows focus (composer, menu
-   search) must not draw its own square ring inside the rounded chrome. */
-:root[data-aro-ui='true'] :is([data-slot='composer-surface'], [data-slot='dropdown-menu-search']) :is(input, textarea):focus-visible {
+   search, command palette) must not draw its own square ring inside the rounded chrome. */
+:root[data-aro-ui='true'] :is([data-slot='composer-surface'], [data-slot='dropdown-menu-search'], [data-slot='command-input-wrapper']) :is(input, textarea):focus-visible {
   box-shadow: none;
 }
 
@@ -2495,23 +2485,6 @@
 
 :root[data-aro-ui='true'] :is(input, textarea, select)::selection {
   background: color-mix(in srgb, var(--aro-iris) 28%, transparent);
-}
-
-:root[data-aro-ui='true'] :is(.aro-scroll-thin, [data-aro-transcript], [data-sessions-mode], [data-aro-context-pane])::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-
-:root[data-aro-ui='true'] :is(.aro-scroll-thin, [data-aro-transcript], [data-sessions-mode], [data-aro-context-pane])::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: var(--aro-radius-pill);
-  background: color-mix(in srgb, var(--aro-line-strong) 70%, transparent);
-  background-clip: padding-box;
-}
-
-:root[data-aro-ui='true'] :is(.aro-scroll-thin, [data-aro-transcript], [data-sessions-mode], [data-aro-context-pane])::-webkit-scrollbar-thumb:hover {
-  background: var(--aro-iris-soft);
-  background-clip: padding-box;
 }
 
 /* Shell chrome: quiet separators, clearer anchors, and consistent density. */

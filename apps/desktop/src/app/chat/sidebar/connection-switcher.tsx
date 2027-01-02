@@ -203,7 +203,7 @@ export function ConnectionSwitcher({ compact = false, onConnect }: { compact?: b
             <DropdownMenuRadioGroup
               className={
                 searchable
-                  ? 'dt-portal-scrollbar h-48 max-h-[calc(var(--radix-dropdown-menu-content-available-height)-4.5rem)] overflow-y-auto p-1'
+                  ? 'h-48 max-h-[calc(var(--radix-dropdown-menu-content-available-height)-4.5rem)] overflow-y-auto p-1'
                   : undefined
               }
               onValueChange={choose}

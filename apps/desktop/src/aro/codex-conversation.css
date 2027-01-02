@@ -40,6 +40,13 @@
   max-width: 70%;
 }
 
+/* The sent time and Restore sit in the free space beside the bubble, never on its text. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-slot='aui_user-message-hover'] {
+  inset-inline: auto 100%;
+  margin-inline-end: 6px;
+  background: none;
+}
+
 /* Workbench bubbles have an !important skin; override that skin only here. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] .composer-human-message {
   width: var(--aro-ask-width, fit-content);

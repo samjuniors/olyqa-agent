@@ -63,7 +63,7 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
       {version.commit && (
         <div className="flex justify-between gap-4">
           <dt className="text-aro-ink-3">{u.versionDetailsCommit}</dt>
-          <dd className="break-all text-right">
+          <dd className="wrap-anywhere text-right">
             <ExternalLink
               className="break-all font-aro-mono text-aro-xs text-aro-ink-2 hover:underline"
               href={`https://github.com/samjuniors/olyqa-agent/commit/${version.commit}`}

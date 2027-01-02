@@ -108,7 +108,7 @@ export function ContextSection() {
 
                 return (
                   <div className="flex items-center gap-2" key={c.id}>
-                    <span className="w-[84px] shrink-0 truncate text-aro-xs text-aro-ink-3">{c.label}</span>
+                    <span className="w-32 shrink-0 truncate text-aro-xs text-aro-ink-3">{c.label}</span>
                     <Bar height={3} tone="iris" value={percent} />
                     <span className="w-8 text-right text-aro-xs tabular-nums text-aro-ink-4">
                       {compactNumber(c.tokens)}

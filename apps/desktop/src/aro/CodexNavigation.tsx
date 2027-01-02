@@ -121,7 +121,7 @@ export function CodexWindowToolbar() {
             </button>
           </Menubar.Trigger>
           <Menubar.Portal>
-            <Menubar.Content align="start" className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`} sideOffset={4}>
+            <Menubar.Content align="start" className={`z-50 min-w-40 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`} sideOffset={4}>
               {menus.map(menu => (
                 <Menubar.Sub key={menu.label}>
                   <Menubar.SubTrigger className={`${menuItemClass} ${menuItemFocusClass} data-[state=open]:bg-(--ui-control-active-background)`}>
