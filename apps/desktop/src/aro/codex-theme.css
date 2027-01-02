@@ -16,7 +16,6 @@
   --codex-user-bubble: var(--aro-iris-deep);
   --codex-panel: var(--aro-raise);
   --codex-on-user-bubble: var(--aro-on-iris);
-  --codex-scroll-thumb: var(--aro-line-strong);
   --codex-action: var(--aro-iris);
   --codex-on-action: var(--aro-on-iris);
 }
@@ -79,7 +78,6 @@
   --codex-user-bubble: #27272A;
   --codex-panel: #27272A;
   --codex-on-user-bubble: #FFFFFF;
-  --codex-scroll-thumb: #46464F;
   --ui-row-active-background: #2E2E33;
   --dt-ring: #4ADE80;
 }
@@ -99,7 +97,6 @@
   --codex-on-action: #FFFFFF;
   --codex-user-bubble: #F0F0EE;
   --codex-on-user-bubble: #121214;
-  --codex-scroll-thumb: #C4C4C1;
   --aro-void: var(--codex-canvas);
   --aro-sunken: #F8F8F7;
   --aro-bg: var(--codex-canvas);
@@ -271,33 +268,6 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript] {
   overflow-y: auto;
   overflow-x: hidden;
-}
-
-:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar,
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar,
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar {
-  width: 6px;
-  background: transparent;
-}
-
-:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-track,
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-track,
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb,
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb,
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: var(--aro-radius-pill);
-  transition: background 150ms ease;
-}
-
-:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb:hover,
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb:hover,
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.32);
 }
 
 /* Compact header height in Codex theme */

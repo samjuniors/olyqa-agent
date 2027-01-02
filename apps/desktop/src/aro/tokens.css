@@ -776,18 +776,6 @@ html[data-motion='reduced'] *::after {
    4 · UTILITY SET — aro- prefixed (the prototype's @utility layer)
    ============================================================================ */
 
-/* Thin scrollbars tinted by the active theme's hairline. */
-@utility aro-scroll-thin {
-  &::-webkit-scrollbar { width: 9px; height: 9px; }
-  &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb {
-    background: var(--aro-line-strong);
-    border: 3px solid transparent;
-    background-clip: content-box;
-    border-radius: 99px;
-  }
-}
-
 @utility aro-no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }

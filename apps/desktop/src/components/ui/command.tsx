@@ -91,7 +91,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
     <CommandPrimitive.List
       className={cn(
         'overflow-y-auto overflow-x-hidden',
-        variant === 'menu' ? 'dt-portal-scrollbar max-h-72' : 'max-h-100',
+        variant === 'menu' ? 'max-h-72' : 'max-h-100',
         pointerQuiet && 'pointer-events-none',
         className
       )}

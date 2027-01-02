@@ -595,7 +595,6 @@
        coloured element in the corner of every list. Same lightness as the
        midground so each theme still gets a thumb that sits right against its
        own surfaces — chroma 0 is the only thing removed. */
-    --dt-scrollbar-thumb: oklch(from var(--dt-midground) l 0 h);
     --dt-composer-ring: var(--ui-base);
     --dt-destructive: #cf2d56;
     --dt-destructive-foreground: #ffffff;
@@ -1634,20 +1633,14 @@ body.guest-pointer-lock :is(webview, iframe) {
 }
 
 @layer components {
-  /* Chromium 121+ (Electron) prefers standard scrollbar-* over
-     ::-webkit-scrollbar and ignores the latter when both are set — platform
-     thin on mac still looks chunky. Use webkit for real thin thumbs; gate the
-     standard props so only non-webkit engines (Firefox) take that path.
-     https://developer.chrome.com/docs/css-ui/scrollbar-styling
-     https://syntackle.com/blog/changes-to-scrollbar-styling-in-chrome-121/
-
-     Every native scroller, including portaled menus and code regions, uses
-     the same hover-only thumb. Keep its geometry fixed across hover so
-     revealing the scrollbar never changes the content width. */
-
+  /* The one scrollbar for every scroller, portaled menus included. Three visible steps: a quiet
+     thumb while the pointer is over the region, a wider and darker one on the bar, darkest while
+     dragging. The transparent border does the widening, so the gutter and the content never move.
+     Never set the standard scrollbar-width / scrollbar-color on a visible scroller: Chromium 121+
+     then ignores these rules. Chromium does not animate them either. */
   *::-webkit-scrollbar {
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.625rem;
+    height: 0.625rem;
   }
 
   *::-webkit-scrollbar-track,
@@ -1655,41 +1648,36 @@ body.guest-pointer-lock :is(webview, iframe) {
     background: transparent;
   }
 
-  *::-webkit-scrollbar-thumb {
-    background: transparent;
-    border-radius: var(--aro-radius-pill);
-    background-clip: padding-box;
-    transition: none;
-  }
-
-  *:hover::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--dt-scrollbar-thumb) 18%, transparent);
-  }
-
-  *:hover::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--dt-scrollbar-thumb) 40%, transparent);
-    background-clip: padding-box;
-  }
-
   *::-webkit-scrollbar-button {
     display: none;
   }
 
-  /* Retain the existing opt-in class as an alias for the global behavior. */
-  .scrollbar-fade::-webkit-scrollbar-thumb,
-  .scrollbar-dt .scrollbar-fade::-webkit-scrollbar-thumb {
-    background-color: transparent;
-    transition: none;
+  *::-webkit-scrollbar-thumb {
+    min-height: 2rem;
+    min-width: 2rem;
+    border: 3px solid transparent;
+    border-radius: var(--aro-radius-pill);
+    background-clip: padding-box;
   }
 
-  .scrollbar-fade:hover::-webkit-scrollbar-thumb,
-  .scrollbar-dt .scrollbar-fade:hover::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, var(--dt-scrollbar-thumb) 18%, transparent);
+  /* Chromium repaints a scrollbar only when its scroller's own style changes, so without this the
+     thumb neither shows nor leaves with the pointer. The color itself is never drawn. */
+  *:is(:hover, :focus-visible) {
+    column-rule-color: transparent;
   }
 
-  .scrollbar-fade:hover::-webkit-scrollbar-thumb:hover,
-  .scrollbar-dt .scrollbar-fade:hover::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in srgb, var(--dt-scrollbar-thumb) 40%, transparent);
+  *:is(:hover, :focus-visible)::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--ui-text-primary) 26%, transparent);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    border-width: 1px;
+    background-color: color-mix(in srgb, var(--ui-text-primary) 50%, transparent);
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    border-width: 1px;
+    background-color: color-mix(in srgb, var(--ui-text-primary) 68%, transparent);
   }
 
   /* Hover marquee: a truncated line that scrolls its overflow into view while
@@ -1718,76 +1706,6 @@ body.guest-pointer-lock :is(webview, iframe) {
     75%,
     100% {
       transform: translateX(calc(-1 * var(--marquee-d, 0px)));
-    }
-  }
-
-  /* Variant for portaled overlays (Radix DropdownMenu, Popover, etc.) that
-     render under document.body, outside the `.scrollbar-dt` scope on
-     #root. Same visual treatment, applied directly to the overlay
-     container so its (and only its) internal scrollbar is themed. */
-  .dt-portal-scrollbar::-webkit-scrollbar {
-    width: 0.5rem;
-    height: 0.5rem;
-  }
-
-  .dt-portal-scrollbar::-webkit-scrollbar-track,
-  .dt-portal-scrollbar::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-
-  .dt-portal-scrollbar::-webkit-scrollbar-thumb {
-    background: transparent;
-    border-radius: var(--aro-radius-pill);
-    background-clip: padding-box;
-  }
-
-  .dt-portal-scrollbar:hover::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--dt-scrollbar-thumb) 28%, transparent);
-  }
-
-  .dt-portal-scrollbar:hover::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in srgb, var(--dt-scrollbar-thumb) 50%, transparent);
-    background-clip: padding-box;
-  }
-
-  .dt-portal-scrollbar::-webkit-scrollbar-button {
-    display: none;
-  }
-
-  @supports not selector(::-webkit-scrollbar) {
-    * {
-      scrollbar-width: thin;
-      scrollbar-color: transparent transparent;
-    }
-
-    *:hover {
-      scrollbar-color: color-mix(in srgb, var(--dt-scrollbar-thumb) 18%, transparent) transparent;
-    }
-
-    .dt-portal-scrollbar {
-      scrollbar-width: thin;
-      scrollbar-color: transparent transparent;
-    }
-
-    /* Firefox has no real overlay mode; thin + transparent track is the closest
-       match to the Chromium overlay opt-out above. */
-    .scrollbar-overlay {
-      scrollbar-width: thin;
-      scrollbar-color: transparent transparent;
-    }
-
-    .dt-portal-scrollbar:hover,
-    .scrollbar-overlay:hover {
-      scrollbar-color: color-mix(in srgb, var(--dt-scrollbar-thumb) 28%, transparent) transparent;
-    }
-
-    /* No transition — Firefox doesn't animate scrollbar-color. */
-    .scrollbar-fade {
-      scrollbar-color: transparent transparent;
-    }
-
-    .scrollbar-fade:hover {
-      scrollbar-color: color-mix(in srgb, var(--dt-scrollbar-thumb) 18%, transparent) transparent;
     }
   }
 }
@@ -2330,6 +2248,18 @@ body.guest-pointer-lock :is(webview, iframe) {
   margin: 0 !important;
   margin-block-start: 0 !important;
   margin-block-end: 0 !important;
+}
+
+/* Whole words keep their column readable; a table wider than the message scrolls in its own frame. */
+.aui-md .aui-md-table :is(th, td) {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* A task item already has its checkbox; a bullet beside it is a second marker. */
+.aui-md li:has(> input[type='checkbox'], > p > input[type='checkbox']) {
+  list-style: none;
+  margin-inline-start: -1.15rem;
 }
 
 [data-slot='aui_assistant-message-content'] .aui-md .aui-md-table thead {

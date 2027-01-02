@@ -38,30 +38,30 @@ export function CodexProfileMenu({ detail, name, variant = 'rail' }: CodexProfil
         <>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=billing`)}>
-            <Coins className="mr-2 shrink-0" size={15} />
+            <Coins className="shrink-0" size={15} />
             Usage and billing
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate(SETTINGS_ROUTE)}>
-            <Settings className="mr-2 shrink-0" size={15} />
+            <Settings className="shrink-0" size={15} />
             Settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=keybinds`)}>
-            <Keyboard className="mr-2 shrink-0" size={15} />
+            <Keyboard className="shrink-0" size={15} />
             Keyboard shortcuts
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=about`)}>
-            <HelpCircle className="mr-2 shrink-0" size={15} />
+            <HelpCircle className="shrink-0" size={15} />
             About OLYQA
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => openExternalLink(ARO_HELP_URL)}>
-            <HelpCircle className="mr-2 shrink-0" size={15} />
+            <HelpCircle className="shrink-0" size={15} />
             {t.aroUi.accountHelp}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {/* OLYQA has no account of its own, so there is no sign-out: each model provider is connected or removed in Settings. */}
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=providers`)}>
-            <PlugsConnected className="mr-2 shrink-0" size={15} />
+            <PlugsConnected className="shrink-0" size={15} />
             {t.aroUi.accountProviders}
           </DropdownMenuItem>
         </>

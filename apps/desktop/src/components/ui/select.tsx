@@ -77,7 +77,7 @@ function SelectContent({
       >
         <SelectPrimitive.Viewport
           className={cn(
-            'dt-portal-scrollbar p-1',
+            'p-1',
             position === 'popper' && 'w-full min-w-(--radix-select-trigger-width)'
           )}
         >

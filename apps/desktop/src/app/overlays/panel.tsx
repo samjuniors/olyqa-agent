@@ -73,8 +73,8 @@ export function PanelHeader({ actions, subtitle, title }: PanelHeaderProps) {
     // the right whenever actions are present.
     <header className={cn('mb-4 flex shrink-0 flex-wrap items-start justify-between gap-x-3 gap-y-2', actions ? 'pe-8' : undefined)}>
       <div className="min-w-0">
-        <h2 className="text-aro-xl font-semibold wrap-anywhere text-foreground">{title}</h2>
-        {subtitle ? <p className="mt-0.5 max-w-prose text-aro-sm wrap-anywhere text-muted-foreground">{subtitle}</p> : null}
+        <h2 className="text-aro-xl font-semibold wrap-break-word text-foreground">{title}</h2>
+        {subtitle ? <p className="mt-0.5 max-w-prose text-aro-sm wrap-break-word text-muted-foreground">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex min-w-0 flex-wrap items-center gap-1.5">{actions}</div> : null}
     </header>
