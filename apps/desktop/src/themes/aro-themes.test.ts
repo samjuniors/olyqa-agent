@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { getBaseColors } from './context'
 import { ARO_THEME_NAMES, BUILTIN_THEMES, isAroTheme } from './presets'
 
 describe('OLYQA theme curation', () => {
@@ -14,5 +15,11 @@ describe('OLYQA theme curation', () => {
 
     expect(community.length).toBeGreaterThan(0)
     expect(community.every(name => BUILTIN_THEMES[name])).toBe(true)
+  })
+
+  it('paints only designed palettes, never one generated from the other mode', () => {
+    for (const name of ARO_THEME_NAMES) {
+      expect(getBaseColors(name, 'light'), name).toBe(BUILTIN_THEMES[name]!.colors)
+    }
   })
 })

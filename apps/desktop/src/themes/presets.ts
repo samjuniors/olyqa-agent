@@ -400,6 +400,8 @@ export const emberTheme: DesktopTheme = {
   label: 'Ember',
   description: 'Warm crimson and bronze — forge vibes',
   ...THEME_PRESET_PALETTES.ember,
+  // Always dark, like Nord and Ink: without this, light mode mixed a generated light palette into it.
+  darkColors: THEME_PRESET_PALETTES.ember.colors,
   typography: {
     fontMono: SYSTEM_MONO,
   }
