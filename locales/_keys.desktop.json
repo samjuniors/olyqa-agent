@@ -2887,8 +2887,6 @@
     "onboarding.pasteApiKey",
     "onboarding.pasteAuthCode",
     "onboarding.pickDifferentProvider",
-    "onboarding.planRows.anthropic.description",
-    "onboarding.planRows.anthropic.title",
     "onboarding.planRows.openai-codex.description",
     "onboarding.planRows.openai-codex.title",
     "onboarding.preparingInstall",
