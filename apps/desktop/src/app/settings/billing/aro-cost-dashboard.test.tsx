@@ -24,17 +24,17 @@ describe('AroCostDashboard', () => {
     resetAroBudgetLimits()
   })
 
-  it('renders the OLYQA cost analytics dashboard and forensics metrics', () => {
+  it('shows what the open chat has used', () => {
     render(<AroCostDashboard />)
 
-    expect(screen.getByText('OLYQA Token & Cost Forensics (BYOK & Local)')).toBeTruthy()
-    expect(screen.getByText('Direct Provider Mode')).toBeTruthy()
     expect(screen.getByText('Estimated Spend')).toBeTruthy()
-    expect(screen.getByText('$0.04')).toBeTruthy()
+    expect(screen.getAllByText('$0.04')).toHaveLength(2)
     expect(screen.getByText('Total Tokens')).toBeTruthy()
     expect(screen.getByText('15.4k')).toBeTruthy()
     expect(screen.getByText('12.0k / 3.4k')).toBeTruthy()
     expect(screen.getByText('82.5%')).toBeTruthy()
+    // $0.045 of the $5 cap.
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('1')
   })
 
   it('updates soft and hard budget limits interactively', () => {

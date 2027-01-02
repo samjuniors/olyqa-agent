@@ -83,6 +83,13 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-heading:not(:hover, :focus-within) .session-row-more:not([aria-expanded='true']) { opacity: 0; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-chats { padding-block-end: 12px; }
 
+/* Usage row: sits on the account card's top line, same height and inset as the rows around it. */
+.aro-usage-button { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-usage-button { display: flex; flex: none; align-items: center; gap: 8px; height: 32px; margin: 4px 8px; padding-inline: 10px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-md); color: var(--aro-ink); cursor: pointer; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-usage-button:is(:hover, [data-state='open']) { background: var(--aro-hover); }
+.aro-usage-button > svg { flex: none; }
+.aro-usage-week { min-width: 0; margin-inline-start: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+
 /* Account row: one line, the whole row opens the menu. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-user-card { gap: 4px; min-height: 45px; padding: 6px 8px; border-block-start-color: var(--aro-line); }
 .aro-user-button { display: flex; min-width: 0; flex: 1; align-items: center; gap: 8px; height: 32px; padding-inline: 8px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-md); color: var(--aro-ink); cursor: pointer; }

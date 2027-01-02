@@ -4355,8 +4355,21 @@ export const esOverrides = {
     noPlan: 'Ningún plan activo',
     implPlan: 'Plan de implementación'
   },
+  aroUsage: {
+    title: 'Uso',
+    thisChat: 'Este chat',
+    week: 'Últimos 7 días',
+    month: 'Últimos 30 días',
+    tokens: n => `${n} tokens`,
+    weekShort: n => `${n} en 7 días`,
+    estimate:
+      'Los tokens en caché no se cuentan. Los costos son estimados; la factura de tu proveedor es la exacta.',
+    unavailable: 'El uso anterior no se puede leer ahora.',
+    details: 'Detalles de uso',
+    sentReceived: 'Enviados / recibidos'
+  },
   aroBilling: {
-    costTitle: 'Análisis de tokens y costos de OLYQA (BYOK y local)',
+    costTitle: 'Uso y costo',
     estimatedSpend: 'Gasto estimado',
     totalTokens: 'Total de tokens',
     promptCacheHit: 'Aciertos de caché de prompts',
